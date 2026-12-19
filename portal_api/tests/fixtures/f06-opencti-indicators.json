@@ -1,0 +1,77 @@
+{
+  "dataset_kind": "synthetic",
+  "note": "Phản hồi GraphQL `indicators` GIẢ LẬP (dạng OpenCTI 6) cho test B45: IOC, mã độc, nhóm tấn công không phải tình báo thật.",
+  "indicators": {
+    "pageInfo": {"endCursor": "3", "hasNextPage": false},
+    "edges": [
+      {"node": {
+        "pattern": "[ipv4-addr:value = '45.137.21.9']",
+        "pattern_type": "stix", "revoked": false,
+        "valid_from": "2026-12-10T00:00:00.000Z", "valid_until": null, "modified": "2026-12-18T00:00:00.000Z",
+        "objectLabel": [],
+        "objectMarking": [{"definition_type": "TLP", "definition": "TLP:GREEN"}],
+        "createdBy": {"name": "Synthetic Vendor", "x_opencti_reliability": "B"},
+        "externalReferences": {"edges": [
+          {"node": {"source_name": "Synthetic Alpha", "description": "first_seen=2026-12-10T00:00:00Z; last_seen=2026-12-18T00:00:00Z"}}
+        ]},
+        "stixCoreRelationships": {"edges": [
+          {"node": {
+            "objectMarking": [],
+            "to": {
+              "entity_type": "Malware", "name": "SyntheticLoader",
+              "objectMarking": [{"definition_type": "TLP", "definition": "TLP:GREEN"}],
+              "stixCoreRelationships": {"edges": [
+                {"node": {"objectMarking": [], "to": {"entity_type": "Attack-Pattern", "x_mitre_id": "T1071.001", "objectMarking": [{"definition_type": "TLP", "definition": "TLP:CLEAR"}]}}},
+                {"node": {"objectMarking": [], "to": {"entity_type": "Attack-Pattern", "x_mitre_id": null, "objectMarking": [{"definition_type": "TLP", "definition": "TLP:CLEAR"}]}}}
+              ]}
+            }
+          }},
+          {"node": {
+            "objectMarking": [{"definition_type": "TLP", "definition": "TLP:AMBER"}],
+            "to": {
+              "entity_type": "Intrusion-Set", "name": "Synthetic Group Amber",
+              "objectMarking": [{"definition_type": "TLP", "definition": "TLP:GREEN"}],
+              "stixCoreRelationships": {"edges": [
+                {"node": {"objectMarking": [], "to": {"entity_type": "Attack-Pattern", "x_mitre_id": "T1059.001", "objectMarking": [{"definition_type": "TLP", "definition": "TLP:CLEAR"}]}}}
+              ]}
+            }
+          }},
+          {"node": {
+            "objectMarking": [],
+            "to": {"entity_type": "Attack-Pattern", "x_mitre_id": "T1566.001", "objectMarking": [{"definition_type": "TLP", "definition": "TLP:WHITE"}]}
+          }}
+        ]}
+      }},
+      {"node": {
+        "pattern": "[domain-name:value = 'evil.example']",
+        "pattern_type": "stix", "revoked": false,
+        "valid_from": "2026-12-15T00:00:00.000Z", "valid_until": null, "modified": "2026-12-17T00:00:00.000Z",
+        "objectLabel": [],
+        "objectMarking": [{"definition_type": "TLP", "definition": "TLP:CLEAR"}],
+        "createdBy": {"name": "Synthetic Vendor", "x_opencti_reliability": "B"},
+        "externalReferences": {"edges": [
+          {"node": {"source_name": "Synthetic Beta", "description": "first_seen=2026-12-15T00:00:00Z; last_seen=2026-12-17T00:00:00Z"}}
+        ]},
+        "stixCoreRelationships": {"edges": [
+          {"node": {"objectMarking": [], "to": {"entity_type": "Malware", "name": "AmberRAT", "objectMarking": []}}},
+          {"node": {"objectMarking": [], "to": {"entity_type": "Intrusion-Set", "name": "Synthetic Group Green", "objectMarking": [{"definition_type": "TLP", "definition": "TLP:GREEN"}]}}}
+        ]}
+      }},
+      {"node": {
+        "pattern": "[ipv4-addr:value = '45[.]137[.]21[.]9']",
+        "pattern_type": "stix", "revoked": false,
+        "valid_from": "2026-12-12T00:00:00.000Z", "valid_until": null, "modified": "2026-12-18T00:00:00.000Z",
+        "objectLabel": [],
+        "objectMarking": [{"definition_type": "TLP", "definition": "TLP:GREEN"}],
+        "createdBy": {"name": "Synthetic Vendor", "x_opencti_reliability": "B"},
+        "externalReferences": {"edges": [
+          {"node": {"source_name": "Synthetic Gamma", "description": "first_seen=2026-12-12T00:00:00Z; last_seen=2026-12-18T00:00:00Z"}}
+        ]},
+        "stixCoreRelationships": {"edges": [
+          {"node": {"objectMarking": [], "to": {"entity_type": "Malware", "name": "SyntheticLoader", "objectMarking": [{"definition_type": "TLP", "definition": "TLP:CLEAR"}]}}},
+          {"node": {"objectMarking": [], "to": {"entity_type": "Malware", "name": "SyntheticStealer", "objectMarking": [{"definition_type": "TLP", "definition": "TLP:GREEN"}]}}}
+        ]}
+      }}
+    ]
+  }
+}

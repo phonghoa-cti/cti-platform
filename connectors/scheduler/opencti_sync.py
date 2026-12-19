@@ -9,6 +9,9 @@ Quy tắc:
 - Nguồn: mỗi external reference do F02 ghi ("first_seen=...; last_seen=...") là một nguồn. Indicator không
   có dạng này lấy `createdBy` làm nguồn duy nhất. Độ tin cậy: bảng của scheduler, sau đó mức Admiralty
   `x_opencti_reliability` của createdBy, cuối cùng là F (0,5 = chưa đánh giá được).
+- Quan hệ cho dashboard F06 (`related`): Indicator `indicates` Malware/Intrusion-Set/Attack-Pattern, cộng
+  Attack-Pattern mà Malware/Intrusion-Set đó `uses`. TLP của mỗi quan hệ là marking chặt nhất trên cả chuỗi
+  (quan hệ và đối tượng), không có marking TLP thì TLP:RED. F07 bỏ qua trường này; dashboard lọc theo vai.
 - Ghi tệp tạm rồi đổi tên (atomic), nên portal không bao giờ đọc tệp dở.
 """
 
@@ -26,19 +29,37 @@ from phonghoa_core.scoring import ADMIRALTY_RELIABILITY
 
 PAGE_SIZE = 500
 MAX_PAGES = 1000  # 500.000 Indicator; vượt thì dừng thay vì chạy mãi
-QUERY = """
-query Indicators($first: Int!, $after: ID) {
-  indicators(first: $first, after: $after, orderBy: created_at, orderMode: asc) {
-    pageInfo { endCursor hasNextPage }
-    edges { node {
+MARKING = "objectMarking { definition_type definition }"
+TECHNIQUE = f"... on AttackPattern {{ entity_type x_mitre_id {MARKING} }}"
+# ponytail: quan hệ đọc lồng trong từng Indicator (OpenCTI tra thêm vài lượt cho mỗi Indicator, tối đa 50
+# quan hệ mỗi tầng); kho lớn mà sync chậm thì chuyển sang phân trang `stixCoreRelationships` riêng.
+QUERY = f"""
+fragment Uses on StixCoreObject {{
+  stixCoreRelationships(relationship_type: "uses", toTypes: ["Attack-Pattern"], first: 50) {{
+    edges {{ node {{ {MARKING} to {{ {TECHNIQUE} }} }} }}
+  }}
+}}
+query Indicators($first: Int!, $after: ID) {{
+  indicators(first: $first, after: $after, orderBy: created_at, orderMode: asc) {{
+    pageInfo {{ endCursor hasNextPage }}
+    edges {{ node {{
       pattern pattern_type revoked valid_from valid_until modified
-      objectLabel { value }
-      objectMarking { definition_type definition }
-      createdBy { name x_opencti_reliability }
-      externalReferences(first: 50) { edges { node { source_name description } } }
-    } }
-  }
-}
+      objectLabel {{ value }}
+      {MARKING}
+      createdBy {{ name x_opencti_reliability }}
+      externalReferences(first: 50) {{ edges {{ node {{ source_name description }} }} }}
+      stixCoreRelationships(
+        relationship_type: "indicates", toTypes: ["Malware", "Intrusion-Set", "Attack-Pattern"], first: 50
+      ) {{
+        edges {{ node {{ {MARKING} to {{
+          ... on Malware {{ entity_type name {MARKING} ...Uses }}
+          ... on IntrusionSet {{ entity_type name {MARKING} ...Uses }}
+          {TECHNIQUE}
+        }} }} }}
+      }}
+    }} }}
+  }}
+}}
 """
 PATTERN = re.compile(r"\[\s*([a-z0-9-]+:[A-Za-z0-9_.'-]+)\s*=\s*'((?:[^'\\]|\\.)*)'\s*\]")
 PATH_TYPES = {
@@ -54,6 +75,9 @@ PATH_TYPES = {
 }
 SEEN = re.compile(r"first_seen=(\S+); last_seen=(\S+)")
 SHAREABLE = {"TLP:CLEAR": 0, "TLP:WHITE": 0, "TLP:GREEN": 1}
+TLP_RANK = {**SHAREABLE, "TLP:AMBER": 2, "TLP:AMBER+STRICT": 3, "TLP:RED": 4}
+RELATED_KINDS = {"Malware": "malware", "Intrusion-Set": "actor", "Attack-Pattern": "technique"}
+MAX_RELATED_PER_KIND = 100  # giới hạn của portal_api.ioc_lookup; vượt thì dashboard bỏ cả dòng IOC
 FALLBACK_RELIABILITY = ADMIRALTY_RELIABILITY["F"]
 
 Query = Callable[[str, dict[str, Any]], dict[str, Any]]
@@ -80,16 +104,68 @@ def parse_pattern(pattern: str) -> tuple[set[IocType], str] | None:
 
 
 def marking_tlp(markings: list[dict[str, Any]] | None) -> str:
-    """TLP chặt nhất; thiếu marking TLP hoặc TLP lạ -> TLP:RED (fail-closed)."""
+    """TLP chặt nhất; thiếu marking TLP, TLP lạ hoặc không chia sẻ được -> TLP:RED (fail-closed)."""
+    tlp = strictest_tlp(markings)
+    return tlp if tlp in SHAREABLE else "TLP:RED"
+
+
+def strictest_tlp(*markings: list[dict[str, Any]] | None) -> str:
+    """TLP chặt nhất trên mọi danh sách marking; thiếu marking TLP hoặc TLP lạ -> TLP:RED."""
     tlps = [
         str(m.get("definition", "")).upper()
-        for m in markings or ()
+        for group in markings
+        for m in group or ()
         if str(m.get("definition_type", "")).upper() == "TLP"
     ]
-    if not tlps or any(tlp not in SHAREABLE for tlp in tlps):
+    if not tlps or any(tlp not in TLP_RANK for tlp in tlps):
         return "TLP:RED"
-    worst = max(tlps, key=SHAREABLE.__getitem__)
+    worst = max(tlps, key=TLP_RANK.__getitem__)
     return "TLP:CLEAR" if worst == "TLP:WHITE" else worst
+
+
+def _edges(obj: dict[str, Any]) -> list[dict[str, Any]]:
+    return [edge["node"] for edge in (obj.get("stixCoreRelationships") or {}).get("edges") or ()]
+
+
+def _fact(target: dict[str, Any], *markings: list | None) -> dict[str, str] | None:
+    kind = RELATED_KINDS.get(str(target.get("entity_type") or ""))
+    if kind is None:
+        return None
+    value = str(target.get("x_mitre_id" if kind == "technique" else "name") or "").strip()
+    if not 1 <= len(value) <= 128:
+        return None  # kỹ thuật thiếu mã ATT&CK không xếp được vào heatmap
+    return {"kind": kind, "value": value, "tlp": strictest_tlp(*markings, target.get("objectMarking"))}
+
+
+def related_facts(node: dict[str, Any]) -> list[dict[str, str]]:
+    """Mã độc, nhóm tấn công, kỹ thuật ATT&CK gắn với Indicator; trùng nhau thì giữ TLP thoáng nhất."""
+    facts: list[dict[str, str]] = []
+    for relation in _edges(node):
+        target = relation.get("to") or {}
+        facts.append(_fact(target, relation.get("objectMarking")))
+        if RELATED_KINDS.get(str(target.get("entity_type") or "")) in ("malware", "actor"):
+            for uses in _edges(target):
+                chain = (
+                    relation.get("objectMarking"),
+                    target.get("objectMarking"),
+                    uses.get("objectMarking"),
+                )
+                facts.append(_fact(uses.get("to") or {}, *chain))
+    return _dedupe(fact for fact in facts if fact is not None)
+
+
+def _dedupe(facts) -> list[dict[str, str]]:
+    best: dict[tuple[str, str], dict[str, str]] = {}
+    for fact in facts:
+        key = (fact["kind"], fact["value"])
+        if key not in best or TLP_RANK[fact["tlp"]] < TLP_RANK[best[key]["tlp"]]:
+            best[key] = fact
+    kept, per_kind = [], Counter()
+    for key in sorted(best):
+        per_kind[key[0]] += 1
+        if per_kind[key[0]] <= MAX_RELATED_PER_KIND:
+            kept.append(best[key])
+    return kept
 
 
 def _reliability(name: str, created_by: dict | None, table: Mapping[str, float]) -> float:
@@ -150,7 +226,14 @@ def snapshot_row(node: dict[str, Any], table: Mapping[str, float], now: datetime
     tlp = marking_tlp(node.get("objectMarking"))
     if tlp not in SHAREABLE:
         return None, "tlp"
-    return {"value": ioc.value, "tlp": tlp, "sources": _sources(node, tlp, table)}, "ok"
+    row = {"value": ioc.value, "tlp": tlp, "sources": _sources(node, tlp, table)}
+    try:
+        related = related_facts(node)
+    except (AttributeError, KeyError, TypeError):
+        related = []  # quan hệ hỏng chỉ làm mất quan hệ, không làm mất IOC khỏi F07
+    if related:
+        row["related"] = related
+    return row, "ok"
 
 
 def _merge(rows: dict[str, dict], row: dict) -> None:
@@ -163,6 +246,9 @@ def _merge(rows: dict[str, dict], row: dict) -> None:
     current["tlp"] = max(current["tlp"], row["tlp"], key=SHAREABLE.__getitem__)
     for source in current["sources"]:
         source["tlp"] = current["tlp"]
+    related = _dedupe(current.get("related", []) + row.get("related", []))
+    if related:
+        current["related"] = related
 
 
 def build_snapshot(
