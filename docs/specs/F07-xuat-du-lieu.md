@@ -1,6 +1,6 @@
 # F07 — Xuất dữ liệu cho firewall/SIEM
 
-- Vai: Hạ tầng & Dữ liệu · Mốc: v0.5 · Trạng thái: Đã có code offline (B36, 19/12/2026), chờ nối nguồn thật
+- Vai: Hạ tầng & Dữ liệu · Mốc: v0.5 · Trạng thái: Nháp (khớp mã ngày 19/12/2026: B36 xuất dữ liệu, B42 sync OpenCTI và service token; chờ nhóm duyệt)
 - Liên quan: F04 (điểm, allowlist), F08 (TLP, vai), F22 (nhật ký), W02 (`LookupService`), W04 (tài sản).
 
 ## Mục tiêu
@@ -37,7 +37,11 @@ Mọi đầu ra blocklist có header `X-Generated-At` (thời điểm ảnh ch�
 
 ## Xác thực và nhật ký
 - Cùng cơ chế của portal_api: JWT Cloudflare Access ở header `Cf-Access-Jwt-Assertion`, vai tra theo `sub`
-  trong cấu hình server. Vai được xuất: `it`, `analyst`, `admin`; vai khác → 403; thiếu/sai token → 401.
+  trong cấu hình server. Vai được xuất: `it`, `analyst`, `admin` và vai máy `export`; vai khác → 403; thiếu/sai
+  token → 401.
+- Firewall/SIEM dùng service token Cloudflare Access (header `CF-Access-Client-Id`, `CF-Access-Client-Secret`).
+  JWT của token có `sub` rỗng; Client ID nằm trong `CF_ACCESS_SERVICE_CLIENT_IDS` thì được vai `export`, chỉ gọi
+  được route F07 (B42, có test).
 - Không mở cổng mới: route gắn vào app `portal_api` sẵn có (harness cục bộ nghe 127.0.0.1); ra ngoài chỉ qua
   Cloudflare Access.
 - Mỗi lần xuất ghi một dòng F22 (`export.blocklist.txt`, `export.blocklist.csv`, `export.suricata.rules`,
@@ -80,15 +84,15 @@ Mọi đầu ra blocklist có header `X-Generated-At` (thời điểm ảnh ch�
 - Tên miền/URL bị analyst đánh dấu sai sau khi đã xuất chỉ biến mất ở lần kéo kế tiếp.
 
 ## Không làm trong phạm vi này
-- Job đồng bộ OpenCTI → ảnh chụp; danh sách CDB cho Wazuh; IPv6/email trong blocklist (vẫn có trong TAXII).
+- Danh sách CDB cho Wazuh; IPv6/email trong blocklist (vẫn có trong TAXII).
 
 ## Rủi ro và câu hỏi còn mở
-- Firewall/SIEM là máy, không phải người: Cloudflare Access service token có thể không mang `sub` [CẦN KIỂM];
-  verifier hiện bắt buộc `sub` nên cần chốt cách cấp danh tính máy (sửa `auth.py`, ngoài phạm vi B36).
+- Service token mới thử bằng test và lab với token admin; chưa thử với token Cloudflare thật [CẦN KIỂM].
 - Ảnh chụp cũ (job chết) làm điểm không decay tiếp; client nhìn `X-Generated-At` để phát hiện.
 
 ## Chia task
 1. (Xong B36) Bộ lọc chung, 4 định dạng tệp, TAXII 2.1 chỉ đọc, audit F22, test offline.
-2. Job đồng bộ OpenCTI → `F07_EXPORT_SNAPSHOT_PATH` mỗi giờ (dùng pycti, chỉ đọc).
-3. Danh tính máy cho firewall/SIEM (service token) + thử với pfSense/Wazuh trong lab.
+2. (Xong B42) Job `connectors/scheduler/opencti_sync.py` ghi `F07_EXPORT_SNAPSHOT_PATH` (GraphQL, chỉ đọc);
+   B45 ghi thêm `related` cho dashboard F06.
+3. (Xong phần mã B42) Danh tính máy cho firewall/SIEM bằng service token; còn thử với pfSense/Wazuh trong lab.
 4. Chạy `suricata -T`, `sigma check` trên Ubuntu; chụp bằng chứng cho báo cáo.
