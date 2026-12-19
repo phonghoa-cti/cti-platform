@@ -591,7 +591,7 @@ Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ
 
 | Cổng | Lệnh | Kết quả |
 |---|---|---|
-| Ruff | ruff check .; ruff format --check . | Sạch; 381 tệp đã định dạng |
+| Ruff | ruff check .; ruff format --check . | Sạch; 386 tệp đã định dạng |
 | pytest | python -m pytest -q | 2.056 đạt, 3 bỏ qua, 0 lỗi (một tiến trình) |
 | Vitest | npx vitest run --maxWorkers=2 | 464 đạt, 7 bỏ qua, 0 lỗi |
 | TypeScript | npx tsc --noEmit | Không lỗi |
@@ -601,7 +601,7 @@ Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ
 
 *Bảng 4.13 — Kết quả cổng kiểm thử trên nhánh chính ngày 19/12/2026; dữ liệu nghiệp vụ trong test là giả lập.*
 
-Pytest và Vitest được chạy lại trên nhánh chính sau khi gộp lát cắt portal đọc dữ liệu thật (PR #80); hai số trong bảng đo trong cùng một lần chạy này. Các cổng Ruff, TypeScript, ESLint và build giao diện là kết quả của những lần chạy trước đó, chưa chạy lại ở mốc này [CẦN KIỂM]. Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố 2.059 ca pytest (kể cả 3 ca bỏ qua) theo mô-đun: core 132, extractor 1.104, portal_api 601, connectors 169 (MST 14, VSEC 12, playbook 40, Feodo Tracker 8, CERT-FR 6, IPsum 7, bộ lập lịch 82), mcp-server 40 và scripts 13. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
+Pytest và Vitest được chạy lại trên nhánh chính sau khi gộp lát cắt portal đọc dữ liệu thật (PR #80); hai số trong bảng đo trong cùng một lần chạy này. Ruff, TypeScript, ESLint và build giao diện cũng được chạy lại trên chính mốc này và đều đạt; bảng ghi kết quả cuối cùng của từng cổng. Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố 2.059 ca pytest (kể cả 3 ca bỏ qua) theo mô-đun: core 132, extractor 1.104, portal_api 601, connectors 169 (MST 14, VSEC 12, playbook 40, Feodo Tracker 8, CERT-FR 6, IPsum 7, bộ lập lịch 82), mcp-server 40 và scripts 13. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
 
 Các số đo hiệu năng, tài nguyên, độ ổn định và chất lượng trích xuất được trình bày tại mục 4.11. Báo cáo ngày 12/11/2026 ghi bằng chứng giao diện chủ yếu ở độ phân giải 1280×720, viewport 360/1440 chưa kiểm đầy đủ [E16]; cần tái xác nhận ở bản tích hợp cuối. Kết quả kiểm thử chức năng lớn không đồng nghĩa MVP hoàn thành.
 
