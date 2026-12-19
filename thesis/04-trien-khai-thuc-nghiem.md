@@ -89,7 +89,7 @@ value = min(100.0, 100 * inp.reliability * confirm * fresh * asset)
 
 *Đoạn mã 4.2 — Cách tính điểm có thể giải thích.*
 
-Kết quả trả score, parts và reason để nhân viên IT biết vì sao cần ưu tiên một dấu hiệu. Hàm penalize_false_positive giảm độ tin cậy mỗi lần được báo nhầm 0,02, với sàn 0,1; chưa có bằng chứng vòng phản hồi thực tế hoặc tác vụ scorer định kỳ. Điểm cao không phải xác suất doanh nghiệp bị tấn công và không kích hoạt chặn tự động.
+Kết quả trả score, parts và reason để nhân viên IT biết vì sao cần ưu tiên một dấu hiệu. Hàm penalize_false_positive giảm độ tin cậy mỗi lần được báo nhầm 0,02, với sàn 0,1; hàm mới có test đơn vị, chưa luồng nào trong hệ thống gọi tới, và chưa có vòng phản hồi thực tế hoặc tác vụ scorer định kỳ (mục 4.12). Điểm cao không phải xác suất doanh nghiệp bị tấn công và không kích hoạt chặn tự động.
 
 Kiểm thử core/tests bao gồm chuẩn hóa, trích xuất, allowlist, điểm, gộp liên nguồn, làm giàu và preflight cấu hình demo; trên nhánh chính có 132 ca, cùng đạt trong lần chạy toàn bộ ngày 19/12/2026 (mục 4.10.3).
 
@@ -112,6 +112,8 @@ Làm giàu (enrichment) là bổ sung ngữ cảnh cho một IOC từ dịch v�
 Với mỗi provider, quy trình kiểm theo thứ tự cố định. Trước hết là chặn TLP: chỉ TLP:CLEAR và TLP:GREEN được gửi ra ngoài; TLP:AMBER, TLP:AMBER+STRICT, TLP:RED và mọi nhãn lạ nhận trạng thái blocked_tlp trước khi đọc cache hay gọi mạng. Tiếp theo, provider thiếu khóa API hoặc chưa bật cờ gọi mạng thật (mặc định tắt) nhận trạng thái disabled thay vì báo lỗi. Sau đó mới đọc cache SQLite 24 giờ (chỉ lưu kết quả ok và not_found), kiểm hạn mức theo cửa sổ trượt lưu trong cùng tệp SQLite nên đúng cả giữa nhiều lần chạy, rồi gọi HTTPS với timeout 10 giây. Lỗi HTTP 429, 5xx hoặc lỗi mạng được thử lại tối đa hai lần, cách nhau 1 và 2 giây. Thông báo lỗi chỉ ghi mã HTTP hoặc tên lỗi, không ghi URL hay khóa. Sáu trạng thái ok, not_found, disabled, blocked_tlp, rate_limited và error giúp giao diện phân biệt "không có dữ liệu" với "không được phép gọi" hay "nguồn lỗi".
 
 Khi làm giàu trong luồng tra cứu, mức TLP dùng để chặn được lấy từ bản ghi đầy đủ và các nguồn của IOC, không theo vai trò người hỏi; không đọc được mức TLP thì coi như TLP:RED. Nhờ vậy, một nhân viên IT không thể vô tình gửi một IOC TLP:AMBER ra dịch vụ bên ngoài chỉ vì góc nhìn của vai IT đã lọc mất nhãn đó. IOC thuộc allowlist không được làm giàu.
+
+Chính trạng thái blocked_tlp lại có thể tiết lộ thông tin: nếu nhân viên IT thấy "không gửi ra ngoài vì TLP", họ biết kho đang giữ dữ liệu AMBER hoặc RED về IOC đó dù không được xem. Vì vậy route GET /api/ioc/enrichment trong portal_api/enrichment_api.py chỉ trả lý do thật cho analyst và admin [E5]. Với vai IT, ba trạng thái not_found, rate_limited và blocked_tlp được thay bằng cùng một kết quả trung tính: not_found với câu "chưa có dữ liệu để hiển thị cho IOC này", không có nhãn "từ cache". Riêng IOC bị chặn mà provider chưa bật (thiếu khóa hoặc tắt gọi mạng) thì hiện disabled như mọi IOC khác. Test tra hai lần liên tiếp một IOC bị chặn và một IOC thường mà nguồn báo không có dữ liệu (lần hai đọc từ cache) hoặc báo hết hạn mức, rồi đòi phản hồi của vai IT giống nhau từng byte; analyst vẫn thấy lý do thật. Hạn chế còn lại: trạng thái error (nguồn ngoài lỗi hoặc không phản hồi) vẫn hiện cho vai IT, nên khi một provider đang lỗi, IOC thường hiện error còn IOC bị chặn hiện kết quả trung tính.
 
 Kết quả làm giàu tác động lên điểm F04 qua một hàm riêng (score_with_enrichment); công thức gốc ở mục 4.2.2 giữ nguyên. Mỗi xác nhận từ VirusTotal hoặc AbuseIPDB được tính như thêm một nguồn độc lập có độ tin cậy Admiralty C (0,6), độ tin cậy chung là trung bình theo số nguồn. Ví dụ, một IOC chưa có trong feed nhưng được VirusTotal xác nhận có điểm 100 × 0,6 × (1 − e^−0,7) ≈ 30. Ngưỡng 3 engine và 75 điểm là lựa chọn của nhóm, chưa được hiệu chỉnh trên dữ liệu thật.
 
@@ -211,7 +213,7 @@ python -m connectors.scheduler.run --live --only feodo --only certfr --state-dir
 
 *Đoạn mã 4.5 — Chạy bộ lập lịch trên fixture (dòng 2) và chạy live hai feed IOC (dòng 3).*
 
-Trên nhánh chính, phần này có 22 ca kiểm gộp liên nguồn, 68 ca kiểm bộ lập lịch và đẩy vào OpenCTI, 8 ca cho Feodo Tracker, 6 ca cho CERT-FR và 7 ca cho IPsum, đều chạy ngoại tuyến trên fixture giả lập. Một ca kiểm ba nguồn giả báo cùng một tên miền viết theo ba cách (chữ hoa có dấu chấm cuối, dạng defang và dạng chuẩn) và khẳng định kết quả là một Indicator với ba tham chiếu nguồn.
+Trên nhánh chính, phần này có 22 ca kiểm gộp liên nguồn, 82 ca kiểm bộ lập lịch, đẩy vào OpenCTI và sinh quan hệ, 8 ca cho Feodo Tracker, 6 ca cho CERT-FR và 7 ca cho IPsum, đều chạy ngoại tuyến trên fixture giả lập. Một ca kiểm ba nguồn giả báo cùng một tên miền viết theo ba cách (chữ hoa có dấu chấm cuối, dạng defang và dạng chuẩn) và khẳng định kết quả là một Indicator với ba tham chiếu nguồn.
 
 Ngày 19/12/2026, hai feed IOC được chạy live một lần qua bộ lập lịch [E6]. Feodo Tracker trả 5 IP hợp lệ, không bản ghi nào bị loại. CERT-FR trả 10 sự kiện với 1.005 thuộc tính, trong đó 791 IOC hợp lệ và 214 thuộc tính bị loại (loại thuộc tính không hỗ trợ, email, URL chứa thông tin đăng nhập, IP nội bộ hoặc giá trị hỏng); theo loại có 292 domain, 149 MD5, 135 IPv4, 91 SHA-256, 87 SHA-1 và 37 URL. Bước gộp nhận 796 bản ghi và tạo 790 Indicator, tỉ lệ 1,008; hai nguồn chưa trùng IOC nào, 6 bản ghi trùng nằm giữa các sự kiện của CERT-FR. Bundle kết quả hợp lệ STIX 2.1 theo stix2-validator ở chế độ kiểm tham chiếu, 0 lỗi. Dữ liệu live chỉ lưu ngoài kho mã.
 
@@ -357,7 +359,7 @@ Portal Next.js sử dụng App Router, React component và TypeScript. DataSourc
 | /bang-dieu-khien, /bang-dieu-khien/mau | KPI IOC, dòng thời gian 30 ngày, IOC theo loại và nguồn, heatmap ATT&CK, mã độc, nhóm tấn công, CVE ưu tiên | Đọc GET /api/dashboard; mẫu dùng dữ liệu giả lập. |
 | /tra-cuu, /tra-cuu/mau | Tra một IOC, nguồn, điểm, TLP, tài sản liên quan; khối Làm giàu theo yêu cầu; mẫu tách riêng | API và browser cục bộ với fixture. |
 | /tai-san, /tai-san/mau | CRUD domain/CIDR và công nghệ vendor/product/version | Cục bộ; phiên bản, audit và xung đột; có xuất CSV gộp ba nhóm (UTF-8 BOM, chống chèn công thức); keyword còn thiếu. |
-| /lo-hong, /lo-hong/mau | CVE liên quan công nghệ, xếp ưu tiên, filter KEV, phân trang, chi tiết/tóm tắt, panel trạng thái | Fixture tổng hợp hoặc ảnh chụp KEV/NVD thật; S2 mới có backend. |
+| /lo-hong, /lo-hong/mau | CVE liên quan công nghệ, xếp ưu tiên, filter KEV, phân trang, chi tiết/tóm tắt, panel trạng thái | Fixture tổng hợp hoặc ảnh chụp KEV/NVD thật; bộ lọc trạng thái và bộ đếm qua GET /api/cves/status-view. |
 | /duyet, /duyet/mau | Hàng pending, evidence, chỉnh tập lựa chọn, lưu và quyết định | Tích hợp API v1 cục bộ; mẫu không xác thực/không ghi dữ liệu vận hành. |
 | /xuat-du-lieu | Ngưỡng điểm, tải blocklist TXT/CSV, luật Suricata/Sigma; hướng dẫn kết nối TAXII 2.1 | Gọi API xuất của F07 (mục 4.6.7). |
 
@@ -402,7 +404,7 @@ CVE là mã định danh lỗ hổng công khai. KEV là danh mục lỗ hổng 
 
 cves.py dùng FixtureCveReadPort, snapshot Technology và đối chiếu chính xác vendor/product sau casefold. Trường version_assessment=not_performed nói rõ chưa đánh giá phiên bản bị ảnh hưởng. Xếp hạng KEV trước, EPSS giảm dần, CVSS giảm dần, ngày công bố mới trước, cuối cùng mã CVE; giá trị thiếu xếp sau giá trị có dữ liệu. Cursor gắn snapshot/context, nếu nguồn thay đổi trả xung đột thay vì phân trang sai. Ngoài cổng fixture, provider imported đọc ảnh chụp JSON do CLI portal_api.feeds.import_cves tạo từ CISA KEV và NVD API 2.0 (mục 4.9.2); mặc định vẫn là dữ liệu tổng hợp, chế độ imported bật bằng biến môi trường.
 
-cves_status.py lưu trạng thái/note/history theo quan hệ CVE–technology, có version, context dataset và audit; GET chỉ đọc, PUT dùng BEGIN IMMEDIATE. W03-S1 có panel cục bộ với phục hồi GET-only. W03-S2 cves_status_view.py bổ sung GET /api/cves/status-view opt-in, lọc trạng thái trước phân trang, tổng hợp actionable/quá hạn theo ngày UTC, đọc technology/status trong cùng transaction SQLite và projection riêng cho leader. Chỉ backend S2 đã có nghiệm thu API cục bộ; frontend/gateway/browser S2 chưa triển khai/tích hợp theo [E7].
+cves_status.py lưu trạng thái/note/history theo quan hệ CVE–technology, có version, context dataset và audit; GET chỉ đọc, PUT dùng BEGIN IMMEDIATE. W03-S1 có panel cục bộ với phục hồi GET-only. W03-S2 cves_status_view.py bổ sung GET /api/cves/status-view opt-in, lọc trạng thái trước phân trang, tổng hợp actionable/quá hạn theo ngày UTC, đọc technology/status trong cùng transaction SQLite và projection riêng cho leader. Trang /lo-hong gọi route này qua cùng origin (portal/web/components/cve-http-client.tsx và data/cves-http.ts) với bộ lọc trạng thái, bộ đếm và cursor; lãnh đạo chỉ thấy số tổng hợp [E5]. Phần giao diện S2 được kiểm bằng Vitest trên dữ liệu giả lập; chưa có lần chạy browser harness riêng cho S2.
 
 [HÌNH: Hình 4.12 — /lo-hong với KEV, điểm EPSS/CVSS, chi tiết công nghệ và cảnh báo chưa đánh giá phiên bản; fixture tổng hợp.]
 [HÌNH: Hình 4.13 — Panel trạng thái CVE–technology và lịch sử thay đổi cục bộ; không chú thích trạng thái là bằng chứng đã vá.]
@@ -417,7 +419,9 @@ Giao diện phân biệt các trạng thái đang tải, lỗi kèm nút làm m�
 
 *Hình 4.14 — Bảng điều khiển F06 trên trang mẫu; dữ liệu giả lập, không phải tình hình thật.*
 
-Giới hạn hiện tại: mỗi kỹ thuật ATT&CK chỉ được xếp vào một chiến thuật chính theo bảng cố định trong mã, chưa đọc từ dữ liệu MITRE; heatmap hiển thị mã kỹ thuật, chưa có tên tiếng Việt. Ảnh chụp do job đồng bộ từ OpenCTI ghi ra chưa có trường liên kết tới mã độc, nhóm tấn công và kỹ thuật, nên ba khối này sẽ trống trên dữ liệu thật cho tới khi job đồng bộ bổ sung trường đó; việc này chưa được lên lịch. Dashboard phân tích bên trong OpenCTI theo đặc tả F06 chưa được cấu hình.
+Dữ liệu cho ba khối mã độc, nhóm tấn công và heatmap đến từ quan hệ trong OpenCTI, đi qua hai bước [E5], [E9]. Ở bước thu thập, bộ lập lịch sinh quan hệ từ chính dữ liệu nguồn, không tự suy đoán. Với Feodo Tracker, trường malware của mỗi IP sinh một đối tượng Malware và quan hệ indicates; các tên khác nhau của cùng một họ mã độc được gộp theo một bảng nhỏ trong mã (chẳng hạn Heodo và Geodo thành Emotet), tên không có trong bảng giữ như feed ghi. Với CERT-FR, các nhãn galaxy MISP ở cấp sự kiện sinh Malware, Intrusion-Set (nhóm tấn công) hoặc Attack-Pattern (kỹ thuật ATT&CK, bắt buộc có mã T), và mọi IOC của sự kiện đó trỏ tới chúng bằng quan hệ indicates. ID của các đối tượng này tính tất định theo cách của pycti như Indicator (mục 4.3.4), nên chạy lại cho bundle giống hệt. Quan hệ mang mức TLP của Indicator, tức mức chặt nhất trong các nguồn của IOC. Ở bước đồng bộ, job đọc từ OpenCTI các quan hệ indicates của mỗi Indicator, cùng các Attack-Pattern mà Malware hoặc Intrusion-Set đó uses, rồi ghi vào ảnh chụp trường related; TLP của mỗi dòng là mức chặt nhất trên cả chuỗi quan hệ, thiếu nhãn thì coi là TLP:RED. Một ca kiểm đầu-cuối chạy từ fixture giả lập của Feodo Tracker và CERT-FR, qua bundle, một OpenCTI giả lập trả lời GraphQL và job đồng bộ, tới API dashboard, và xác nhận vai IT thấy đủ ba khối.
+
+Giới hạn hiện tại: mỗi kỹ thuật ATT&CK chỉ được xếp vào một chiến thuật chính theo bảng cố định trong mã, chưa đọc từ dữ liệu MITRE; heatmap hiển thị mã kỹ thuật, chưa có tên tiếng Việt. Dashboard chỉ đếm quan hệ của IOC có lần thấy cuối trong 30 ngày gần nhất (WINDOW_DAYS trong portal_api/dashboard.py), trong khi dữ liệu Feodo Tracker và CERT-FR đã nhập trên lab đều cũ hơn khoảng này (mục 4.3.4), nên ba khối có thể vẫn trống trên lab. CERT-FR chỉ sinh quan hệ khi sự kiện có nhãn galaxy ở cấp sự kiện; galaxy gắn ở cấp thuộc tính chưa được đọc. IPsum không có thông tin mã độc nên không sinh quan hệ, còn Feodo Tracker không ghi kỹ thuật nên không góp vào heatmap. Chuỗi thu thập, đồng bộ và dashboard có quan hệ mới được kiểm trên fixture giả lập, chưa chạy trên lab [CẦN KIỂM]. Dashboard phân tích bên trong OpenCTI theo đặc tả F06 chưa được cấu hình.
 
 ### 4.6.7. F07 — Xuất dữ liệu cho thiết bị phòng thủ
 
@@ -452,7 +456,7 @@ alert ip $HOME_NET any <> 45.137.21.9 any (msg:"PHONGHOA F07 ipv4 45.137.21.9 sc
 
 Đo trên máy phát triển với 100.000 IOC giả lập, lần lọc đầu mất khoảng 10 giây; các lần sau dùng bộ nhớ đệm nên blocklist TXT trả trong khoảng 0,03 giây và mỗi trang TAXII 1.000 object khoảng 1 giây [E9]. Đây là phép đo một lần, chưa phải phép đo hiệu năng có lặp lại. Các giới hạn còn lại: TAXII chưa có manifest, versions và lấy object theo ID; IOC bị hạ điểm dưới ngưỡng không có bản thu hồi trên TAXII nên client cần kéo lại toàn bộ định kỳ; luật Suricata và Sigma mới được kiểm bằng bộ phân tích cú pháp tối thiểu trong test, chưa chạy suricata -T hay sigma check trên máy Ubuntu [CHỜ NHÓM]. Trên lab, job đồng bộ đã ghi ảnh chụp 4.290 IOC từ OpenCTI và TAXII trả đủ trang 1.000 object (mục 4.11.7) [E6]. Firewall và SIEM gọi blocklist, TAXII bằng service token mang vai export riêng, không gọi được các route của người dùng; điều này mới được kiểm bằng test, chưa thử với service token Cloudflare thật [CHỜ NHÓM].
 
-Các phần còn thiếu của portal (frontend W03-S2, tra cứu theo lô) được tổng hợp tại mục 4.12.
+Tra cứu IOC theo lô chưa có mã; các phần còn thiếu khác được tổng hợp tại mục 4.12.
 
 ## 4.7. Thành phần 3 — Trợ lý qua MCP và Telegram
 
@@ -583,13 +587,13 @@ npm run build
 
 ### 4.10.3. Số liệu kiểm thử
 
-Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ lần chạy lại các cổng kiểm thử trên nhánh chính ngày 19/12/2026, sau khi đã gộp các lát cắt F01–F03, F06, F07, bộ dữ liệu và bộ máy đánh giá [E6]. Các con số ở bản thảo trước (ghi theo những mốc cũ hơn) được thay bằng bảng này; không cộng dồn số liệu giữa các mốc.
+Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ lần chạy lại các cổng kiểm thử trên nhánh chính ngày 19/12/2026, sau khi đã gộp các lát cắt F01–F03, F06, F07, bộ dữ liệu, bộ máy đánh giá, phần quan hệ cho F06 và phần che lý do làm giàu cho vai IT [E6]. Các con số ở bản thảo trước (ghi theo những mốc cũ hơn) được thay bằng bảng này; không cộng dồn số liệu giữa các mốc.
 
 | Cổng | Lệnh | Kết quả |
 |---|---|---|
-| Ruff | ruff check .; ruff format --check . | Sạch; 378 tệp đã định dạng |
-| pytest | python -m pytest -q | 2.003 đạt, 3 bỏ qua, 0 lỗi (một tiến trình) |
-| Vitest | npx vitest run --maxWorkers=2 | 461 đạt, 7 bỏ qua, 0 lỗi |
+| Ruff | ruff check .; ruff format --check . | Sạch; 381 tệp đã định dạng |
+| pytest | python -m pytest -q | 2.036 đạt, 3 bỏ qua, 0 lỗi (một tiến trình) |
+| Vitest | npx vitest run --maxWorkers=2 | 462 đạt, 7 bỏ qua, 0 lỗi |
 | TypeScript | npx tsc --noEmit | Không lỗi |
 | ESLint | npx eslint . --max-warnings=0 | Sạch |
 | Build giao diện | npm run build | Thành công |
@@ -597,7 +601,7 @@ Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ
 
 *Bảng 4.13 — Kết quả cổng kiểm thử trên nhánh chính ngày 19/12/2026; dữ liệu nghiệp vụ trong test là giả lập.*
 
-Ruff và pytest được chạy lại trên chính nhánh chính sau lần gộp cuối. Bốn cổng giao diện lấy từ lần chạy trên nhánh giao diện F06/F03/F07 ngay trước khi gộp; mã trong portal/web của nhánh đó và của nhánh chính giống hệt nhau. Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố 2.006 ca pytest (kể cả 3 ca bỏ qua) theo mô-đun: core 132, extractor 1.104, portal_api 564, connectors 155 (MST 14, VSEC 12, playbook 40, Feodo Tracker 8, CERT-FR 6, IPsum 7, bộ lập lịch 68), mcp-server 40 và scripts 11. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
+Ruff và pytest được chạy lại trên chính nhánh chính sau lần gộp cuối. Bốn cổng giao diện lấy từ lần chạy trên nhánh giao diện F06/F03/F07 ngay trước khi gộp; mã trong portal/web của nhánh đó và của nhánh chính giống hệt nhau. Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố 2.039 ca pytest (kể cả 3 ca bỏ qua) theo mô-đun: core 132, extractor 1.104, portal_api 583, connectors 169 (MST 14, VSEC 12, playbook 40, Feodo Tracker 8, CERT-FR 6, IPsum 7, bộ lập lịch 82), mcp-server 40 và scripts 11. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
 
 Các số đo hiệu năng, tài nguyên, độ ổn định và chất lượng trích xuất được trình bày tại mục 4.11. Báo cáo ngày 12/11/2026 ghi bằng chứng giao diện chủ yếu ở độ phân giải 1280×720, viewport 360/1440 chưa kiểm đầy đủ [E16]; cần tái xác nhận ở bản tích hợp cuối. Kết quả kiểm thử chức năng lớn không đồng nghĩa MVP hoàn thành.
 
@@ -753,7 +757,9 @@ Kịch bản dự kiến cho 3–5 người có kiến thức an toàn thông ti
 |---|---|---|
 | F01/F02 — ≥5 feed IOC theo lịch, gộp liên nguồn | Bộ lập lịch, gộp liên nguồn, ba feed IOC Feodo Tracker, CERT-FR và IPsum; đẩy vào OpenCTI và đồng bộ ảnh chụp đã chạy đạt trên lab | Thêm feed IOC cần khóa (URLhaus, ThreatFox, OTX) [CHỜ NHÓM]; chạy theo lịch nhiều ngày |
 | F03 — Làm giàu IOC | Năm provider có mã, cache, hạn mức, chặn TLP; khối Làm giàu trên W02 | Chạy với khóa API thật, đếm lượt gọi 7 ngày [CHỜ NHÓM] |
-| F06 — Bảng điều khiển | Màn /bang-dieu-khien và API; chạy trên dữ liệu giả lập | Trường liên kết mã độc, nhóm, kỹ thuật trong ảnh chụp từ OpenCTI; dashboard trong OpenCTI |
+| F06 — Bảng điều khiển | Màn /bang-dieu-khien và API; quan hệ mã độc, nhóm, kỹ thuật từ Feodo Tracker và CERT-FR qua job đồng bộ, kiểm trên fixture giả lập | Chạy trên lab với dữ liệu trong cửa sổ 30 ngày [CẦN KIỂM]; dashboard trong OpenCTI |
+| F04 — Phạt báo nhầm | Hàm penalize_false_positive có mã và test đơn vị | Chưa luồng nào gọi hàm này: chưa có thao tác đánh dấu báo nhầm và nơi lưu độ tin cậy nguồn |
+| Làm giàu với vai IT | Lý do không có dữ liệu được che (mục 4.2.3) | Trạng thái error khi nguồn ngoài lỗi vẫn hiện cho vai IT |
 | F07 — Xuất dữ liệu | TXT/CSV, Suricata, Sigma, TAXII 2.1 chỉ đọc, trang /xuat-du-lieu; trên lab xuất được 4.290 IOC từ ảnh chụp thật | Thử service token Cloudflare thật cho firewall/SIEM; suricata -T, sigma check [CHỜ NHÓM] |
 | Thực nghiệm C2–C4 | Bộ máy đánh giá, corpus, AnnoCTR; số C1 thật | LLM cục bộ [CHỜ LLM]; nhãn gold của corpus [CHỜ NHÓM] |
 | Khảo sát SUS | Phiếu và script tính điểm | Thực hiện khảo sát [CHỜ NHÓM] |
@@ -766,7 +772,7 @@ Các mục trên để dành cho kết quả sau khi nhóm thực hiện và lư
 
 ## 4.13. Tiểu kết chương
 
-Đến ngày 19/12/2026, Phong Hỏa đã có nền xử lý IOC với làm giàu và gộp liên nguồn, bộ lập lịch thu thập với ba feed IOC quốc tế đã chạy thật và luồng đầu-cuối từ feed qua OpenCTI tới blocklist, TAXII đã chạy đạt trên lab, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, bảy màn nghiệp vụ gồm bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Bộ kiểm thử trên nhánh chính có 2.003 ca Python và 461 ca giao diện đạt.
+Đến ngày 19/12/2026, Phong Hỏa đã có nền xử lý IOC với làm giàu và gộp liên nguồn, bộ lập lịch thu thập với ba feed IOC quốc tế đã chạy thật và luồng đầu-cuối từ feed qua OpenCTI tới blocklist, TAXII đã chạy đạt trên lab, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, bảy màn nghiệp vụ gồm bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Bộ kiểm thử trên nhánh chính có 2.036 ca Python và 462 ca giao diện đạt.
 
 Về thực nghiệm, đề tài đã có bộ dữ liệu 44 báo cáo thật, bộ nhãn công khai AnnoCTR và bộ máy đánh giá tái lập. Kết quả đầu tiên cho thấy C1 xử lý khoảng 111 báo cáo mỗi giây, trích TTP với precision 0,769 nhưng recall chỉ 0,301 trên tập test của AnnoCTR, vì phần lớn kỹ thuật được mô tả bằng lời chứ không bằng mã; đây là căn cứ để đưa LLM vào C2–C4. Phép đo prompt injection đã lộ ra và giúp vá hai điểm yếu của lớp phòng vệ; lần chạy C1 trên corpus thật lộ ra lỗi cắt IOC của regex, đã được sửa để tỉ lệ IOC không định vị được về 0/1.282. Lần chạy trên lab cho thấy cơ chế suy giảm loại đúng IOC cũ khỏi blocklist.
 

@@ -411,7 +411,7 @@ Trong đó R thuộc [0,1] là độ tin cậy được cung cấp cho nguồn, 
 | λ của domain/email | 0,02/ngày | Suy giảm chậm hơn IP. |
 | λ của MD5/SHA-1/SHA-256 | 0,002/ngày | Hash nội dung có tính ổn định hơn địa chỉ mạng. |
 | Hệ số liên quan tài sản | 1,30 hoặc 1,00 | Tăng ưu tiên xem xét, không xác nhận sự cố. |
-| Phạt báo nhầm | Giảm R 0,02/lần, sàn 0,1 | Hàm penalize_false_positive hiện có; chính sách nguồn cần người có quyền xác nhận. |
+| Phạt báo nhầm | Giảm R 0,02/lần, sàn 0,1 | Hàm penalize_false_positive có mã nhưng chưa được luồng nào gọi; chính sách nguồn cần người có quyền xác nhận. |
 
 *Bảng 3.9 — Tham số scoring được đối chiếu trong lõi cục bộ [E5].*
 
@@ -538,7 +538,7 @@ Cần ghi phiên bản model, prompt, temperature, catalog, snapshot, chi phí/t
 
 ### 3.8.1. Kiến trúc giao diện và API
 
-Portal tiếng Việt hỗ trợ SME; FastAPI cung cấp hợp đồng nghiệp vụ, frontend trình bày trạng thái và không tự quyết quyền.
+Portal tiếng Việt hỗ trợ SME theo đặc tả W00–W05 [E10]; FastAPI cung cấp hợp đồng nghiệp vụ, frontend trình bày trạng thái và không tự quyết quyền.
 
 DESIGN.md [E15] định hướng màn hình gọn, rõ trạng thái loading/empty/error, bảo đảm khả năng đọc và không dùng màu làm dấu hiệu duy nhất.
 
@@ -620,7 +620,7 @@ Các endpoint dưới đây được phân loại theo đặc tả tổng thể 
 | /api/assets; /api/assets/technologies | CRUD tài sản domain/CIDR và công nghệ. | Contract cục bộ đã kiểm thử, không phải toàn bộ W04. |
 | GET /api/cves | Read model W03-R. | Fixture tổng hợp hoặc ảnh chụp KEV/NVD thật (chế độ imported); không kết luận version ảnh hưởng. |
 | Nhóm status/status-history W03-S1 | Đọc/PUT trạng thái và lịch sử. | Backend và frontend cục bộ theo hồ sơ, còn giới hạn bằng chứng browser. |
-| GET /api/cves/status-view | Read model W03-S2, bộ đếm, lọc trạng thái. | Backend in-process; frontend cần tích hợp. |
+| GET /api/cves/status-view | Read model W03-S2, bộ đếm, lọc trạng thái. | Backend in-process; trang /lo-hong gọi route này, kiểm bằng Vitest. |
 | GET list/detail, POST decision /api/drafts | Review legacy. | Lát cắt cục bộ. |
 | /api/v1/drafts (list/detail/selection/decision) | Selection snapshot và final audit. | Contract/API và harness cục bộ; không có OpenCTI. |
 | /api/actions; /api/blocklist.txt | Đề xuất, quyết định, xuất. | Thiết kế mục tiêu; chưa có bằng chứng chạy thật. |
@@ -757,6 +757,8 @@ STIX 2.1 [6] phân biệt SCO, SDO và relationship. IOC quan sát được khô
 
 STIX ID có dạng type--UUID. Với SCO, ID xác định phải dùng thuộc tính đóng góp ID và namespace theo OASIS. Không áp cùng một công thức ID cho mọi SDO. Với Report, Indicator hoặc Identity, cần chính sách tạo/phiên bản/merge phù hợp. Điểm ưu tiên nghiệp vụ không tự ánh xạ sang confidence; x_opencti_score là trường mở rộng dự kiến cần kiểm tra. Source provenance có thể dùng external_references, created_by_ref, Report và các quan hệ phù hợp; không đưa mọi dữ liệu riêng tư vào các trường mở rộng chia sẻ.
 
+Với feed IOC, quan hệ Indicator indicates Malware, Intrusion-Set hoặc Attack-Pattern chỉ được tạo khi chính nguồn đã ghi thông tin đó: trường malware của Feodo Tracker và nhãn galaxy cấp sự kiện của CERT-FR. Hệ thống không tự quy kết mã độc hay nhóm tấn công cho IOC. Quan hệ mang mức TLP của Indicator, không thoáng hơn nguồn đã cho quan hệ. Đây là nguồn dữ liệu cho các khối mã độc, nhóm tấn công và heatmap của bảng điều khiển F06 (mục 4.6.6).
+
 ### 3.10.3. Profile bundle STIX ngoại tuyến đã triển khai
 
 ADR 0016 là quyết định chấp nhận cho lát cắt offline: bundle gồm marking chuẩn, exporter Identity, tám loại SCO được hỗ trợ và Report với object_refs. SCO khử trùng theo tập index trong final approve audit, không theo selection hiện tại do client gửi. Provenance canonical và hash được chứa trong Report.external_references; không mang raw text, evidence, findings, reason hoặc danh tính người duyệt. Profile hiện ánh xạ CLEAR sang TLP:WHITE của marking STIX legacy; GREEN/AMBER/RED giữ tương ứng và từ chối AMBER+STRICT trong profile v1. Đây là giới hạn tương thích, không phải định nghĩa TLP 2.0; phải xác minh marking với OpenCTI trước khi chia sẻ thật.
@@ -798,6 +800,8 @@ TLP 2.0 [9] là chính sách chia sẻ; giữ marking nguồn, áp mức hạn c
 *Bảng 3.18 — Chính sách TLP ứng dụng dự kiến.*
 
 Kiểm TLP trước enrichment/cloud, phản hồi, export và Telegram. Cloudflare Access không tự thực thi TLP.
+
+Ẩn dữ liệu chưa đủ; lý do bị chặn cũng không được lộ ra với vai không có quyền xem. Nếu nhân viên IT thấy một IOC "không được làm giàu vì TLP", họ suy ra kho có dữ liệu hạn chế về IOC đó. Vì vậy, với vai IT, khối làm giàu trả cùng một kết quả trung tính "chưa có dữ liệu" cho ba trường hợp: nguồn không có dữ liệu (not_found), hết hạn mức (rate_limited) và bị chặn vì TLP (blocked_tlp); analyst và admin vẫn thấy lý do thật (mục 4.2.3). Hạn chế còn lại là trạng thái error khi nguồn ngoài lỗi vẫn hiện cho vai IT, nên lúc nguồn sập, IOC thường và IOC bị chặn còn phân biệt được.
 
 ### 3.11.3. Xác thực, phân quyền và an toàn API
 
@@ -871,10 +875,10 @@ ADR trùng số 0006/0008/0017 được gọi theo nhánh chức năng. Phân bi
 | Lõi CTI | Thư viện normalize, extract, scoring/allowlist, gộp liên nguồn và làm giàu IOC; OpenCTI 7.261124.0 chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV. | Chạy theo lịch nhiều ngày trên lab (đẩy bundle vào OpenCTI, đồng bộ ảnh chụp cho F07 đã chạy đạt một lần); GraphQL từ portal, làm giàu với khóa API thật. |
 | Feed/connector | Bộ lập lịch; feed IOC Feodo Tracker và CERT-FR đã chạy live; IPsum cập nhật hằng ngày chạy trên lab; connector MST và VSEC ở mức mã, fixture và validator STIX. | Thêm feed IOC cần khóa để đủ ≥5 feed IOC, nguồn Việt Nam chạy live sau khi xác nhận quyền. |
 | Extractor | TXT/PDF, C1, adapter fake_offline C2–C4, catalog pin/audit/retrieval, evaluator, bộ máy đánh giá chương 4, corpus 44 báo cáo, AnnoCTR; số C1 thật đầu tiên. | LLM thật, nhãn gold của corpus, semantic TTP, P/R/F1 của C2–C4 và injection với LLM thật. |
-| Portal | Next.js/FastAPI cục bộ; W01 tổng quan, bảng điều khiển F06, W02 có khối làm giàu, W04 có xuất CSV, W03 với ảnh chụp CVE thật, status/history, W05, trang xuất dữ liệu F07, audit, các hợp đồng JWT/SQLite và harness tổng hợp. | Kết nối OpenCTI thật, frontend W03-S2, HTTPS thật. |
+| Portal | Next.js/FastAPI cục bộ; W01 tổng quan, bảng điều khiển F06, W02 có khối làm giàu, W04 có xuất CSV, W03 với ảnh chụp CVE thật, status/history, W05, trang xuất dữ liệu F07, audit, các hợp đồng JWT/SQLite và harness tổng hợp. | Kết nối OpenCTI thật, HTTPS thật. |
 | STIX và xuất | Xuất bundle offline IOC đã duyệt; Indicator gộp liên nguồn; TAXII 2.1 chỉ đọc, blocklist TXT/CSV, luật Suricata/Sigma; validator theo profile có giới hạn. | Mapping TTP đầy đủ, OpenCTI import, danh tính máy cho firewall/SIEM, kiểm luật bằng Suricata và pySigma thật. |
 | Hermes | Máy chủ MCP tám công cụ đọc; bot Telegram với đề xuất cục bộ chờ duyệt; dữ liệu fixture. | Chạy với OpenCTI/portal và Telegram thật, lịch bản tin, nối W05, kiểm thử hành động nhạy cảm. |
-| Kiểm thử | Nhánh chính ngày 19/12/2026: 2.003 test Python đạt (3 bỏ qua), 461 test giao diện đạt (7 bỏ qua); smoke đầu-cuối trên lab 12/12; dữ liệu nghiệp vụ fixture/tổng hợp. | Phần portal của kịch bản đầu-cuối, hiệu năng 100.000 IOC, ổn định 7 ngày và khảo sát người dùng [CHỜ NHÓM]. |
+| Kiểm thử | Nhánh chính ngày 19/12/2026: 2.036 test Python đạt (3 bỏ qua), 462 test giao diện đạt (7 bỏ qua); smoke đầu-cuối trên lab 12/12; dữ liệu nghiệp vụ fixture/tổng hợp. | Phần portal của kịch bản đầu-cuối, hiệu năng 100.000 IOC, ổn định 7 ngày và khảo sát người dùng [CHỜ NHÓM]. |
 | Mở rộng F18–F22 | Đặc tả chờ duyệt; MVP ngoại tuyến F19–F22. | Giao diện, sender Telegram, nối API/MCP, chạy trên dữ liệu thật; phần còn lại của F18 chuyển sang hướng phát triển. |
 
 *Bảng 3.21 — Phân loại minh chứng hiện trạng và công việc còn lại.*
