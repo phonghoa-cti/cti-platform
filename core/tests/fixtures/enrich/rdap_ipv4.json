@@ -1,0 +1,16 @@
+{
+  "_note": "GIẢ LẬP: phản hồi mẫu tự viết theo định dạng công khai của API, KHÔNG phải dữ liệu thật",
+  "objectClassName": "ip network",
+  "handle": "45.137.20.0 - 45.137.23.255",
+  "startAddress": "45.137.20.0",
+  "endAddress": "45.137.23.255",
+  "name": "SYNTHETIC-NET",
+  "country": "NL",
+  "events": [{"eventAction": "registration", "eventDate": "2019-08-20T09:00:00Z"}],
+  "entities": [
+    {
+      "roles": ["registrant"],
+      "vcardArray": ["vcard", [["version", {}, "text", "4.0"], ["fn", {}, "text", "Synthetic Hosting B.V."]]]
+    }
+  ]
+}

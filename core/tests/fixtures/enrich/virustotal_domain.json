@@ -1,0 +1,12 @@
+{
+  "_note": "GIẢ LẬP: phản hồi mẫu tự viết theo định dạng công khai của API, KHÔNG phải dữ liệu thật",
+  "data": {
+    "id": "evil.example",
+    "type": "domain",
+    "attributes": {
+      "last_analysis_date": 1797465600,
+      "last_analysis_stats": {"harmless": 60, "malicious": 1, "suspicious": 0, "undetected": 33, "timeout": 0},
+      "reputation": 0
+    }
+  }
+}

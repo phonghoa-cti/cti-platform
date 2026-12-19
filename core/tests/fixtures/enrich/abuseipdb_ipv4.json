@@ -1,0 +1,19 @@
+{
+  "_note": "GIẢ LẬP: phản hồi mẫu tự viết theo định dạng công khai của API, KHÔNG phải dữ liệu thật",
+  "data": {
+    "ipAddress": "45.137.21.9",
+    "isPublic": true,
+    "ipVersion": 4,
+    "isWhitelisted": false,
+    "abuseConfidenceScore": 87,
+    "countryCode": "NL",
+    "usageType": "Data Center/Web Hosting/Transit",
+    "isp": "Synthetic Hosting B.V.",
+    "domain": "synthetic-hosting.example",
+    "hostnames": [],
+    "isTor": false,
+    "totalReports": 143,
+    "numDistinctUsers": 41,
+    "lastReportedAt": "2026-12-18T22:10:00+00:00"
+  }
+}
