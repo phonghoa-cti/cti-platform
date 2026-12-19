@@ -14,6 +14,8 @@ Kết quả PASS chỉ in summary hash/count đã lược dữ liệu. Fixture h
 feed, OpenCTI hay lab. Đây là bằng chứng CLI + HTTP cục bộ, không phải browser cùng draft, Cloudflare/JWKS thật,
 OpenCTI import hoặc production.
 
+Các lệnh bên dưới dùng placeholder: `<THU_MUC_REPO>` là thư mục worktree/repo trên máy bạn, `<DUONG_DAN_PYTHON_VENV>` là `python.exe` của venv đã cài lock file. Đường dẫn `..\cti-*` là worktree anh em theo bố cục cũ; thay bằng venv của bạn.
+
 ## W02 — tra cứu IOC qua UI → gateway → API
 
 Các scenario `w02-it`, `w02-it-hidden-mutated`, `w02-analyst`, `w02-multi-role`,
@@ -24,7 +26,7 @@ caller gửi bằng JWT tổng hợp của run và không đưa JWT vào UI, URL
 Chạy ma trận HTTP cùng stack UI/gateway/API:
 
 ```powershell
-Set-Location C:\Users\ABC\.openmausbot\task-workspaces\0c356bb4-b9e0-4899-a6f5-232bc89b4048\7f8ce74d-7efd-4136-940a-c5fab132c149\cti-w02-local-integration
+Set-Location <THU_MUC_REPO>
 ..\cti-x01-ingest-browser-prep\.venv\Scripts\python.exe -X utf8 -B -m tools.local_integration.tests.run_w02_matrix
 ```
 
@@ -49,7 +51,7 @@ tổng hợp của run.
 Chạy ma trận HTTP không khởi động UI:
 
 ```powershell
-Set-Location C:\Users\ABC\.openmausbot\task-workspaces\0c356bb4-b9e0-4899-a6f5-232bc89b4048\7f8ce74d-7efd-4136-940a-c5fab132c149\cti-w04-integration-prep
+Set-Location <THU_MUC_REPO>
 ..\cti-x01-ingest-browser-prep\.venv\Scripts\python.exe -X utf8 -B -m tools.local_integration.tests.run_w04_matrix
 ```
 
@@ -64,7 +66,7 @@ Build frontend trước, rồi chạy `start` ở một terminal riêng. Lệnh 
 `stop` chỉ tạo marker đúng `run_id`, không kill process khác. `status` đọc trạng thái an toàn, không chứa JWT.
 
 ```powershell
-Set-Location C:\Users\ABC\.openmausbot\task-workspaces\0c356bb4-b9e0-4899-a6f5-232bc89b4048\7f8ce74d-7efd-4136-940a-c5fab132c149\cti-w04-local-integration
+Set-Location <THU_MUC_REPO>
 ..\cti-x01-ingest-browser-prep\.venv\Scripts\python.exe -X utf8 -B -m tools.local_integration.w04_browser_helper start --scenario w04-it --duration 300 --evidence ..\w04-local-integration-evidence\browser-w04-it --state ..\w04-local-integration-evidence\browser-w04-it.json
 ..\cti-x01-ingest-browser-prep\.venv\Scripts\python.exe -X utf8 -B -m tools.local_integration.w04_browser_helper status --state ..\w04-local-integration-evidence\browser-w04-it.json
 ..\cti-x01-ingest-browser-prep\.venv\Scripts\python.exe -X utf8 -B -m tools.local_integration.w04_browser_helper stop --state ..\w04-local-integration-evidence\browser-w04-it.json
@@ -87,8 +89,8 @@ Các scenario `w04-technology-it`, `w04-technology-analyst`, `w04-technology-mul
 Chạy ma trận HTTP Technology ngoại tuyến:
 
 ```powershell
-Set-Location C:\Users\ABC\.openmausbot\task-workspaces\0c356bb4-b9e0-4899-a6f5-232bc89b4048\7f8ce74d-7efd-4136-940a-c5fab132c149\cti-w04-technology-integration
-..\cti-x01-ingest-browser-prep\.venv\Scripts\python.exe -X utf8 -B -m tools.local_integration.tests.run_w04_technology_matrix --output .\w04-technology-integration-evidence\http-assertions.json --evidence-dir .\w04-technology-integration-evidence\db
+Set-Location <THU_MUC_REPO>
+..\cti-x01-ingest-browser-prep\.venv\Scripts\python.exe -X utf8 -B -m tools.local_integration.tests.run_w04_technology_matrix --output .\docs\reports\w04\w04-technology-integration-evidence\http-assertions.json --evidence-dir .\docs\reports\w04\w04-technology-integration-evidence\db
 ```
 
 Fault refresh trả hai GET 503 rồi 200 sau một mutation thành công. Fault unknown để upstream commit đúng một
@@ -112,7 +114,7 @@ không tự bật nguồn CVE. Gateway chỉ cho `GET /api/cves`, giữ nguyên 
 server. Ma trận ghi wire API thật, SQL snapshot, trace và response gần/vượt cap 1 MiB:
 
 ```powershell
-Set-Location C:\Users\ABC\.openmausbot\task-workspaces\0c356bb4-b9e0-4899-a6f5-232bc89b4048\7f8ce74d-7efd-4136-940a-c5fab132c149\cti-w03-read-integration
+Set-Location <THU_MUC_REPO>
 ..\cti-w03-read-backend\.venv\Scripts\python.exe -X utf8 -B -m tools.local_integration.tests.run_w03_matrix --output ..\w03-integration-rework-evidence\http-matrix.json --evidence-dir ..\w03-integration-rework-evidence\http
 ```
 
@@ -150,7 +152,7 @@ trên `/api/cves/<CVE>/technologies/<positive-id>/status` và `GET` trên `statu
 404. Chỉ PUT status có cap 16 KiB, các cap cũ không đổi.
 
 ```powershell
-Set-Location C:\Users\ABC\.openmausbot\task-workspaces\0c356bb4-b9e0-4899-a6f5-232bc89b4048\7f8ce74d-7efd-4136-940a-c5fab132c149\cti-w03-status-integration
+Set-Location <THU_MUC_REPO>
 ..\cti-w03-read-backend\.venv\Scripts\python.exe -X utf8 -B -m tools.local_integration.tests.run_w03_status_matrix --output ..\w03-status-integration-prep-evidence\http-matrix.json --evidence-dir ..\w03-status-integration-prep-evidence\http
 ```
 
@@ -163,8 +165,8 @@ chứng minh Cloudflare/JWKS/HTTPS thật, feed/OpenCTI, lab hay production.
 Capture response status thật và kiểm bằng parser/provider production của UI:
 
 ```powershell
-$Root = 'C:\Users\ABC\.openmausbot\task-workspaces\0c356bb4-b9e0-4899-a6f5-232bc89b4048\7f8ce74d-7efd-4136-940a-c5fab132c149\cti-w03-status-integration'
-$Python = 'C:\Users\ABC\.openmausbot\task-workspaces\0c356bb4-b9e0-4899-a6f5-232bc89b4048\7f8ce74d-7efd-4136-940a-c5fab132c149\cti-w03-read-backend\.venv\Scripts\python.exe'
+$Root = '<THU_MUC_REPO>'
+$Python = '<DUONG_DAN_PYTHON_VENV>'
 $Fixtures = Join-Path $Root 'w03-status-wire-fixtures'
 Set-Location $Root
 & $Python -m tools.local_integration.tests.capture_w03_status_wire --output $Fixtures
