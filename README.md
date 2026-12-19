@@ -13,8 +13,8 @@ Toàn bộ các nhánh phát triển đến mốc tạm dừng 12/11/2026 đã �
   - `extractor/`: AI extractor X01 (quét prompt injection, đối chiếu bằng chứng, catalog ATT&CK, evaluator C1–C4, gold-pilot validator, nạp TXT/PDF cục bộ & `ingest_queue`, xuất STIX 2.1).
   - `portal/web` & `portal_api/`: giao diện & API cho các luồng duyệt nháp (W05), tra cứu IOC (W02), quản lý tài sản & công nghệ (W04), xem CVE liên quan (W03-R), cập nhật trạng thái CVE (W03-S1) và read model lọc trạng thái ở Backend (W03-S2 Backend).
   - `tools/local_integration/`: gateway & harness kiểm thử tích hợp cục bộ qua HTTP/SQLite/JWT giả lập.
+  - `connectors/` (MST, VSEC, playbook) và `mcp-server/` (MCP + bot Hermes) đã có mã và test ngoại tuyến; chưa chạy với feed, LLM hoặc Telegram thật.
 - **Chưa hoàn thành / chưa xác minh:**
-  - Giao diện Frontend cho W03-S2 (lọc trạng thái & số tổng hợp).
   - Triển khai thực tế trên lab OpenCTI, kết nối feed thật, LLM thật, Wazuh, Cloudflare Access/HTTPS và corpus báo cáo thật do 2 người gán nhãn.
 
 ## Cấu trúc repo
@@ -25,7 +25,9 @@ Toàn bộ các nhánh phát triển đến mốc tạm dừng 12/11/2026 đã �
 - `tools/local_integration/` — gateway Node.js và harness kiểm thử tích hợp cục bộ.
 - `deploy/` — cấu hình Docker Compose tham khảo và gói `deploy/demo/` cho OpenCTI.
 - `docs/` — quy ước (`AGENTS.md`), đặc tả (`specs/`), ADR (`adr/`), hướng dẫn (`huong-dan/`), tiến độ (`PROGRESS.md`) và hồ sơ bàn giao (`reports/`).
-- `connectors/`, `mcp-server/`, `thesis/` — thư mục khung chờ triển khai tiếp.
+- `connectors/` — `common/` (fetch, Article, xuất STIX dùng chung), `mst/` và `vsec/` (nguồn tiếng Việt, chạy ngoại tuyến bằng fixture, live mặc định tắt), `playbook/` (luật ngoại tuyến F19).
+- `mcp-server/` — `phonghoa_mcp/` (máy chủ MCP chỉ đọc, mặc định đọc fixture giả lập) và `hermes_bot/` (bot Telegram Hermes); xem `mcp-server/README.md`.
+- `thesis/` — còn trống (chỉ có `.gitkeep`).
 
 ## Kiểm thử nhanh tại máy local
 - **Python (từ thư mục gốc repo, cần cài `requirements-api.lock`, `requirements-stix-test.lock`, `extractor/requirements-local-ingest.lock`):**

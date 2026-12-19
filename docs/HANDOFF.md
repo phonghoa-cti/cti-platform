@@ -28,15 +28,15 @@ Agent hoặc thành viên tiếp quản: đọc file này, rồi `AGENTS.md`, `d
   - W02: tra cứu IOC (`/tra-cuu`, `/tra-cuu/mau`).
   - W04: quản lý tài sản domain/CIDR & công nghệ (`/tai-san`, `/tai-san/mau`).
   - W03-R & W03-S1: danh sách CVE liên quan công nghệ, lọc KEV, cập nhật trạng thái/ghi chú/lịch sử (`/lo-hong`, `/lo-hong/mau`).
-  - W03-S2 (mới có Backend): `GET /api/cves/status-view` lọc trạng thái & bộ đếm tổng hợp.
+  - W03-S2: `GET /api/cves/status-view` lọc trạng thái & bộ đếm tổng hợp; giao diện `/lo-hong` đã gọi endpoint này (B12), `/lo-hong/mau` dùng fixture.
+- **Connector và MCP:** `connectors/mst`, `connectors/vsec` (RSS/HTML tiếng Việt → STIX 2.1 ứng viên), `connectors/playbook` (luật cảnh báo ngoại tuyến); `mcp-server/phonghoa_mcp` (MCP chỉ đọc) và `mcp-server/hermes_bot` (Telegram). Test bằng fixture/mock, live mặc định tắt.
 - **Tích hợp cục bộ (`tools/local_integration/`):** gateway Node.js + harness Python chạy các ma trận HTTP/SQLite/JWT giả lập.
 - **Chuẩn bị lab (`deploy/demo/`):** cấu hình compose ghim digest và fixture mẫu cho OpenCTI.
 
 ## Việc tiếp theo khi tiếp tục phát triển
-1. **W03-S2 Frontend:** triển khai giao diện lọc theo trạng thái & số tổng hợp trên `/lo-hong` nối với `GET /api/cves/status-view`.
-2. **Hạ tầng & Lab:** dựng OpenCTI thật trên máy Ubuntu (`docs/huong-dan/00-viec-2-cai-opencti.md`), chạy thử connector MITRE / AlienVault OTX (`deploy/demo/`), đo RAM thực tế.
-3. **AI & Dataset thật:** gán nhãn corpus báo cáo thật bởi 2 người độc lập, nối LLM API thật (chặn TLP:AMBER/RED).
-4. **Còn chưa triển khai:** `connectors/` nguồn Việt Nam, `mcp-server/` + Hermes Telegram (A01), trang tổng quan W01, xuất CSV ở W04, Cloudflare Access/HTTPS thật, và quyển `thesis/`.
+1. **Hạ tầng & Lab:** dựng OpenCTI thật trên máy Ubuntu (`docs/huong-dan/00-viec-2-cai-opencti.md`), chạy thử connector MITRE / AlienVault OTX (`deploy/demo/`), đo RAM thực tế.
+2. **AI & Dataset thật:** gán nhãn corpus báo cáo thật bởi 2 người độc lập, nối LLM API thật (chặn TLP:AMBER/RED).
+3. **Còn chưa triển khai / chưa kiểm thật:** connector nguồn Việt Nam (MST, VSEC) và `mcp-server/` + bot Hermes (A01) đã có mã nhưng mới chạy ngoại tuyến; trang tổng quan W01 và xuất CSV W04 đã có (PROGRESS B13) nhưng W01 chưa đủ tiêu chí; còn thiếu Cloudflare Access/HTTPS thật và quyển `thesis/` (chỉ có `.gitkeep`).
 
 ## Lưu ý kỹ thuật
 - Mã CVE, điểm EPSS/CVSS, quốc gia/ASN trong mockup và các ma trận cục bộ đều là dữ liệu minh họa tổng hợp.

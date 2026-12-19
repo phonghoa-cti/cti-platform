@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 27/11/2026
 
+## 27/11/2026 — B33/B34: Nạp lại MITRE và nghiệm thu smoke OpenCTI (thay kết quả FAIL của B31)
+
+- B33: reset state riêng connector MITRE sau PR #63 (sửa scope connector), nhập lại đúng 14 loại đối tượng, không xóa volume và không đụng KEV. Cuối B33 queue chưa rỗng nên chưa nghiệm thu.
+- B34: sau khi queue MITRE/KEV về 0 và hạ worker còn 1, smoke nguyên bản **8/8 đạt, exit 0**. Số đo GraphQL: Attack-Pattern 1.532, Intrusion-Set 189, Vulnerability 1.805; worker 0 ERROR/5 phút; `portal_api` `/api/cves` HTTP 200 và playbook dry-run 1 cảnh báo (cả hai dùng fixture tổng hợp).
+- Kết quả FAIL của B31 (Attack-Pattern = 0, ERROR khi nhập quan hệ STIX) đã được thay thế bằng kết quả B34. Smoke đạt chưa đồng nghĩa nghiệm thu toàn bộ sản phẩm hay kiểm chứng portal/playbook với dữ liệu thật.
+
 ## 27/11/2026 — B31: Smoke lab OpenCTI 7.261124.0 (chưa nghiệm thu live)
 
 - Nhánh `feat/b29-smoke-test` từ `origin/main` cb0e2cd: cổng smoke B29 đếm JSON intent `create_alert`
