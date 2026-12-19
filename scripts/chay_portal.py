@@ -1,12 +1,13 @@
 """Demo portal trên dữ liệu thật: portal_api + gateway loopback đọc ảnh chụp F07 do scheduler ghi.
 
-    python scripts/chay_portal.py --snapshot data/f07-snapshot.json [--vai analyst] [--cong 8790]
+    python scripts/chay_portal.py --snapshot data/f07-snapshot.json --cve-feed data/cve-feed.json
     python scripts/chay_portal.py --smoke     # tự kiểm ngoại tuyến trên ảnh chụp GIẢ LẬP, in PASS/FAIL
 
 Xác thực không có đường vòng: mỗi lần chạy sinh một khóa RSA tạm và ký đúng một JWT (vai ``--vai``, hết hạn
 sau ``--phut``); API xác minh bằng ``AccessJwtVerifier`` như production. Gateway ``tools/local_integration``
 thay header JWT phía trình duyệt bằng JWT đó trên ``/api/*``. Mọi listener chỉ nghe 127.0.0.1.
-Ảnh chụp thiếu, hỏng hoặc quá cũ thì từ chối khởi động. Nháp/tài sản nằm trong thư mục tạm, mất khi dừng.
+Ảnh chụp IOC hoặc snapshot CVE (nếu truyền) thiếu, hỏng thì từ chối khởi động. Nháp, tài sản, công nghệ và
+trạng thái CVE nằm trong một SQLite ở thư mục tạm, mất khi dừng.
 """
 
 from __future__ import annotations
@@ -38,10 +39,14 @@ from phonghoa_extractor import store  # noqa: E402
 from portal_api.app import create_app  # noqa: E402
 from portal_api.assets import AssetStore  # noqa: E402
 from portal_api.auth import AccessJwtVerifier  # noqa: E402
+from portal_api.cves import CveReadPort, FixtureCveReadPort  # noqa: E402
+from portal_api.cves_status import CveStatusStore  # noqa: E402
 from portal_api.export import _utc, stix_time  # noqa: E402
+from portal_api.feeds.import_cves import ImportedCveReadPort  # noqa: E402
 from portal_api.ioc_lookup import LookupUnavailable  # noqa: E402
 from portal_api.settings import IOC_SNAPSHOT_MAX_AGE_HOURS, IOC_SNAPSHOT_MAX_AGE_LIMIT  # noqa: E402
 from portal_api.snapshot_lookup import SnapshotLookupPort  # noqa: E402
+from portal_api.technologies import TechnologyStore  # noqa: E402
 from tools.local_integration.local_settings import make_local_settings  # noqa: E402
 from tools.local_integration.runner import (  # noqa: E402
     LocalJwksClient,
@@ -54,7 +59,16 @@ from tools.local_integration.runner import (  # noqa: E402
 ROLES = ("it", "analyst", "admin", "leader")
 GATEWAY = ROOT / "tools" / "local_integration" / "gateway.mjs"
 SMOKE_FIXTURE = ROOT / "portal_api" / "tests" / "fixtures" / "f06-dashboard-snapshot.json"
+SMOKE_CVE_FIXTURE = ROOT / "tools" / "local_integration" / "fixtures" / "w03-cves-synthetic.json"
 JWT_HEADER = "Cf-Access-Jwt-Assertion"
+# Route GET mà /duyet, /tai-san (2 tab), /tong-quan và /lo-hong gọi khi mở trang.
+PAGE_ROUTES = (
+    "/api/v1/drafts",
+    "/api/assets",
+    "/api/assets/technologies",
+    "/api/cves",
+    "/api/cves/status-view",
+)
 
 
 @dataclass(frozen=True)
@@ -87,13 +101,22 @@ def _mint(settings, subject: str, minutes: int) -> tuple[str, AccessJwtVerifier]
 
 @contextlib.contextmanager
 def run_demo(
-    snapshot: Path, *, role: str, gateway_port: int, ui_port: int, minutes: int, max_age_hours: int
+    snapshot: Path,
+    *,
+    role: str,
+    gateway_port: int,
+    ui_port: int,
+    minutes: int,
+    max_age_hours: int,
+    cve_port: CveReadPort | None = None,
 ) -> Iterator[Demo]:
     """Dựng API + gateway; thoát khối ``with`` là dừng cả hai và xóa thư mục tạm."""
     if role not in ROLES:
         raise ValueError("vai không hợp lệ")
     snapshot = snapshot.resolve()
     generated_at, count = SnapshotLookupPort(snapshot, max_age=timedelta(hours=max_age_hours)).check()
+    if cve_port is not None:
+        cve_port.list_candidates()  # snapshot CVE hỏng thì dừng trước khi mở listener
     _require_available_port(gateway_port)
     with tempfile.TemporaryDirectory(prefix="phonghoa-demo-") as tmp:
         root = Path(tmp)
@@ -112,7 +135,20 @@ def run_demo(
         os.environ.setdefault("PHONGHOA_ENRICH_DB", str(root / "enrich.sqlite"))
         asset_store = AssetStore(db_path)
         asset_store.initialize()
-        app = create_app(settings, store, verifier=verifier, asset_store=asset_store)
+        store.migrate_store(db_path)  # /duyet: hàng chờ rỗng thay vì 503
+        technology_store = TechnologyStore(db_path)
+        technology_store.initialize()
+        cve_status_store = CveStatusStore(db_path)
+        cve_status_store.initialize()
+        app = create_app(
+            settings,
+            store,
+            verifier=verifier,
+            asset_store=asset_store,
+            technology_store=technology_store,
+            cve_port=cve_port,
+            cve_status_store=cve_status_store,
+        )
         api_port = _free_port()
         server = uvicorn.Server(
             uvicorn.Config(app, host="127.0.0.1", port=api_port, log_level="warning", lifespan="off")
@@ -140,7 +176,13 @@ def run_demo(
                 gateway.wait(timeout=5)
             server.should_exit = True
             thread.join(timeout=5)
-            del server, app, asset_store  # Windows chỉ xóa được SQLite tạm khi mọi kết nối đã đóng
+            del (
+                server,
+                app,
+                asset_store,
+                technology_store,
+                cve_status_store,
+            )  # Windows chỉ xóa được SQLite tạm khi mọi kết nối đã đóng
             gc.collect()
 
 
@@ -162,7 +204,8 @@ def smoke() -> int:
     with tempfile.TemporaryDirectory(prefix="phonghoa-demo-smoke-") as tmp:
         snapshot = _shifted_fixture(Path(tmp) / "f07-snapshot.json")
         params = {"role": "analyst", "gateway_port": _free_port(), "ui_port": _free_port()}
-        with run_demo(snapshot, **params, minutes=5, max_age_hours=IOC_SNAPSHOT_MAX_AGE_HOURS) as demo:
+        params |= {"minutes": 5, "max_age_hours": IOC_SNAPSHOT_MAX_AGE_HOURS}
+        with run_demo(snapshot, **params, cve_port=FixtureCveReadPort(SMOKE_CVE_FIXTURE)) as demo:
             with httpx.Client(timeout=30, trust_env=False) as client:
                 results = _smoke_checks(client, demo)
     for ok, line in results:
@@ -182,7 +225,9 @@ def _smoke_checks(client: httpx.Client, demo: Demo) -> list[tuple[bool, str]]:
     total = (dash.json().get("iocs") or {}).get("total") if dash.status_code == 200 else None
     lines = blocklist.text.splitlines() if blocklist.status_code == 200 else []
     enrich_status = enrich.json().get("status") if enrich.status_code == 200 else None
+    pages = [client.get(demo.url + path) for path in PAGE_ROUTES]
     return [
+        *((page.status_code == 200, f"{page.url.path} HTTP {page.status_code}") for page in pages),
         (ioc_state == "found", f"/api/ioc HTTP {ioc.status_code} state={ioc_state}"),
         (bool(total), f"/api/dashboard HTTP {dash.status_code} iocs.total={total}"),
         ("45.137.21.9" in lines, f"/api/export/blocklist.txt HTTP {blocklist.status_code} dòng={len(lines)}"),
@@ -194,6 +239,7 @@ def _smoke_checks(client: httpx.Client, demo: Demo) -> list[tuple[bool, str]]:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Chạy demo portal_api trên ảnh chụp F07 (chỉ loopback).")
     parser.add_argument("--snapshot", type=Path, help="tệp ảnh chụp do scheduler --sync-snapshot ghi")
+    parser.add_argument("--cve-feed", type=Path, help="snapshot KEV/NVD do portal_api.feeds.import_cves ghi")
     parser.add_argument("--vai", choices=ROLES, default="analyst", help="vai của tài khoản demo")
     parser.add_argument("--cong", type=int, default=8790, help="cổng gateway mở trên trình duyệt")
     parser.add_argument("--cong-ui", type=int, default=3002, help="cổng portal/web (next) đang chạy")
@@ -221,12 +267,17 @@ def main(argv: list[str] | None = None) -> int:
             ui_port=args.cong_ui,
             minutes=args.phut,
             max_age_hours=args.tuoi_toi_da_gio,
+            cve_port=None if args.cve_feed is None else ImportedCveReadPort(args.cve_feed),
         )
         with demo_ctx as demo:
             print(
                 f"READY {demo.url}  (vai {demo.role}, {demo.ioc_count} IOC, ảnh chụp {demo.generated_at})",
                 flush=True,
             )
+            if args.cve_feed is None:
+                print(
+                    "Chưa truyền --cve-feed: trang /lo-hong sẽ báo dữ liệu lỗ hổng chưa sẵn sàng.", flush=True
+                )
             print(
                 f"Portal web cần ở 127.0.0.1:{args.cong_ui}. Dừng: Ctrl+C, tự dừng sau {args.phut} phút.",
                 flush=True,

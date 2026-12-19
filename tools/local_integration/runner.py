@@ -732,6 +732,9 @@ class LocalRun:
                 if self.cve_feed_path is not None:
                     cve_port = ImportedCveReadPort(self.cve_feed_path)
                     cve_port.list_candidates()  # Fail closed trước listener nếu thiếu snapshot.
+                    cve_status_store = CveStatusStore(self.db_path)  # /lo-hong đọc /api/cves/status-view
+                    cve_status_store.initialize()
+                    self.cve_status_store = cve_status_store
                 if self.scenario == "w03-unavailable":
                     cve_port = FixtureCveReadPort(self.temp_root / "missing-cves.json")
             elif self.scenario in W03_STATUS_SCENARIOS:

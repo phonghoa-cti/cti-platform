@@ -26,10 +26,11 @@ smoke-e2e:
 # Demo portal trên ảnh chụp F07 thật, chỉ loopback (docs/huong-dan/chay-lab-dau-cuoi.md, mục 7).
 PYTHON ?= .venv/bin/python
 SNAPSHOT ?= data/f07-snapshot.json
+CVE_FEED ?= data/cve-feed.json
 VAI ?= analyst
 
 demo-portal:
-	$(PYTHON) scripts/chay_portal.py --snapshot $(SNAPSHOT) --vai $(VAI)
+	$(PYTHON) scripts/chay_portal.py --snapshot $(SNAPSHOT) --cve-feed $(CVE_FEED) --vai $(VAI)
 
 smoke-demo-portal:
 	$(PYTHON) scripts/chay_portal.py --smoke
