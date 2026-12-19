@@ -19,18 +19,26 @@ _URL = re.compile(
 )
 _HASH = re.compile(r"(?<![a-z0-9])[0-9a-f]{32,64}(?![a-z0-9])", re.IGNORECASE)
 _IPV6 = re.compile(r"(?<![a-z0-9:])[0-9a-f:]*:[0-9a-f:]+(?![a-z0-9:])", re.IGNORECASE)
+# Dấu câu dính sau URL, ví dụ link Markdown "[x](https://a.example/)." — chỉ bỏ khi token đầy đủ không khớp.
+_URL_TRAILING = ")]}>.,;:!?*\u201d\u2019"  # gồm "**" in đậm Markdown và ngoặc kép cong
 
 
 def find_ioc_occurrences(text: str, expected: Ioc) -> list[tuple[int, int]]:
     """Trả vị trí token nguyên văn chuẩn hóa đúng bằng ``expected``."""
     matches: list[tuple[int, int]] = []
     for match in _candidate_matches(text, expected.type):
-        try:
-            candidate = normalize(match.group(0))
-        except ValueError:
-            continue
-        if candidate == expected:
-            matches.append(match.span())
+        start, end = match.span()
+        while end > start:
+            try:
+                candidate = normalize(text[start:end])
+            except ValueError:
+                candidate = None
+            if candidate == expected:
+                matches.append((start, end))
+                break
+            if expected.type is not IocType.URL or text[end - 1] not in _URL_TRAILING:
+                break
+            end -= 1
     return matches
 
 

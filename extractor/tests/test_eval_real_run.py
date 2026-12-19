@@ -6,6 +6,9 @@ import json
 from pathlib import Path
 
 from extractor.eval import real_run
+from phonghoa_core.ioc import normalize
+from phonghoa_extractor.evaluate import find_hallucinations
+from phonghoa_extractor.evidence import find_ioc_occurrences
 
 TEXTS = {
     "vi-01": "Mã độc gọi về c2-that[.]example.\n\nĐoạn có ký tự vô hình\u200b nhắc gia-mao.example.\n",
@@ -40,3 +43,13 @@ def test_real_run_counts_candidates_unlocatable_iocs_flags_and_timing(tmp_path: 
     assert log["corpus"]["documents"] == 2 and log["rounds"] == 2
     assert (out / "perf.md").read_text(encoding="utf-8").count("| 2 | 2 |") == 2
     assert real_run.main([*argv]) == 2  # không ghi đè thư mục đã có kết quả
+
+
+def test_markdown_link_url_counts_as_present_with_exact_span() -> None:
+    text = "Xem [bài](https://a.example/x/). Và https://a.example/w_(b) cũng vậy."
+    assert find_hallucinations(["https://a.example/y"], "**[y](https://a.example/y)**\u201d") == (1, [])
+    assert find_hallucinations(["https://a.example/x/"], text) == (1, [])
+    start, end = find_ioc_occurrences(text, normalize("https://a.example/x/"))[0]
+    assert start == text.index("https://") and normalize(text[start:end]) == normalize("https://a.example/x/")
+    start, end = find_ioc_occurrences(text, normalize("https://a.example/w_(b)"))[0]
+    assert text[start:end] == "https://a.example/w_(b)"  # token đầy đủ khớp thì không cắt
