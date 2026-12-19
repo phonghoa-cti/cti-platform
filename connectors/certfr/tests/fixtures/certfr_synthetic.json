@@ -1,0 +1,44 @@
+{
+  "events": [
+    {
+      "Event": {
+        "uuid": "11111111-2222-4333-8444-555555555555",
+        "info": "DỮ LIỆU GIẢ LẬP cho test, không phải sự kiện thật của CERT-FR",
+        "date": "2026-12-10",
+        "timestamp": "1796860800",
+        "Tag": [{"name": "tlp:clear"}],
+        "Attribute": [
+          {"type": "ip-dst", "value": "45.137.21.9", "to_ids": true, "timestamp": "1796860800"},
+          {"type": "ip-dst|port", "value": "91.215.85.17|443", "to_ids": true, "timestamp": "1796947200"},
+          {"type": "domain", "value": "EVIL-c2.example.", "to_ids": true, "timestamp": "1796860800"},
+          {"type": "url", "value": "hxxp://evil-c2[.]example/gate.php", "to_ids": true, "timestamp": "1796860800"},
+          {"type": "url", "value": "http://user@evil-c2.example/login", "to_ids": true, "timestamp": "1796860800"},
+          {"type": "filename|sha256", "value": "dropper.exe|E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855", "to_ids": true, "timestamp": "1796860800"},
+          {"type": "email-src", "value": "attacker@evil-c2.example", "to_ids": true, "timestamp": "1796860800"},
+          {"type": "ip-dst", "value": "10.1.2.3", "to_ids": true, "timestamp": "1796860800"},
+          {"type": "ip-dst", "value": "8.8.8.8", "to_ids": true, "timestamp": "1796860800"},
+          {"type": "ip-dst", "value": "45.137.21.10", "to_ids": false, "timestamp": "1796860800"},
+          {"type": "md5", "value": "not-a-hash", "to_ids": true, "timestamp": "1796860800"}
+        ],
+        "Object": [
+          {"name": "domain-ip", "Attribute": [{"type": "hostname", "value": "cdn.evil-c2.example", "to_ids": true, "timestamp": "1796860800"}]}
+        ]
+      }
+    },
+    {
+      "Event": {
+        "uuid": "22222222-3333-4444-8555-666666666666",
+        "info": "DỮ LIỆU GIẢ LẬP: sự kiện nhãn TLP không hỗ trợ, phải bị bỏ cả sự kiện",
+        "timestamp": "1796860800",
+        "Tag": [{"name": "tlp:amber+strict"}],
+        "Attribute": [{"type": "ip-dst", "value": "45.137.21.11", "to_ids": true, "timestamp": "1796860800"}]
+      }
+    },
+    {
+      "Event": {
+        "uuid": "../../etc/passwd",
+        "Attribute": [{"type": "ip-dst", "value": "45.137.21.12", "to_ids": true, "timestamp": "1796860800"}]
+      }
+    }
+  ]
+}
