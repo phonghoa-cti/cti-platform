@@ -11,7 +11,7 @@
 | M3 — Đánh giá trích xuất | Pipeline C1–C4, kiểm bằng chứng, bộ máy đánh giá tái lập; corpus 44 báo cáo và AnnoCTR; C1 trên AnnoCTR test: TTP precision 0,769, recall 0,301; C1 trên corpus: 0/1.282 IOC không định vị được sau khi sửa regex; injection: bộ quét 9/10 sau vá | P/R/F1 IOC trên corpus có nhãn [CHỜ NHÓM]; C2–C4 và injection với LLM thật [CHỜ LLM] |
 | M4 — Hỗ trợ nghiệp vụ SME | Bảy màn portal: tổng quan, bảng điều khiển, tra cứu IOC có làm giàu, tài sản có xuất CSV, lỗ hổng, hàng đợi duyệt, xuất dữ liệu | Kết nối OpenCTI thật; khảo sát khả dụng [CHỜ NHÓM] |
 | M5 — Trợ lý có kiểm soát | Máy chủ MCP tám công cụ chỉ đọc, chỉ trả TLP:CLEAR/GREEN; bot Telegram với đề xuất chờ người duyệt; chạy trên fixture | Chạy với OpenCTI và Telegram thật; bộ test yêu cầu nhạy cảm [CHỜ NHÓM] |
-| M6 — Đánh giá hệ thống | 2.003 test Python và 461 test giao diện đạt trên nhánh chính; smoke đầu-cuối 12/12 trên lab, OpenCTI nhập 5.086 Indicator trong 932 giây; C1 xử lý khoảng 111 báo cáo/giây; xuất F07 với 100.000 IOC giả lập khoảng 10 giây lần đầu | RAM trên lab, p95 tra cứu với 100.000 IOC và ổn định 7 ngày [CHỜ NHÓM] |
+| M6 — Đánh giá hệ thống | 2.036 test Python và 462 test giao diện đạt trên nhánh chính; smoke đầu-cuối 12/12 trên lab, OpenCTI nhập 5.086 Indicator trong 932 giây; C1 xử lý khoảng 111 báo cáo/giây; xuất F07 với 100.000 IOC giả lập khoảng 10 giây lần đầu | RAM trên lab, p95 tra cứu với 100.000 IOC và ổn định 7 ngày [CHỜ NHÓM] |
 
 *Bảng KL.1 — Đối chiếu kết quả với mục tiêu tại ngày 19/12/2026.*
 
@@ -35,6 +35,8 @@
 - Phần lớn kiểm thử nghiệp vụ dùng dữ liệu giả lập hoặc tổng hợp; dữ liệu thật hiện gồm MITRE ATT&CK, CISA KEV, NVD, một lượt chạy ba feed IOC và corpus 44 báo cáo. Hai feed IOC Feodo Tracker và CERT-FR chứa dữ liệu cũ, điểm sau suy giảm dưới ngưỡng xuất; IOC mới của IPsum chỉ đạt khoảng 30 điểm vì có một nguồn, nên blocklist chỉ có dữ liệu ở ngưỡng thấp hơn mặc định.
 - Chưa có LLM thật trong pipeline; các cấu hình C2–C4 mới chạy với provider giả lập. Corpus chưa có nhãn gold nên chưa có P/R/F1 IOC; số TTP hiện chỉ có trên tập tiếng Anh AnnoCTR.
 - Mới có ba feed IOC chạy được, chưa đạt tiêu chí năm feed IOC của đề cương; làm giàu IOC chưa chạy với khóa API thật.
+- Quan hệ mã độc, nhóm tấn công và kỹ thuật cho bảng điều khiển mới được kiểm trên fixture giả lập. Trên lab, dữ liệu Feodo Tracker và CERT-FR cũ hơn cửa sổ 30 ngày của dashboard, và CERT-FR chỉ sinh quan hệ khi sự kiện có nhãn galaxy, nên ba khối này có thể trống [CẦN KIỂM].
+- Hàm phạt báo nhầm của F04 có mã nhưng chưa được luồng nào gọi. Với vai IT, trạng thái error khi nguồn làm giàu lỗi vẫn cho phân biệt IOC thường với IOC bị chặn vì TLP.
 - OpenCTI chạy trên lab nhưng portal, máy chủ MCP và playbook chưa đọc dữ liệu từ OpenCTI; mức RAM trên máy i3/16 GB chưa được đo dài hạn.
 - Bot Telegram là chương trình riêng của nhóm, chưa tích hợp Hermes Agent và chưa có LLM hay lịch gửi bản tin.
 - Đối chiếu CVE với tài sản chỉ dựa trên tên nhà cung cấp và sản phẩm, không xét phiên bản; EPSS chưa được thu thập.
