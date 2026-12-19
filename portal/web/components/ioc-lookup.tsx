@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { EnrichmentPanel } from "@/components/enrichment-panel";
 import { sampleLookupSource, type LookupDataSource, type LookupResponse, type LookupResult } from "@/data/ioc-lookup";
 import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
@@ -63,6 +64,7 @@ export function IocLookup({
   const [locale, setLocale] = useState<Locale>("vi");
   const [value, setValue] = useState("");
   const [response, setResponse] = useState<LookupResponse | null>(null);
+  const [submitted, setSubmitted] = useState({ value: "", request: 0 });
   const [loading, setLoading] = useState(false);
   const [copyState, setCopyState] = useState<"success" | "error" | null>(null);
   const requestRef = useRef(0);
@@ -86,6 +88,7 @@ export function IocLookup({
     event.preventDefault();
     const request = ++requestRef.current;
     copyRef.current += 1;
+    setSubmitted({ value, request });
     setLoading(true);
     setResponse(null);
     setCopyState(null);
@@ -156,6 +159,9 @@ export function IocLookup({
             onCopy={copy}
           />
         </div>
+      )}
+      {dataSource.enrich && (response?.state === "result" || response?.state === "not-found") && (
+        <EnrichmentPanel key={submitted.request} value={submitted.value} enrich={dataSource.enrich} messages={messages} />
       )}
     </main>
   );

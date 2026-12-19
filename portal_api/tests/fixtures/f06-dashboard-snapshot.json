@@ -1,0 +1,114 @@
+{
+  "dataset_kind": "synthetic",
+  "note": "Dữ liệu GIẢ LẬP cho test F06; nguồn, IOC, mã độc và nhóm tấn công không phải tình báo thật.",
+  "generated_at": "2026-12-19T00:00:00Z",
+  "iocs": [
+    {
+      "value": "45.137.21.9",
+      "tlp": "TLP:CLEAR",
+      "sources": [
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-12-10T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:CLEAR"},
+        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.9, "first_seen": "2026-12-12T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
+      ],
+      "related": [
+        {"kind": "malware", "value": "SyntheticLoader", "tlp": "TLP:GREEN"},
+        {"kind": "technique", "value": "T1071.001", "tlp": "TLP:GREEN"},
+        {"kind": "actor", "value": "Synthetic Group Amber", "tlp": "TLP:AMBER"}
+      ]
+    },
+    {
+      "value": "evil[.]example",
+      "tlp": "TLP:GREEN",
+      "sources": [
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-12-15T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
+        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.8, "first_seen": "2026-12-16T00:00:00Z", "last_seen": "2026-12-17T00:00:00Z", "tlp": "TLP:GREEN"}
+      ],
+      "related": [
+        {"kind": "malware", "value": "SyntheticLoader", "tlp": "TLP:GREEN"},
+        {"kind": "technique", "value": "T1566.002", "tlp": "TLP:GREEN"},
+        {"kind": "technique", "value": "T1071.001", "tlp": "TLP:GREEN"}
+      ]
+    },
+    {
+      "value": "hxxp://evil[.]example/dl",
+      "tlp": "TLP:GREEN",
+      "sources": [
+        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.8, "first_seen": "2026-12-17T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
+      ],
+      "related": [
+        {"kind": "malware", "value": "SyntheticStealer", "tlp": "TLP:GREEN"},
+        {"kind": "technique", "value": "T1204.002", "tlp": "TLP:GREEN"}
+      ]
+    },
+    {
+      "value": "mixed.example",
+      "tlp": "TLP:GREEN",
+      "sources": [
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-12-14T00:00:00Z", "last_seen": "2026-12-16T00:00:00Z", "tlp": "TLP:GREEN"},
+        {"id": "secret", "name": "Secret Amber Feed", "reliability": 0.9, "first_seen": "2026-12-14T00:00:00Z", "last_seen": "2026-12-16T00:00:00Z", "tlp": "TLP:AMBER"}
+      ],
+      "related": [
+        {"kind": "actor", "value": "Synthetic Group Green", "tlp": "TLP:GREEN"},
+        {"kind": "technique", "value": "T9999", "tlp": "TLP:GREEN"}
+      ]
+    },
+    {
+      "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "tlp": "TLP:GREEN",
+      "sources": [
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-12-18T12:00:00Z", "last_seen": "2026-12-18T12:00:00Z", "tlp": "TLP:GREEN"}
+      ]
+    },
+    {
+      "value": "old.example",
+      "tlp": "TLP:GREEN",
+      "sources": [
+        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.8, "first_seen": "2026-10-01T00:00:00Z", "last_seen": "2026-10-05T00:00:00Z", "tlp": "TLP:GREEN"}
+      ],
+      "related": [{"kind": "malware", "value": "OldMalware", "tlp": "TLP:GREEN"}]
+    },
+    {
+      "value": "amber-only.example",
+      "tlp": "TLP:AMBER",
+      "sources": [
+        {"id": "delta", "name": "Amber Partner Feed", "reliability": 0.9, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:AMBER"}
+      ],
+      "related": [
+        {"kind": "malware", "value": "AmberRAT", "tlp": "TLP:AMBER"},
+        {"kind": "technique", "value": "T1059.001", "tlp": "TLP:AMBER"}
+      ]
+    },
+    {
+      "value": "45.137.21.77",
+      "tlp": "TLP:RED",
+      "sources": [
+        {"id": "red", "name": "Red Incident Feed", "reliability": 1.0, "first_seen": "2026-12-18T06:00:00Z", "last_seen": "2026-12-18T06:00:00Z", "tlp": "TLP:RED"}
+      ]
+    },
+    {
+      "value": "google.com",
+      "tlp": "TLP:CLEAR",
+      "sources": [
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:CLEAR"}
+      ],
+      "related": [{"kind": "malware", "value": "AllowlistedMalware", "tlp": "TLP:CLEAR"}]
+    },
+    {
+      "value": "mail.congty.example",
+      "tlp": "TLP:GREEN",
+      "sources": [
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
+      ],
+      "related": [{"kind": "malware", "value": "AssetMalware", "tlp": "TLP:GREEN"}]
+    },
+    {"value": "broken-row.example", "tlp": "TLP:GREEN"},
+    {
+      "value": "bad-related.example",
+      "tlp": "TLP:GREEN",
+      "sources": [
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
+      ],
+      "related": ["not-an-object"]
+    }
+  ]
+}

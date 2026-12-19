@@ -127,6 +127,109 @@ class IocLookupResponse(LookupExactModel):
         return self
 
 
+# F03: khối "Làm giàu" của W02 (GET /api/ioc/enrichment).
+class EnrichmentFact(LookupExactModel):
+    key: Annotated[str, Field(min_length=1, max_length=64)]
+    value: Annotated[str, Field(min_length=1, max_length=512)]
+
+
+class EnrichmentProviderView(LookupExactModel):
+    provider: BoundedName
+    label: BoundedName
+    status: Literal["ok", "not_found", "disabled", "blocked_tlp", "rate_limited", "error"]
+    cached: bool
+    message: Annotated[str, Field(max_length=256)]
+    facts: Annotated[list[EnrichmentFact], Field(max_length=20)]
+
+
+class IocEnrichmentResponse(LookupExactModel):
+    ioc: IocView
+    status: Literal["ok", "disabled", "allowlisted"]
+    providers: Annotated[list[EnrichmentProviderView], Field(max_length=10)]
+    confirmations: Annotated[list[BoundedName], Field(max_length=10)]
+    score: ScoreView | None
+
+
+# F06: dashboard (GET /api/dashboard). Số đếm là số IOC, mỗi IOC đếm một lần cho mỗi nhóm.
+DashboardType = Literal["ip", "domain", "url", "hash", "email"]
+AttackTactic = Literal[
+    "reconnaissance",
+    "resource-development",
+    "initial-access",
+    "execution",
+    "persistence",
+    "privilege-escalation",
+    "defense-evasion",
+    "credential-access",
+    "discovery",
+    "lateral-movement",
+    "collection",
+    "command-and-control",
+    "exfiltration",
+    "impact",
+    "other",
+]
+
+
+class DashboardCount(LookupExactModel):
+    name: BoundedName
+    count: SafeNonNegativeInt
+
+
+class DashboardTypeCount(LookupExactModel):
+    type: DashboardType
+    count: SafeNonNegativeInt
+
+
+class DashboardDay(LookupExactModel):
+    date: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
+    ip: SafeNonNegativeInt
+    domain: SafeNonNegativeInt
+    url: SafeNonNegativeInt
+    hash: SafeNonNegativeInt
+    email: SafeNonNegativeInt
+
+
+class DashboardTechnique(LookupExactModel):
+    technique: BoundedName
+    tactic: AttackTactic
+    count: SafeNonNegativeInt
+
+
+class DashboardIocs(LookupExactModel):
+    generated_at: datetime
+    window_days: Annotated[StrictInt, Field(ge=1, le=90)]
+    total: SafeNonNegativeInt
+    high: SafeNonNegativeInt
+    new_24h: SafeNonNegativeInt
+    by_type: Annotated[list[DashboardTypeCount], Field(max_length=5)]
+    by_source: Annotated[list[DashboardCount], Field(max_length=10)]
+    timeline: Annotated[list[DashboardDay], Field(max_length=90)]
+    malware: Annotated[list[DashboardCount], Field(max_length=10)]
+    actors: Annotated[list[DashboardCount], Field(max_length=10)]
+    techniques: Annotated[list[DashboardTechnique], Field(max_length=200)]
+
+
+class DashboardCve(LookupExactModel):
+    cve_id: Annotated[str, Field(pattern=r"^CVE-\d{4}-\d{4,}$", max_length=64)]
+    title: Annotated[str, Field(min_length=1, max_length=300)]
+    kev: bool
+    priority: SafePositiveInt
+
+
+class DashboardCves(LookupExactModel):
+    matched: SafeNonNegativeInt
+    kev: SafeNonNegativeInt
+    top: Annotated[list[DashboardCve], Field(max_length=5)]
+
+
+class DashboardResponse(LookupExactModel):
+    """Khối nào ``null`` là nguồn đó chưa sẵn sàng; khối kia vẫn trả bình thường."""
+
+    iocs: DashboardIocs | None
+    cves: DashboardCves | None
+
+
 AssetType = Literal["domain", "ip_range"]
 
 

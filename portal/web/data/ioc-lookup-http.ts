@@ -1,4 +1,7 @@
 import type {
+  EnrichmentProviderStatus,
+  EnrichmentResponse,
+  EnrichmentResult,
   LookupDataSource,
   LookupIocType,
   LookupLevel,
@@ -34,6 +37,8 @@ export type IocLookupHttpResponse = {
 
 const MAX_BODY_BYTES = 1024 * 1024;
 const TIMEOUT_MS = 10_000;
+// 5 provider, mỗi provider tối đa 3 lần thử với timeout 10 giây ở backend.
+const ENRICH_TIMEOUT_MS = 60_000;
 const IOC_TYPES = ["ipv4", "ipv6", "domain", "url", "email", "md5", "sha1", "sha256"] as const;
 const TLPS = ["TLP:CLEAR", "TLP:GREEN", "TLP:AMBER", "TLP:AMBER+STRICT", "TLP:RED"] as const;
 const LEVELS = ["low", "medium", "high"] as const;
@@ -284,7 +289,7 @@ function parseError(value: unknown) {
   return { code: text(error.code, 1, 64), message: text(error.message, 1, 160) };
 }
 
-function mapHttpError(status: number, code: string): LookupResponse {
+function mapHttpError(status: number, code: string): Exclude<EnrichmentResponse, EnrichmentResult> {
   if (status === 401 && code === "authentication_required") return { state: "authentication-required" };
   if (status === 403 && code === "forbidden") return { state: "forbidden" };
   if (status === 422 && code === "invalid_ioc") return { state: "invalid" };
@@ -314,6 +319,45 @@ function mapSuccess(value: IocLookupHttpResponse, input: string): LookupResponse
   };
 }
 
+export { readJson as readApiJson, parseError as parseApiError };
+
+const ENRICHMENT_STATUSES = ["ok", "not_found", "disabled", "blocked_tlp", "rate_limited", "error"] as const;
+
+function list(value: unknown, maximum: number): unknown[] {
+  if (!Array.isArray(value) || value.length > maximum) throw new InvalidLookupResponse();
+  return value;
+}
+
+/** Parser exact cho `GET /api/ioc/enrichment` (khối "Làm giàu" F03). */
+export function parseIocEnrichmentResponse(value: unknown): EnrichmentResult {
+  const raw = object(value);
+  exact(raw, ["ioc", "status", "providers", "confirmations", "score"]);
+  parseIoc(raw.ioc);
+  const score = parseScore(raw.score);
+  return {
+    state: "result",
+    status: enumValue(raw.status, ["ok", "disabled", "allowlisted"] as const),
+    providers: list(raw.providers, 10).map((entry) => {
+      const item = object(entry);
+      exact(item, ["provider", "label", "status", "cached", "message", "facts"]);
+      return {
+        provider: text(item.provider, 1, 128),
+        label: text(item.label, 1, 128),
+        status: enumValue(item.status, ENRICHMENT_STATUSES) as EnrichmentProviderStatus,
+        cached: boolean(item.cached),
+        message: text(item.message, 0, 256),
+        facts: list(item.facts, 20).map((fact) => {
+          const pair = object(fact);
+          exact(pair, ["key", "value"]);
+          return { key: text(pair.key, 1, 64), value: text(pair.value, 1, 512) };
+        }),
+      };
+    }),
+    confirmations: list(raw.confirmations, 10).map((name) => text(name, 1, 128)),
+    score: score && { value: score.value, level: score.level, reason: score.reason },
+  };
+}
+
 export function createIocHttpDataSource({
   fetcher = globalThis.fetch.bind(globalThis),
 }: { fetcher?: Fetcher } = {}): LookupDataSource {
@@ -337,6 +381,28 @@ export function createIocHttpDataSource({
           return mapHttpError(response.status, error.code);
         }
         return mapSuccess(parseIocLookupResponse(body), value);
+      } catch {
+        return { state: "unavailable" };
+      } finally {
+        clearTimeout(timeout);
+      }
+    },
+    async enrich(value) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), ENRICH_TIMEOUT_MS);
+      try {
+        const query = new URLSearchParams({ value });
+        const response = await fetcher(`/api/ioc/enrichment?${query.toString()}`, {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store",
+          redirect: "error",
+          headers: { Accept: "application/json" },
+          signal: controller.signal,
+        });
+        const body = await readJson(response, controller.signal);
+        if (response.status !== 200) return mapHttpError(response.status, parseError(body).code);
+        return parseIocEnrichmentResponse(body);
       } catch {
         return { state: "unavailable" };
       } finally {
