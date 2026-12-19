@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import functools
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -67,12 +68,13 @@ def _get(client, rsa_keys, value="45.137.21.9", subject="it-sub"):
     return client.get("/api/ioc/enrichment", params={"value": value}, headers=_auth(private_key, subject))
 
 
-def _enable(monkeypatch, tmp_path, *, fetched: list | None = None):
+def _enable(monkeypatch, tmp_path, *, fetched: list | None = None, keys=KEYS, fixtures=None):
     """Bật làm giàu với phản hồi mẫu thay cho mạng thật; ``fetched`` ghi lại mọi lượt gọi ra ngoài."""
     monkeypatch.setenv("PHONGHOA_ENRICH_DB", str(tmp_path / "enrich.sqlite"))
-    for name in KEYS:
+    monkeypatch.setenv("PHONGHOA_ENRICH_LIVE", "1")  # fetch bị thay bên dưới nên không gọi mạng thật
+    for name in keys:
         monkeypatch.setenv(name, "synthetic-key")
-    fixtures = fixture_fetch(ENRICH_FIXTURES)
+    fixtures = fixtures or fixture_fetch(ENRICH_FIXTURES)
 
     def fetch(request):
         if fetched is not None:
@@ -130,18 +132,60 @@ def test_enriched_providers_confirmations_and_score(tmp_path, rsa_keys, monkeypa
     assert _get(client, rsa_keys).json()["providers"][0]["cached"] is True
 
 
-def test_hidden_amber_record_is_never_sent_and_level_is_not_named(tmp_path, rsa_keys, monkeypatch):
+@pytest.mark.parametrize("subject", ["it-sub", "analyst-sub"])
+def test_hidden_amber_record_is_never_sent_and_level_is_not_named(tmp_path, rsa_keys, monkeypatch, subject):
     fetched: list[str] = []
     _enable(monkeypatch, tmp_path, fetched=fetched)
 
-    response = _get(_client(tmp_path, rsa_keys, record=_record("TLP:AMBER")), rsa_keys, subject="it-sub")
+    response = _get(_client(tmp_path, rsa_keys, record=_record("TLP:AMBER")), rsa_keys, subject=subject)
 
     assert response.status_code == 200
     assert fetched == []
     body = response.json()
-    assert body["score"] is None and body["confirmations"] == []
-    assert {item["status"] for item in body["providers"]} == {"blocked_tlp"}
+    assert body["confirmations"] == []
+    assert (body["score"] is None) is (subject == "it-sub")  # IT không thấy bản ghi AMBER
     assert "AMBER" not in response.text and "RED" not in response.text
+    # Analyst/admin vẫn thấy lý do; vai IT nhận câu trung tính (xem test so phản hồi giống hệt bên dưới).
+    expected = "blocked_tlp" if subject == "analyst-sub" else "not_found"
+    assert {item["status"] for item in body["providers"]} == {expected}
+    assert ("TLP" in response.text) is (subject == "analyst-sub")
+
+
+def _not_found(request):
+    return 404, b""
+
+
+def _mixed_record() -> LookupRecord:
+    """Một nguồn GREEN (IT thấy) và một nguồn AMBER (IT không thấy) cho cùng IOC."""
+    green = _record("TLP:GREEN")
+    amber = replace(green.sources[0], source_id="secret", name="Secret Amber Feed", tlp="TLP:AMBER")
+    return replace(green, sources=(*green.sources, amber))
+
+
+@pytest.mark.parametrize(
+    "keys",
+    [KEYS, ("VIRUSTOTAL_API_KEY",), None],
+    ids=["all-keys", "some-keys", "not-live"],
+)
+@pytest.mark.parametrize(
+    ("blocked", "plain"),
+    [(_record("TLP:AMBER"), None), (_mixed_record(), _record("TLP:GREEN"))],
+    ids=["hidden-only", "hidden-and-visible"],
+)
+def test_it_cannot_tell_tlp_blocked_from_no_enrichment_data(
+    tmp_path, rsa_keys, monkeypatch, keys, blocked, plain
+):
+    if keys is None:
+        monkeypatch.setenv("PHONGHOA_ENRICH_DB", str(tmp_path / "enrich.sqlite"))
+    else:
+        _enable(monkeypatch, tmp_path, keys=keys, fixtures=_not_found)
+
+    hidden = _get(_client(tmp_path / "a", rsa_keys, record=blocked), rsa_keys)
+    no_data = _get(_client(tmp_path / "b", rsa_keys, record=plain), rsa_keys)
+
+    assert (hidden.status_code, hidden.content) == (no_data.status_code, no_data.content)
+    analyst = _get(_client(tmp_path / "c", rsa_keys, record=blocked), rsa_keys, subject="analyst-sub").json()
+    assert {item["status"] for item in analyst["providers"]} == {"blocked_tlp"}
 
 
 def test_allowlisted_ioc_is_not_enriched(tmp_path, rsa_keys, monkeypatch):

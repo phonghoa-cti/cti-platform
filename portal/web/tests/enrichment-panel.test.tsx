@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { IocLookup } from "@/components/ioc-lookup";
@@ -85,6 +85,26 @@ describe("F03 enrichment panel on W02", () => {
     expect(within(table).getByRole("row", { name: /Shodan/ })).toHaveTextContent("Chưa bật");
     expect(within(panel).getByText("VirusTotal", { selector: "strong" })).toBeInTheDocument();
     expect(within(panel).getByRole("region", { name: "Điểm khi tính thêm làm giàu" })).toHaveTextContent("72 / 100");
+  });
+
+  it("shows IT the same no-data answer for a TLP-blocked IOC; analyst still sees the TLP reason", async () => {
+    // GIẢ LẬP. portal_api trả cho IT đúng phản hồi "nguồn chưa có dữ liệu" (test Python so từng byte),
+    // nên giao diện chỉ cần không để lộ chữ TLP ở phản hồi đó; analyst vẫn thấy blocked_tlp.
+    const provider = (status: string, message: string) => ({ provider: "virustotal", label: "VirusTotal", status, cached: false, message, facts: [] });
+    const body = (status: string, message: string) => ({ ioc: wire.ioc, status: "ok", providers: [provider(status, message)], confirmations: [], score: null });
+    const texts: string[] = [];
+    for (const response of [body("not_found", "nguồn chưa có dữ liệu về IOC này"), body("blocked_tlp", "Không gửi IOC này ra dịch vụ bên ngoài theo quy tắc TLP")]) {
+      const enrich = vi.fn().mockResolvedValue(parseIocEnrichmentResponse(response));
+      const { user, panel } = await lookupThenPanel({ lookup: vi.fn().mockResolvedValue({ state: "not-found" }), enrich });
+      await user.click(within(panel).getByRole("button", { name: "Làm giàu ngay" }));
+      await within(panel).findByRole("table", { name: "Kết quả làm giàu theo nguồn" });
+      texts.push(panel.textContent ?? "");
+      cleanup();
+    }
+
+    expect(texts[0]).toContain("Nguồn chưa có dữ liệu");
+    expect(texts[0]).not.toMatch(/TLP/);
+    expect(texts[1]).toContain("Không gửi ra ngoài (TLP)");
   });
 
   it("says enrichment is not enabled without raising an error", async () => {
