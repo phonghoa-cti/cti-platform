@@ -14,7 +14,7 @@ Trong phạm vi đề tài, cần phân biệt dữ liệu, thông tin và intel
 
 Ví dụ, giả sử báo cáo công khai đề cập địa chỉ 192.0.2.10 trong một tình huống minh họa. Nếu chỉ lưu địa chỉ, người dùng chưa biết mục đích, thời điểm hoặc mức độ liên quan. Nếu hệ thống lưu nguồn, đoạn văn bản, ngữ cảnh, các lần quan sát và kết quả đối chiếu với dữ liệu lab, analyst có thể quyết định tiếp tục kiểm tra. Địa chỉ trên thuộc dải dùng cho tài liệu; tình huống không phải kết luận về một IP độc hại.
 
-CTI có thể hỗ trợ nhiều chức năng an toàn thông tin: xây dựng yêu cầu giám sát, ưu tiên phân tích sự kiện, bổ sung ngữ cảnh cho điều tra, chuẩn bị hành động phòng thủ và trao đổi thông tin với các tổ chức được phép. CTI không đồng nghĩa với công cụ phát hiện thời gian thực. Một kho CTI có thể không trực tiếp đọc log hoặc ngăn chặn lưu lượng. Security Information and Event Management (SIEM) tập trung thu nhận và phân tích sự kiện, trong khi TIP tập trung quản lý thông tin và tri thức mối đe dọa. Security Operations Center (SOC) là chức năng hoặc tổ chức vận hành giám sát và ứng phó, có thể sử dụng cả SIEM lẫn TIP [7], [21].
+CTI có thể hỗ trợ nhiều chức năng an toàn thông tin: xây dựng yêu cầu giám sát, ưu tiên phân tích sự kiện, bổ sung ngữ cảnh cho điều tra, chuẩn bị hành động phòng thủ và trao đổi thông tin với các tổ chức được phép. CTI không đồng nghĩa với công cụ phát hiện thời gian thực. Một kho CTI có thể không trực tiếp đọc log hoặc ngăn chặn lưu lượng. Security Information and Event Management (SIEM) tập trung thu nhận và phân tích sự kiện, trong khi TIP tập trung quản lý thông tin và tri thức mối đe dọa. Security Operations Center (SOC) là chức năng hoặc tổ chức vận hành giám sát và ứng phó, có thể sử dụng cả SIEM lẫn TIP [E2], [E8].
 
 Một nguyên tắc quan trọng là phân biệt khả năng xảy ra mối đe dọa với bằng chứng về sự cố. Việc tìm thấy một IOC trong feed hoặc một CVE trong danh sách cảnh báo không chứng minh doanh nghiệp đã bị xâm nhập. Phản ứng thích hợp phụ thuộc vào ngữ cảnh, mức độ ảnh hưởng, nguồn và bằng chứng tại hệ thống của doanh nghiệp.
 
@@ -32,7 +32,7 @@ Không có một điểm số đơn lẻ nào mô tả đầy đủ chất lư�
 | Khả năng kiểm chứng | Có thể truy lại lý do của nhận định và lịch sử thay đổi không? | Provenance, ghi phiên bản và audit. |
 | Khả năng chia sẻ | Thông tin được phổ biến tới ai và theo điều kiện nào? | Kiểm soát TLP, quyền, phạm vi và kênh xuất. |
 
-*Bảng 1.1 — Thuộc tính chất lượng CTI và ý nghĩa đối với thiết kế; tổng hợp của nhóm từ [3], [6], [7], [21].*
+*Bảng 1.1 — Thuộc tính chất lượng CTI và ý nghĩa đối với thiết kế; tổng hợp của nhóm từ [3], [E1], [E2], [E8].*
 
 Tính liên quan không phải lúc nào cũng cố định. Một báo cáo về lỗ hổng có thể ít hữu ích với doanh nghiệp không dùng sản phẩm bị ảnh hưởng nhưng trở thành ưu tiên cao khi doanh nghiệp triển khai sản phẩm đó. Tương tự, một IOC liên quan đến hạ tầng đã bị vô hiệu hóa có thể ít phù hợp với danh sách giám sát hiện tại nhưng vẫn hữu ích cho việc điều tra quá khứ.
 
@@ -40,7 +40,7 @@ Chất lượng còn phụ thuộc vào nguồn gốc. Một nhận định đư
 
 ### 1.1.3. Vòng đời CTI
 
-Vòng đời CTI mô tả một quy trình lặp, trong đó kết quả phân tích và phản hồi giúp cải thiện bước định hướng. Tài liệu nội bộ của đề tài sử dụng mô hình sáu giai đoạn [7], [21], phù hợp với cách tổ chức bài toán theo nhu cầu và quy trình chia sẻ trong [3].
+Vòng đời CTI mô tả một quy trình lặp, trong đó kết quả phân tích và phản hồi giúp cải thiện bước định hướng. Tài liệu nội bộ của đề tài sử dụng mô hình sáu giai đoạn [E2], [E8], phù hợp với cách tổ chức bài toán theo nhu cầu và quy trình chia sẻ trong [3].
 
 Giai đoạn định hướng (direction/planning) xác định người dùng, mục tiêu và câu hỏi cần giải đáp. Đối với SME giả định, câu hỏi có thể là liệu một cảnh báo mới có liên quan đến phần mềm đang sử dụng hay liệu một domain xuất hiện trong log có cần được phân tích thêm. Việc đặt câu hỏi trước giúp hệ thống không thu thập dữ liệu một cách dàn trải.
 
@@ -71,7 +71,7 @@ Giai đoạn phản hồi (feedback) thu nhận thông tin về mức độ hữ
 
 ### 1.1.4. Các cấp độ tình báo
 
-Có nhiều cách phân chia cấp độ CTI. Đề tài sử dụng cách phân chia bốn cấp trong tài liệu nền [7], [21]: Strategic (chiến lược), Operational (tác nghiệp), Tactical (chiến thuật) và Technical (kỹ thuật). Các cấp không loại trừ nhau; cùng một thông tin có thể được tổng hợp để phục vụ nhiều cấp.
+Có nhiều cách phân chia cấp độ CTI. Đề tài sử dụng cách phân chia bốn cấp trong tài liệu nền [E2], [E8]: Strategic (chiến lược), Operational (tác nghiệp), Tactical (chiến thuật) và Technical (kỹ thuật). Các cấp không loại trừ nhau; cùng một thông tin có thể được tổng hợp để phục vụ nhiều cấp.
 
 | Cấp độ | Nội dung chính | Người dùng tiêu biểu | Ví dụ đầu ra giả định |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Có nhiều cách phân chia cấp độ CTI. Đề tài sử dụng cách phân
 | Chiến thuật | TTP và hành vi, năng lực phát hiện cần rà soát | Analyst, kỹ sư phòng thủ | Danh sách kỹ thuật ATT&CK có bằng chứng. |
 | Kỹ thuật | IOC và dữ liệu quan sát được | SOC/IT, công cụ phòng thủ | Danh sách domain/hash đã duyệt, có nguồn và thời gian. |
 
-*Bảng 1.3 — Bốn cấp độ CTI theo cách phân chia sử dụng trong đề tài [7], [21].*
+*Bảng 1.3 — Bốn cấp độ CTI theo cách phân chia sử dụng trong đề tài [E2], [E8].*
 
 CTI chiến lược hướng đến các quyết định ở cấp tổ chức. Người đọc quan tâm nhiều hơn đến xu hướng và tác động so với từng IOC. Việc tổng hợp cần tránh dùng số IOC thô để suy diễn mức độ rủi ro; lượng dữ liệu thu thập có thể tăng đơn giản do thêm feed.
 
@@ -126,7 +126,7 @@ Vòng đời IOC có thể gồm các trạng thái nghiệp vụ: tiếp nhận
 
 ### 1.2.3. Tactics, Techniques and Procedures (TTP)
 
-TTP mô tả hành vi của đối tượng tấn công theo ba mức. Tactic thể hiện mục tiêu chiến thuật hoặc lý do thực hiện hành vi; technique mô tả cách đạt mục tiêu ở mức khái quát; procedure là một cách thực hiện cụ thể được ghi nhận trong ngữ cảnh thực tế [11].
+TTP mô tả hành vi của đối tượng tấn công theo ba mức. Tactic thể hiện mục tiêu chiến thuật hoặc lý do thực hiện hành vi; technique mô tả cách đạt mục tiêu ở mức khái quát; procedure là một cách thực hiện cụ thể được ghi nhận trong ngữ cảnh thực tế [8].
 
 Ví dụ ở mức khái niệm, đối tượng có thể tìm cách giành quyền truy cập ban đầu (tactic) thông qua phishing (technique). Một báo cáo phân tích có thể mô tả đặc điểm của các thư điện tử đã quan sát trong một chiến dịch (procedure). Đối với người phòng thủ, thông tin về hành vi giúp xác định loại sự kiện cần theo dõi và những giả thuyết cần kiểm tra. Ví dụ này không mô tả cách tạo hoặc thực hiện một chiến dịch tấn công.
 
@@ -136,7 +136,7 @@ Trong trích xuất báo cáo, nhận dạng TTP khó hơn nhận dạng nhiều
 
 ### 1.2.4. Pyramid of Pain
 
-Pyramid of Pain là mô hình khái niệm dùng để giải thích mức độ khó khăn tương đối mà đối tượng tấn công phải đối mặt khi một dạng dấu hiệu hoặc hành vi bị hệ thống phòng thủ phát hiện và xử lý hiệu quả [7], [21]. Các tầng thông dụng, theo thứ tự từ đáy lên đỉnh, gồm hash, IP, tên miền, dấu vết mạng/máy chủ, công cụ và TTP.
+Pyramid of Pain là mô hình khái niệm dùng để giải thích mức độ khó khăn tương đối mà đối tượng tấn công phải đối mặt khi một dạng dấu hiệu hoặc hành vi bị hệ thống phòng thủ phát hiện và xử lý hiệu quả [E2], [E8]. Các tầng thông dụng, theo thứ tự từ đáy lên đỉnh, gồm hash, IP, tên miền, dấu vết mạng/máy chủ, công cụ và TTP.
 
 [HÌNH: Hình 1.3 — Kim tự tháp Pyramid of Pain do nhóm vẽ lại: Hash values → IP addresses → Domain names → Network/host artifacts → Tools → TTPs; mũi tên thể hiện mức độ khó thay đổi tương đối từ thấp đến cao. Chú thích đây là mô hình khái niệm, không phải thang điểm định lượng.]
 
@@ -146,23 +146,23 @@ Các tầng đáy thường dễ thay đổi hơn. Chẳng hạn một nội dun
 
 Phong Hỏa vì vậy lựa chọn trích xuất cả IOC và TTP. IOC hỗ trợ tra cứu, khử trùng lặp, chấm điểm và chia sẻ; TTP hỗ trợ biểu diễn hành vi và bổ sung ngữ cảnh. Mô hình Pyramid of Pain không được dùng trực tiếp làm công thức điểm 0–100 của IOC.
 
-Từ điển CTI và khung đồ án [7], [21] có nêu mô hình này. Tài liệu gốc là bài viết “The Pyramid of Pain” của David J. Bianco trên blog *Enterprise Detection & Response*, đăng ngày 01/03/2013 và cập nhật ngày 17/01/2014 với phiên bản hình sửa đổi [22]. Trang gốc không nêu giấy phép tái sử dụng hình, vì vậy nhóm tự vẽ lại có dẫn nguồn thay vì dùng hình gốc.
+Từ điển CTI và khung đồ án [E2], [E8] có nêu mô hình này. Tài liệu gốc là bài viết “The Pyramid of Pain” của David J. Bianco trên blog *Enterprise Detection & Response*, đăng ngày 01/03/2013 và cập nhật ngày 17/01/2014 với phiên bản hình sửa đổi [14]. Trang gốc không nêu giấy phép tái sử dụng hình, vì vậy nhóm tự vẽ lại có dẫn nguồn thay vì dùng hình gốc.
 
 ### 1.2.5. Diamond Model và Cyber Kill Chain
 
 Diamond Model xem xét một sự kiện xâm nhập qua bốn thành phần liên quan: đối tượng thực hiện (adversary), năng lực (capability), hạ tầng (infrastructure) và nạn nhân (victim). Mô hình hữu ích khi đặt một IOC hoặc hành vi vào ngữ cảnh rộng hơn, chẳng hạn xác định hạ tầng được đề cập trong báo cáo liên quan đến năng lực và đối tượng bị ảnh hưởng như thế nào.
 
-Cyber Kill Chain mô tả các giai đoạn khái niệm của một quá trình tấn công. Mô hình giúp người phòng thủ tổ chức suy nghĩ về khả năng quan sát và ngăn ngừa ở các giai đoạn khác nhau. Không nên suy ra rằng mọi sự cố luôn tuân theo một chuỗi tuyến tính cố định hoặc tất cả giai đoạn đều được quan sát. ATT&CK tiếp cận hành vi theo các mục tiêu chiến thuật và kỹ thuật, có thể bổ sung góc nhìn khác [7], [11], [21].
+Cyber Kill Chain mô tả các giai đoạn khái niệm của một quá trình tấn công. Mô hình giúp người phòng thủ tổ chức suy nghĩ về khả năng quan sát và ngăn ngừa ở các giai đoạn khác nhau. Không nên suy ra rằng mọi sự cố luôn tuân theo một chuỗi tuyến tính cố định hoặc tất cả giai đoạn đều được quan sát. ATT&CK tiếp cận hành vi theo các mục tiêu chiến thuật và kỹ thuật, có thể bổ sung góc nhìn khác [E2], [8], [E8].
 
 [HÌNH: Hình 1.4 — Diamond Model với bốn đỉnh và quan hệ ở mức khái niệm; bên cạnh là minh họa sự khác nhau giữa cách nhìn theo giai đoạn và cách nhìn theo hành vi của ATT&CK.]
 
-Hai mô hình trên được dùng để giải thích cách tổ chức thông tin CTI, không phải đối tượng cần triển khai thuật toán riêng trong MVP. Tài liệu công bố gốc là báo cáo kỹ thuật của Caltagirone, Pendergast và Betz (2013) cho Diamond Model [23] và bài báo của Hutchins, Cloppert và Amin (Lockheed Martin, 2011) cho Cyber Kill Chain [24]; đoạn này không sử dụng số liệu hoặc hình của công trình gốc.
+Hai mô hình trên được dùng để giải thích cách tổ chức thông tin CTI, không phải đối tượng cần triển khai thuật toán riêng trong MVP. Tài liệu công bố gốc là báo cáo kỹ thuật của Caltagirone, Pendergast và Betz (2013) cho Diamond Model [15] và bài báo của Hutchins, Cloppert và Amin (Lockheed Martin, 2011) cho Cyber Kill Chain [16]; đoạn này không sử dụng số liệu hoặc hình của công trình gốc.
 
 ## 1.3. MITRE ATT&CK
 
 ### 1.3.1. Khái quát và cấu trúc tri thức
 
-MITRE ATT&CK là cơ sở tri thức về hành vi của đối tượng tấn công được tổng hợp từ các quan sát thực tế. Cơ sở tri thức hỗ trợ sử dụng một hệ thống thuật ngữ chung giữa analyst, kỹ sư phát hiện và các nhóm đánh giá an toàn thông tin [11]. ATT&CK không phải là danh sách tất cả hành vi có thể tồn tại và cũng không tự xác định một hệ thống đã được bảo vệ đầy đủ.
+MITRE ATT&CK là cơ sở tri thức về hành vi của đối tượng tấn công được tổng hợp từ các quan sát thực tế. Cơ sở tri thức hỗ trợ sử dụng một hệ thống thuật ngữ chung giữa analyst, kỹ sư phát hiện và các nhóm đánh giá an toàn thông tin [8]. ATT&CK không phải là danh sách tất cả hành vi có thể tồn tại và cũng không tự xác định một hệ thống đã được bảo vệ đầy đủ.
 
 ATT&CK có các miền tri thức phục vụ những môi trường khác nhau như Enterprise, Mobile và ICS. Đề tài tập trung vào Enterprise để phù hợp với phạm vi SME giả định, trong đó các hệ thống CNTT thông thường là đối tượng chính. Catalog cần có phiên bản cụ thể vì tên gọi, quan hệ hoặc trạng thái kỹ thuật có thể thay đổi giữa các lần phát hành.
 
@@ -176,7 +176,7 @@ Tactic được tổ chức dưới các mục tiêu chiến thuật; technique 
 | Procedure example | Ví dụ cách thực hiện được ghi nhận | Tham khảo cách diễn đạt, không dùng làm bằng chứng thay báo cáo đang đọc. |
 | Group/software/campaign | Ngữ cảnh đối tượng, phần mềm và hoạt động | Tham khảo quan hệ; tránh tự quy kết. |
 
-*Bảng 1.5 — Các thành phần ATT&CK và hướng sử dụng trong đề tài [11].*
+*Bảng 1.5 — Các thành phần ATT&CK và hướng sử dụng trong đề tài [8].*
 
 [HÌNH: Hình 1.5 — Sơ đồ cấu trúc ATT&CK: tactic liên kết technique và sub-technique, có quan hệ với group/software/campaign và ví dụ hành vi; không sao chép toàn bộ ma trận hoặc ghi số lượng kỹ thuật chưa ghim phiên bản.]
 
@@ -194,11 +194,11 @@ Một mã hợp lệ có thể không đúng ngữ nghĩa. Kiểm tra catalog ch
 
 Catalog ATT&CK có thể được sử dụng trực tuyến hoặc dưới dạng snapshot dữ liệu. Dùng snapshot ghim phiên bản giúp quá trình chạy lại ít phụ thuộc vào thay đổi của nguồn bên ngoài. Metadata cần lưu gồm miền tri thức, release, digest, xuất xứ và trạng thái đối tượng; các kỹ thuật đã bị thu hồi hoặc deprecated cần được xử lý rõ ràng.
 
-Theo ADR 0004–0008 của đề tài [8], nhóm đã xây dựng lát cắt catalog hạn chế ngoại tuyến, chấp nhận fixture tổng hợp và một snapshot Enterprise ATT&CK v20.1 đã được nhóm review. Loader chỉ xử lý phần STIX cần cho kiểm tra attack-pattern, phiên bản và quan hệ sub-technique. Đây không phải trình đọc toàn bộ STIX hoặc cơ chế cập nhật mọi release tự động.
+Theo ADR 0004–0008 của đề tài [E3], nhóm đã xây dựng lát cắt catalog hạn chế ngoại tuyến, chấp nhận fixture tổng hợp và một snapshot Enterprise ATT&CK v20.1 đã được nhóm review. Loader chỉ xử lý phần STIX cần cho kiểm tra attack-pattern, phiên bản và quan hệ sub-technique. Đây không phải trình đọc toàn bộ STIX hoặc cơ chế cập nhật mọi release tự động.
 
 Một bước audit kiểm tra hash của nguồn, quote và trạng thái mã theo catalog. Bước truy hồi lexical ngoại tuyến cung cấp thông tin ATT&CK trước generation, khác với exact-ID lookup sau generation. Các ADR xác định mọi technique ngoại tuyến vẫn mang trạng thái semantic unverified và không đủ điều kiện ghi draft vận hành. Không có kết quả F1 TTP thật từ các kiểm tra này.
 
-Trong thí nghiệm tương lai, cần ghim catalog và ghi digest, dùng cùng phiên bản khi gán nhãn và chấm kết quả; nếu thay đổi phiên bản phải mô tả cách xử lý ánh xạ. Theo trang Version History của MITRE, phiên bản hiện hành là ATT&CK v20.1 (từ 13/10/2026); v19.2 có hiệu lực từ 28/04/2026 đến 12/10/2026 [11]. Điều khoản sử dụng của MITRE cấp giấy phép không độc quyền, miễn phí bản quyền để dùng ATT&CK cho nghiên cứu, phát triển và thương mại; bản sao được phép nếu giữ nguyên thông báo bản quyền của MITRE và giấy phép này [11]. Phiên bản ATT&CK dùng cho corpus đánh giá và quy tắc xử lý parent/sub-technique được chốt trước khi khóa tập đánh giá. Không mặc định snapshot đã review ngày 11/11 là phiên bản cuối cùng của toàn bộ thí nghiệm.
+Trong thí nghiệm tương lai, cần ghim catalog và ghi digest, dùng cùng phiên bản khi gán nhãn và chấm kết quả; nếu thay đổi phiên bản phải mô tả cách xử lý ánh xạ. Theo trang Version History của MITRE, phiên bản hiện hành là ATT&CK v20.1 (từ 13/10/2026); v19.2 có hiệu lực từ 28/04/2026 đến 12/10/2026 [8]. Điều khoản sử dụng của MITRE cấp giấy phép không độc quyền, miễn phí bản quyền để dùng ATT&CK cho nghiên cứu, phát triển và thương mại; bản sao được phép nếu giữ nguyên thông báo bản quyền của MITRE và giấy phép này [8]. Phiên bản ATT&CK dùng cho corpus đánh giá và quy tắc xử lý parent/sub-technique được chốt trước khi khóa tập đánh giá. Không mặc định snapshot đã review ngày 11/11 là phiên bản cuối cùng của toàn bộ thí nghiệm.
 
 ### 1.3.4. ATT&CK trong hoạt động phòng thủ
 
@@ -210,7 +210,7 @@ Một heatmap ATT&CK có thể biểu diễn độ bao phủ của tập dữ li
 
 ### 1.4.1. Mục đích và các nhóm đối tượng
 
-Structured Threat Information Expression (STIX) là ngôn ngữ biểu diễn CTI có cấu trúc. Phiên bản 2.1 được OASIS công bố thành chuẩn năm 2021 [9]. STIX cung cấp mô hình đối tượng, thuộc tính và quan hệ, giúp các hệ thống trao đổi tri thức với ngữ nghĩa nhất quán hơn so với các danh sách văn bản đơn thuần.
+Structured Threat Information Expression (STIX) là ngôn ngữ biểu diễn CTI có cấu trúc. Phiên bản 2.1 được OASIS công bố thành chuẩn năm 2021 [6]. STIX cung cấp mô hình đối tượng, thuộc tính và quan hệ, giúp các hệ thống trao đổi tri thức với ngữ nghĩa nhất quán hơn so với các danh sách văn bản đơn thuần.
 
 STIX sử dụng biểu diễn JSON. Các nhóm đối tượng quan trọng đối với đề tài bao gồm STIX Domain Objects (SDO), STIX Cyber-observable Objects (SCO) và STIX Relationship Objects (SRO); bên cạnh đó có các đối tượng phục vụ việc đánh dấu và mở rộng. Các nhóm có trách nhiệm khác nhau, không nên dùng thay thế cho nhau chỉ vì chúng cùng xuất hiện trong một bundle.
 
@@ -221,7 +221,7 @@ STIX sử dụng biểu diễn JSON. Các nhóm đối tượng quan trọng đ�
 | SRO | Relationship, Sighting | Biểu diễn quan hệ và ghi nhận việc nhìn thấy đối tượng theo mô hình STIX. |
 | Đối tượng bổ trợ | Marking Definition, Extension Definition | Biểu diễn marking và cơ chế mở rộng theo chuẩn. |
 
-*Bảng 1.6 — Các nhóm đối tượng STIX 2.1 liên quan đề tài [9]; bảng chỉ liệt kê ví dụ, không phải danh sách đầy đủ.*
+*Bảng 1.6 — Các nhóm đối tượng STIX 2.1 liên quan đề tài [6]; bảng chỉ liệt kê ví dụ, không phải danh sách đầy đủ.*
 
 Một Report có thể tập hợp tham chiếu tới nhiều đối tượng CTI liên quan. Một Attack Pattern có thể mô tả kỹ thuật, một Malware mô tả phần mềm độc hại, một Vulnerability mô tả lỗ hổng và tham chiếu mã CVE. Các quan hệ kết nối đối tượng, giúp người phân tích tìm đường liên hệ từ thông tin kỹ thuật đến ngữ cảnh.
 
@@ -246,7 +246,7 @@ Sighting là một SRO biểu diễn nhận định rằng một đối tượng
 
 *Bảng 1.7 — Phân biệt các đối tượng thường bị nhầm lẫn trong STIX.*
 
-Trong Phong Hỏa, thuật ngữ IOC trong giao diện có thể chỉ khóa nghiệp vụ loại/giá trị chuẩn hóa, còn việc chuyển đổi sang SCO, Indicator hoặc các đối tượng khác phải tuân theo bằng chứng và chính sách xuất. Không thể kết luận mọi IOC đều phải tạo một STIX Indicator. ADR 0016 mô tả bản xuất cục bộ gồm SCO, Report và đối tượng bổ trợ, không tuyên bố đã sinh mọi kiểu Indicator hoặc TTP [8].
+Trong Phong Hỏa, thuật ngữ IOC trong giao diện có thể chỉ khóa nghiệp vụ loại/giá trị chuẩn hóa, còn việc chuyển đổi sang SCO, Indicator hoặc các đối tượng khác phải tuân theo bằng chứng và chính sách xuất. Không thể kết luận mọi IOC đều phải tạo một STIX Indicator. ADR 0016 mô tả bản xuất cục bộ gồm SCO, Report và đối tượng bổ trợ, không tuyên bố đã sinh mọi kiểu Indicator hoặc TTP [E3].
 
 ### 1.4.3. Định danh, quan hệ và phiên bản
 
@@ -260,17 +260,17 @@ Với các đối tượng có cơ chế versioning, một bản sửa đổi gi
 
 ### 1.4.4. Bundle, kiểm tra cấu trúc và ngữ nghĩa
 
-STIX Bundle là vùng chứa các STIX Object để thuận tiện vận chuyển cùng nhau [9]. Bundle không tự biểu diễn quan hệ ngữ nghĩa giữa mọi đối tượng bên trong. Nếu muốn nói một thực thể liên hệ với thực thể khác, phải dùng các tham chiếu hoặc đối tượng quan hệ phù hợp.
+STIX Bundle là vùng chứa các STIX Object để thuận tiện vận chuyển cùng nhau [6]. Bundle không tự biểu diễn quan hệ ngữ nghĩa giữa mọi đối tượng bên trong. Nếu muốn nói một thực thể liên hệ với thực thể khác, phải dùng các tham chiếu hoặc đối tượng quan hệ phù hợp.
 
 Kiểm tra STIX nên có nhiều lớp. Lớp đầu kiểm JSON và schema; lớp thứ hai kiểm quy tắc bắt buộc theo đặc tả, kiểu/id, tham chiếu, thời điểm và pattern; lớp thứ ba kiểm ngữ nghĩa, nguồn gốc, bằng chứng và chính sách nghiệp vụ. JSON Schema không thể kiểm chứng đầy đủ tính đúng của nhận định CTI; đặc tả OASIS là căn cứ chuẩn khi có khác biệt.
 
 Một bundle hợp lệ về cấu trúc có thể chứa thông tin sai hoặc thiếu bằng chứng. Ngược lại, thông tin đúng trong báo cáo có thể chưa được biểu diễn bằng cấu trúc hợp lệ. Hai loại lỗi cần được đo và xử lý riêng, không dùng tỷ lệ STIX hợp lệ thay cho Precision/Recall/F1.
 
-ADR 0016 [8] quyết định xuất artifact STIX ngoại tuyến từ final approve audit nhất quán. Bản xuất chỉ đọc SQLite, không gọi OpenCTI và không cần token. Hồ sơ nêu ngoại lệ có chủ ý về UUIDv5 deterministic cho một số đối tượng không phải SCO và sử dụng profile validator strict ngoại trừ check 103. Vì vậy, khi mô tả minh chứng cần ghi đúng profile đã dùng, không gọi là vượt qua toàn bộ strict validator hoặc tích hợp OpenCTI đã thành công. Nhóm đã chọn OpenCTI 7.261124.0, phiên bản đã sửa lỗi ánh xạ định danh marking-definition TLP 2.0 của OASIS sang marking TLP có sẵn [25]. [CẦN KIỂM] Khả năng tương thích marking, định danh và quan hệ khi nhập bản xuất của Phong Hỏa vào phiên bản này chưa được kiểm thử thực tế.
+ADR 0016 [E3] quyết định xuất artifact STIX ngoại tuyến từ final approve audit nhất quán. Bản xuất chỉ đọc SQLite, không gọi OpenCTI và không cần token. Hồ sơ nêu ngoại lệ có chủ ý về UUIDv5 deterministic cho một số đối tượng không phải SCO và sử dụng profile validator strict ngoại trừ check 103. Vì vậy, khi mô tả minh chứng cần ghi đúng profile đã dùng, không gọi là vượt qua toàn bộ strict validator hoặc tích hợp OpenCTI đã thành công. Nhóm đã chọn OpenCTI 7.261124.0, phiên bản đã sửa lỗi ánh xạ định danh marking-definition TLP 2.0 của OASIS sang marking TLP có sẵn [17]. [CẦN KIỂM] Khả năng tương thích marking, định danh và quan hệ khi nhập bản xuất của Phong Hỏa vào phiên bản này chưa được kiểm thử thực tế.
 
 ### 1.4.5. Nguồn gốc và độ tin cậy trong STIX
 
-Một số trường và cơ chế STIX hỗ trợ mô tả nguồn, tham chiếu bên ngoài, confidence và marking [9]. Các trường này có mục đích khác nhau: tham chiếu giúp truy về tài liệu; confidence phản ánh độ tin cậy của bên tạo nhận định; marking mô tả giới hạn xử lý hoặc chia sẻ. Không nên coi marking cao là bằng chứng thông tin chính xác, hoặc tự động biến điểm ưu tiên của Phong Hỏa thành confidence STIX.
+Một số trường và cơ chế STIX hỗ trợ mô tả nguồn, tham chiếu bên ngoài, confidence và marking [6]. Các trường này có mục đích khác nhau: tham chiếu giúp truy về tài liệu; confidence phản ánh độ tin cậy của bên tạo nhận định; marking mô tả giới hạn xử lý hoặc chia sẻ. Không nên coi marking cao là bằng chứng thông tin chính xác, hoặc tự động biến điểm ưu tiên của Phong Hỏa thành confidence STIX.
 
 Provenance ở cấp ứng dụng có thể cần thêm dữ liệu như hash của báo cáo, thời điểm thu nhận, loại parser, phiên bản model, đoạn bằng chứng và lịch sử duyệt. Dữ liệu kiểm toán nhạy cảm không nhất thiết được xuất ra bên ngoài. Thiết kế phải xác định trường nào được phép công bố và trường nào chỉ dùng nội bộ. Không nhét tùy tiện toàn bộ log hoặc định danh người duyệt vào Report.
 
@@ -278,7 +278,7 @@ Provenance ở cấp ứng dụng có thể cần thêm dữ liệu như hash c�
 
 ### 1.5.1. Mục đích và quan hệ với STIX
 
-Trusted Automated Exchange of Intelligence Information (TAXII) là chuẩn giao thức tầng ứng dụng phục vụ trao đổi CTI. TAXII 2.1 mô tả RESTful API và yêu cầu đối với client/server; được thiết kế để hỗ trợ trao đổi CTI biểu diễn theo STIX [10]. STIX định nghĩa dữ liệu và ngữ nghĩa, còn TAXII định nghĩa cách truy cập và trao đổi qua mạng. Một ứng dụng có thể đọc STIX từ tệp mà không dùng TAXII, và không phải cứ có API REST là đã triển khai TAXII.
+Trusted Automated Exchange of Intelligence Information (TAXII) là chuẩn giao thức tầng ứng dụng phục vụ trao đổi CTI. TAXII 2.1 mô tả RESTful API và yêu cầu đối với client/server; được thiết kế để hỗ trợ trao đổi CTI biểu diễn theo STIX [7]. STIX định nghĩa dữ liệu và ngữ nghĩa, còn TAXII định nghĩa cách truy cập và trao đổi qua mạng. Một ứng dụng có thể đọc STIX từ tệp mà không dùng TAXII, và không phải cứ có API REST là đã triển khai TAXII.
 
 Trong mô hình TAXII 2.1, discovery giúp tìm các API Root được cung cấp. API Root là phạm vi tổ chức dịch vụ, có thể gồm nhiều Collection. Collection là tập dữ liệu CTI được tổ chức để người nhận có quyền truy xuất hoặc gửi dữ liệu theo khả năng và chính sách. Các API tài nguyên như objects, manifest và status phục vụ truy xuất đối tượng, metadata hoặc theo dõi trạng thái xử lý. TAXII 2.1 dự trù khái niệm Channel nhưng chưa đặc tả dịch vụ Channel; không mô tả Channel như tính năng publish/subscribe bắt buộc đã có trong phiên bản này.
 
@@ -298,7 +298,7 @@ TXT/CSV có thể được sử dụng cho các công cụ không hỗ trợ TAX
 
 ### 1.6.1. Mục đích và các nhãn
 
-Traffic Light Protocol (TLP) là quy ước do FIRST chuẩn hóa, giúp người gửi thông tin biểu thị giới hạn phổ biến cho người nhận. Phiên bản 2.0 có hiệu lực từ tháng 8/2022 [12]. TLP không phải thang đo độ nguy hiểm, độ tin cậy, mức độ lỗ hổng hoặc một cơ chế phân quyền kỹ thuật. Đây là quy tắc về phạm vi chia sẻ cần được kết hợp với cơ chế thực thi của hệ thống.
+Traffic Light Protocol (TLP) là quy ước do FIRST chuẩn hóa, giúp người gửi thông tin biểu thị giới hạn phổ biến cho người nhận. Phiên bản 2.0 có hiệu lực từ tháng 8/2022 [9]. TLP không phải thang đo độ nguy hiểm, độ tin cậy, mức độ lỗ hổng hoặc một cơ chế phân quyền kỹ thuật. Đây là quy tắc về phạm vi chia sẻ cần được kết hợp với cơ chế thực thi của hệ thống.
 
 FIRST quy định bốn nhãn cơ bản và biến thể TLP:AMBER+STRICT để hạn chế hơn nhãn AMBER. Tên nhãn giữ nguyên, không dịch hoặc chèn khoảng trắng. Cách dùng trong phạm vi đề tài được tóm tắt như sau.
 
@@ -310,15 +310,15 @@ FIRST quy định bốn nhãn cơ bản và biến thể TLP:AMBER+STRICT để 
 | TLP:AMBER+STRICT | Chỉ chia sẻ theo nhu cầu cần biết trong chính tổ chức nhận. | Cấm gửi LLM cloud; giới hạn nội bộ theo quyền. |
 | TLP:RED | Chỉ các cá nhân nhận trực tiếp; không phổ biến tiếp. | Cấm gửi LLM cloud và không đưa vào bản xuất chung. |
 
-*Bảng 1.8 — Nhãn TLP 2.0 và chính sách ứng dụng dự kiến; cột phạm vi diễn giải từ [12], cột Phong Hỏa là đề xuất của nhóm [6].*
+*Bảng 1.8 — Nhãn TLP 2.0 và chính sách ứng dụng dự kiến; cột phạm vi diễn giải từ [9], cột Phong Hỏa là đề xuất của nhóm [E1].*
 
 Phạm vi người nhận của từng nguồn, cách xử lý TLP:GREEN khi dùng nhà cung cấp LLM và chính sách mặc định khi thiếu hoặc sai nhãn là quyết định của nhóm. Đề xuất áp dụng từ chối mặc định cho luồng ra bên ngoài đến khi có quyết định rõ ràng, không suy ra TLP:CLEAR chỉ vì tài liệu truy cập được trên Internet. Các lát cắt đã hiện thực tuân theo nguyên tắc này: máy chủ MCP chỉ trả bản ghi TLP:CLEAR/GREEN, còn F20 chặn dữ liệu TLP:AMBER/RED với provider không cục bộ (mục 4.7 và 4.8).
 
 ### 1.6.2. TLP, marking của STIX và phân quyền
 
-STIX có cơ chế object marking và granular marking để gắn marking vào đối tượng hoặc phần dữ liệu theo quy tắc [9]. Cơ chế này có thể hỗ trợ biểu diễn thông tin về giới hạn chia sẻ. Tuy nhiên, STIX 2.1 được ban hành trước TLP 2.0; các TLP marking tích hợp ban đầu phản ánh cách dùng của TLP đời trước. Không được giả định tất cả sản phẩm hoặc phiên bản hỗ trợ mọi nhãn TLP 2.0 theo cùng cách.
+STIX có cơ chế object marking và granular marking để gắn marking vào đối tượng hoặc phần dữ liệu theo quy tắc [6]. Cơ chế này có thể hỗ trợ biểu diễn thông tin về giới hạn chia sẻ. Tuy nhiên, STIX 2.1 được ban hành trước TLP 2.0; các TLP marking tích hợp ban đầu phản ánh cách dùng của TLP đời trước. Không được giả định tất cả sản phẩm hoặc phiên bản hỗ trợ mọi nhãn TLP 2.0 theo cùng cách.
 
-Đối chiếu với kho mã OpenCTI: nền tảng gắn các marking TLP có sẵn (gồm TLP:CLEAR và TLP:AMBER+STRICT) với định danh tĩnh riêng, khác định danh marking-definition TLP 2.0 do OASIS công bố. Issue #20136 (mở ngày 18/11/2026, đã đóng, sửa trong bản 7.261124.0) ghi nhận rằng ở các bản trước, đối tượng tham chiếu định danh OASIS mà bundle không kèm đối tượng marking-definition có thể bị nhận vào sau các lần thử lại với marking bị bỏ, tức mang nhãn thấp hơn nhãn của bên tạo [25]. Vì vậy, khi tích hợp cần dùng phiên bản đã có bản sửa này hoặc kèm đối tượng marking-definition trong bundle, và kiểm thử luồng nhập/xuất giữ nguyên giới hạn. Không tự hạ nhãn để bundle được import.
+Đối chiếu với kho mã OpenCTI: nền tảng gắn các marking TLP có sẵn (gồm TLP:CLEAR và TLP:AMBER+STRICT) với định danh tĩnh riêng, khác định danh marking-definition TLP 2.0 do OASIS công bố. Issue #20136 (mở ngày 18/11/2026, đã đóng, sửa trong bản 7.261124.0) ghi nhận rằng ở các bản trước, đối tượng tham chiếu định danh OASIS mà bundle không kèm đối tượng marking-definition có thể bị nhận vào sau các lần thử lại với marking bị bỏ, tức mang nhãn thấp hơn nhãn của bên tạo [17]. Vì vậy, khi tích hợp cần dùng phiên bản đã có bản sửa này hoặc kèm đối tượng marking-definition trong bundle, và kiểm thử luồng nhập/xuất giữ nguyên giới hạn. Không tự hạ nhãn để bundle được import.
 
 TLP cũng không thay thế Role-Based Access Control (RBAC). RBAC xác định người dùng có quyền thực hiện thao tác nào; marking/TLP góp phần xác định dữ liệu có thể được sử dụng trong phạm vi nào. Một analyst có quyền đọc bản nháp không có nghĩa được gửi bản nháp ra một dịch vụ LLM hoặc Telegram. Quyết định cần kết hợp danh tính, vai trò, mục đích, nguồn, phạm vi người nhận, chính sách của tổ chức và trạng thái duyệt.
 
@@ -340,13 +340,13 @@ Nguồn dữ liệu CTI cụ thể được khảo sát ở mục 2.2. Mục nà
 
 Enrichment bổ sung thuộc tính giúp phân tích IOC, ví dụ thông tin ASN, RDAP, vị trí địa lý ước tính hoặc đánh giá của nguồn uy tín. Các dữ liệu bổ sung có độ chính xác và thời hạn riêng. Vị trí IP không chứng minh quốc tịch hoặc vị trí của đối tượng thực hiện; điểm danh tiếng không phải bằng chứng trực tiếp về sự cố. Không gửi IOC nhạy cảm đến dịch vụ enrichment bên ngoài nếu chưa được phép.
 
-Khái niệm Admiralty Code phân biệt độ tin cậy của nguồn với độ đáng tin của nội dung; cách tiếp cận trong tài liệu nền dùng nhóm A–F cho nguồn và 1–6 cho thông tin [7], [21]. Đây không phải hai đại lượng đồng nhất. Một nguồn thường đáng tin vẫn có thể công bố nhầm, còn thông tin từ nguồn chưa được đánh giá có thể được xác nhận độc lập. Đề tài cần ghi rõ thang và phương pháp nếu sử dụng; không coi phép ánh xạ từ nhóm chữ sang số là quy tắc chuẩn của STIX.
+Khái niệm Admiralty Code phân biệt độ tin cậy của nguồn với độ đáng tin của nội dung; cách tiếp cận trong tài liệu nền dùng nhóm A–F cho nguồn và 1–6 cho thông tin [E2], [E8]. Đây không phải hai đại lượng đồng nhất. Một nguồn thường đáng tin vẫn có thể công bố nhầm, còn thông tin từ nguồn chưa được đánh giá có thể được xác nhận độc lập. Đề tài cần ghi rõ thang và phương pháp nếu sử dụng; không coi phép ánh xạ từ nhóm chữ sang số là quy tắc chuẩn của STIX.
 
 Hệ thống nên hiển thị thành phần tạo điểm, không chỉ tổng điểm. Khi một nguồn bị điều chỉnh đánh giá, người dùng phải có khả năng hiểu sự thay đổi. Cache enrichment cần giữ thời điểm lấy và thời hạn áp dụng; lỗi dịch vụ ngoài không được biến thành kết luận IOC vô hại.
 
 ### 1.7.2. Chấm điểm, decay và allowlist
 
-Điểm IOC trong Phong Hỏa là điểm ưu tiên nghiệp vụ từ 0 đến 100 theo các yếu tố được định nghĩa. Nó không phải xác suất thống kê về tính độc hại và không đồng nhất với confidence trong STIX. Một mô hình khái niệm tham khảo từ khung đồ án [7], [21] có thể mô tả như sau:
+Điểm IOC trong Phong Hỏa là điểm ưu tiên nghiệp vụ từ 0 đến 100 theo các yếu tố được định nghĩa. Nó không phải xác suất thống kê về tính độc hại và không đồng nhất với confidence trong STIX. Một mô hình khái niệm tham khảo từ khung đồ án [E2], [E8] có thể mô tả như sau:
 
 S(x,t) = clamp[100 × R(x) × C(n) × D(t) × A(x), 0, 100]
 
@@ -360,7 +360,7 @@ Mã nguồn hiện hành hiện thực một dạng cụ thể của công thứ
 
 ### 1.7.3. Liên hệ tài sản, CVE, KEV, CVSS và EPSS
 
-CVE (Common Vulnerabilities and Exposures) cung cấp định danh cho lỗ hổng đã được công bố. NVD bổ sung dữ liệu phục vụ quản lý lỗ hổng. CVSS là hệ thống chấm điểm mức độ nghiêm trọng với các nhóm metric theo phiên bản; không phải xác suất tài sản doanh nghiệp bị khai thác. CISA KEV là danh mục các lỗ hổng đã có bằng chứng bị khai thác thực tế. EPSS của FIRST ước lượng xác suất một CVE được khai thác ngoài thực tế trong 30 ngày tiếp theo, không phải xác suất một tài sản cụ thể của SME bị xâm nhập [26], [27]–[30].
+CVE (Common Vulnerabilities and Exposures) cung cấp định danh cho lỗ hổng đã được công bố. NVD bổ sung dữ liệu phục vụ quản lý lỗ hổng. CVSS là hệ thống chấm điểm mức độ nghiêm trọng với các nhóm metric theo phiên bản; không phải xác suất tài sản doanh nghiệp bị khai thác. CISA KEV là danh mục các lỗ hổng đã có bằng chứng bị khai thác thực tế. EPSS của FIRST ước lượng xác suất một CVE được khai thác ngoài thực tế trong 30 ngày tiếp theo, không phải xác suất một tài sản cụ thể của SME bị xâm nhập [18], [19]–[22].
 
 | Thông tin | Hỗ trợ trả lời | Không tự trả lời |
 |---|---|---|
@@ -374,7 +374,7 @@ CVE (Common Vulnerabilities and Exposures) cung cấp định danh cho lỗ hổ
 
 Một quan hệ ứng viên giữa tài sản và CVE có thể được tìm từ thông tin nhà cung cấp, tên sản phẩm, phiên bản và điều kiện ảnh hưởng. Người vận hành cần kiểm bản vá, cấu hình và điều kiện triển khai trước khi xác nhận. Việc trùng tên sản phẩm chỉ hỗ trợ xác định ứng viên; không kết luận chắc chắn tồn tại lỗ hổng.
 
-Các trạng thái theo dõi như cần kiểm tra, đang xử lý hoặc đã cập nhật là trạng thái nghiệp vụ do người được phép ghi nhận. Theo các ADR về W03 [8], lát cắt cục bộ sử dụng snapshot, cursor và lịch sử audit để duy trì nhất quán khi tra cứu hoặc cập nhật. Trạng thái trên portal không phải phép đo trực tiếp tình trạng vá thực tế; trong nguyên mẫu, portal đã đọc được ảnh chụp CVE thật từ CISA KEV và NVD (mục 4.9.2), nhưng EPSS chưa được thu thập và tài sản demo vẫn là giả lập.
+Các trạng thái theo dõi như cần kiểm tra, đang xử lý hoặc đã cập nhật là trạng thái nghiệp vụ do người được phép ghi nhận. Theo các ADR về W03 [E3], lát cắt cục bộ sử dụng snapshot, cursor và lịch sử audit để duy trì nhất quán khi tra cứu hoặc cập nhật. Trạng thái trên portal không phải phép đo trực tiếp tình trạng vá thực tế; trong nguyên mẫu, portal đã đọc được ảnh chụp CVE thật từ CISA KEV và NVD (mục 4.9.2), nhưng EPSS chưa được thu thập và tài sản demo vẫn là giả lập.
 
 ## 1.8. Trích xuất CTI từ báo cáo bằng AI
 
@@ -384,7 +384,7 @@ Information Extraction là quá trình xác định và chuyển thông tin cầ
 
 Báo cáo có thể viết bằng tiếng Việt hoặc tiếng Anh, sử dụng dạng defang, bảng, chú thích và cách diễn đạt kỹ thuật khác nhau. Parser PDF có thể làm thay đổi thứ tự đọc hoặc mất ngữ cảnh bảng. Cần phân biệt chất lượng nạp văn bản với chất lượng mô hình; nếu đoạn bằng chứng không được trích ra từ tệp đầu vào thì model không có cơ sở để nhận dạng.
 
-ADR 0011 [8] mô tả lát cắt nạp TXT/PDF ngoại tuyến: xử lý snapshot có giới hạn kích thước, parser PDF trong child process có timeout và kiểm tra kết quả. Khoảng vị trí trong văn bản được xác định theo Unicode, không phải tọa độ PDF hay offset byte. Phương pháp chưa hỗ trợ OCR, không chứng minh đọc được mọi PDF và không coi timeout là sandbox hoặc giới hạn RAM cứng. Bản nháp sinh ra vẫn ở trạng thái pending.
+ADR 0011 [E3] mô tả lát cắt nạp TXT/PDF ngoại tuyến: xử lý snapshot có giới hạn kích thước, parser PDF trong child process có timeout và kiểm tra kết quả. Khoảng vị trí trong văn bản được xác định theo Unicode, không phải tọa độ PDF hay offset byte. Phương pháp chưa hỗ trợ OCR, không chứng minh đọc được mọi PDF và không coi timeout là sandbox hoặc giới hạn RAM cứng. Bản nháp sinh ra vẫn ở trạng thái pending.
 
 ### 1.8.2. Biểu thức chính quy và LLM
 
@@ -415,7 +415,7 @@ Một pipeline RAG khái niệm gồm xác định query, truy hồi tài liệu
 
 Không xem việc có tài liệu truy hồi là bằng chứng model đưa ra ánh xạ đúng. Ranking score chỉ phản ánh mức tương đồng theo thuật toán; nó không phải confidence ngữ nghĩa. Catalog có thể mô tả một technique có thật, nhưng báo cáo đang xử lý có thể không nói đến technique đó. Kiểm chứng nguồn và ngữ nghĩa phải độc lập với truy hồi.
 
-Theo ADR 0007–0009 [8], nhóm đã có retriever lexical ngoại tuyến, context được giới hạn và gắn provenance, adapter C4 với provider giả lập và evaluator lưu metadata. Query hiện được truyền tường minh từ caller; chưa chứng minh mô hình thật hiểu context ATT&CK, chưa đánh giá semantic recall Việt/Anh. Kết quả kiểm tra offline là bằng chứng về hợp đồng luồng dữ liệu, không phải đánh giá chất lượng RAG với LLM thật.
+Theo ADR 0007–0009 [E3], nhóm đã có retriever lexical ngoại tuyến, context được giới hạn và gắn provenance, adapter C4 với provider giả lập và evaluator lưu metadata. Query hiện được truyền tường minh từ caller; chưa chứng minh mô hình thật hiểu context ATT&CK, chưa đánh giá semantic recall Việt/Anh. Kết quả kiểm tra offline là bằng chứng về hợp đồng luồng dữ liệu, không phải đánh giá chất lượng RAG với LLM thật.
 
 ### 1.8.4. Đầu ra có cấu trúc và kiểm tra bằng chứng
 
@@ -423,7 +423,7 @@ Theo ADR 0007–0009 [8], nhóm đã có retriever lexical ngoại tuyến, cont
 
 Đối với IOC, kiểm tra lần lượt sự hợp lệ của kiểu, giá trị chuẩn hóa, sự xuất hiện trong báo cáo và ngữ cảnh. Một đoạn quote cần được đối chiếu với văn bản gốc; nếu xuất hiện nhiều lần mà không xác định được vị trí chính xác thì bằng chứng mơ hồ. Hash nguồn giúp đảm bảo đang đối chiếu đúng snapshot. Đối với TTP, cần thêm kiểm tra mã ATT&CK, trạng thái catalog và ngữ nghĩa của hành vi.
 
-Một bản nháp có cấu trúc không có quyền tự nhập OpenCTI. Người duyệt cần thấy bằng chứng, các mục đủ/không đủ điều kiện và các lý do từ chối. Lịch sử lựa chọn phải gắn với chính xác tập IOC dùng trong quyết định cuối. ADR 0014–0017 [8] mô tả payload bất biến, selection audit, quyết định cuối và provenance ở SQLite, cùng converter STIX ngoại tuyến. Các bước này giúp tách dữ liệu gốc, quyết định nghiệp vụ và artifact xuất; chưa phải luồng ingest OpenCTI thật.
+Một bản nháp có cấu trúc không có quyền tự nhập OpenCTI. Người duyệt cần thấy bằng chứng, các mục đủ/không đủ điều kiện và các lý do từ chối. Lịch sử lựa chọn phải gắn với chính xác tập IOC dùng trong quyết định cuối. ADR 0014–0017 [E3] mô tả payload bất biến, selection audit, quyết định cuối và provenance ở SQLite, cùng converter STIX ngoại tuyến. Các bước này giúp tách dữ liệu gốc, quyết định nghiệp vụ và artifact xuất; chưa phải luồng ingest OpenCTI thật.
 
 ### 1.8.5. Chỉ số đánh giá trích xuất
 
@@ -441,13 +441,13 @@ Micro-average tổng hợp TP/FP/FN trước khi tính chỉ số; macro-average
 
 Dự kiến bốn cấu hình C1–C4 được chấm trên cùng tập đánh giá khóa kín; IOC so theo cặp loại/giá trị chuẩn hóa, TTP so mã kỹ thuật theo rubric. Ngoài P/R/F1, đo tỷ lệ mục thiếu bằng chứng, tính hợp lệ STIX, thời gian, chi phí và phân tích loại lỗi. Nếu cấu hình regex không hỗ trợ TTP thì ghi không hỗ trợ; không dùng chỉ số IOC thay cho điểm TTP.
 
-ADR 0010 [8] quy định validator readiness cho pilot ngoại tuyến chỉ xác nhận hồ sơ đủ điều kiện chuyển sang bước phân xử; không chứng minh gold truth, sự độc lập của annotator hay chất lượng model. Corpus Việt/Anh, quyền sử dụng, rubric, cách tính macro, xử lý mẫu số 0, ngưỡng F1 và phương án chấm TTP được chốt trước khi chạy thực nghiệm thật và trình bày tại mục 4.11.1 [CHỜ B39].
+ADR 0010 [E3] quy định validator readiness cho pilot ngoại tuyến chỉ xác nhận hồ sơ đủ điều kiện chuyển sang bước phân xử; không chứng minh gold truth, sự độc lập của annotator hay chất lượng model. Corpus Việt/Anh, quyền sử dụng, rubric, cách tính macro và phương án chấm TTP được chốt trước khi chạy thực nghiệm thật và trình bày tại mục 4.11.1; nhãn gold của corpus do nhóm hoàn thành [CHỜ NHÓM].
 
 ## 1.9. An toàn LLM và rủi ro prompt injection
 
 ### 1.9.1. Mô hình đe dọa và ranh giới tin cậy
 
-Trong ứng dụng LLM, prompt injection là rủi ro nội dung đầu vào không tin cậy tác động đến cách model thực hiện nhiệm vụ, làm model đi lệch mục tiêu hoặc đề xuất hành động không được phép. Với CTI, báo cáo có thể chứa đoạn văn, metadata, trích dẫn hoặc nội dung được lấy từ nguồn bên ngoài. Mọi phần đó là dữ liệu phân tích, không phải chỉ thị có quyền thay đổi chính sách hệ thống [6]–[8], [21].
+Trong ứng dụng LLM, prompt injection là rủi ro nội dung đầu vào không tin cậy tác động đến cách model thực hiện nhiệm vụ, làm model đi lệch mục tiêu hoặc đề xuất hành động không được phép. Với CTI, báo cáo có thể chứa đoạn văn, metadata, trích dẫn hoặc nội dung được lấy từ nguồn bên ngoài. Mọi phần đó là dữ liệu phân tích, không phải chỉ thị có quyền thay đổi chính sách hệ thống [E1]–[E3], [E8].
 
 Một kết quả model có vẻ hợp lý vẫn có thể sai. Hallucination là hiện tượng model sinh nhận định hoặc thực thể không có căn cứ. Prompt injection khác hallucination ở chỗ nội dung không tin cậy tác động đến hành vi của model, nhưng hậu quả có thể giao nhau, ví dụ sinh một IOC không có trong báo cáo hoặc đề xuất bỏ qua bước duyệt. Cần tách các loại lỗi để đánh giá.
 
@@ -486,7 +486,7 @@ Hiện trạng ngoại tuyến mới xác nhận một số hợp đồng kiểm
 
 ### 1.10.1. Khái niệm và thành phần
 
-Model Context Protocol (MCP) là giao thức mở giúp ứng dụng AI kết nối với nguồn dữ liệu và công cụ bên ngoài theo giao diện chuẩn. Đặc tả MCP revision 2025-11-25 mô tả kiến trúc host–client–server và trao đổi thông điệp JSON-RPC [31]. Host là ứng dụng điều phối model và tương tác người dùng; client kết nối đến server; server cung cấp khả năng hoặc dữ liệu theo phạm vi xác định.
+Model Context Protocol (MCP) là giao thức mở giúp ứng dụng AI kết nối với nguồn dữ liệu và công cụ bên ngoài theo giao diện chuẩn. Đặc tả MCP revision 2025-11-25 mô tả kiến trúc host–client–server và trao đổi thông điệp JSON-RPC [23]. Host là ứng dụng điều phối model và tương tác người dùng; client kết nối đến server; server cung cấp khả năng hoặc dữ liệu theo phạm vi xác định.
 
 Các khái niệm chính của server gồm resources (dữ liệu/ngữ cảnh), prompts (mẫu tương tác) và tools (hàm có thể gọi với tham số). Cơ chế của từng revision có thể khác nhau, vì vậy phải ghim phiên bản tương thích khi triển khai. MCP không phải LLM, không thay thế RAG và không tự quyết định một người có quyền thao tác với dữ liệu CTI hay không.
 
@@ -494,7 +494,7 @@ MCP giúp tách công cụ nghiệp vụ khỏi host AI. Một công cụ tra IO
 
 ### 1.10.2. Trợ lý Hermes trong thiết kế Phong Hỏa
 
-Hermes Agent là dự án trợ lý AI được nêu trong khung đề tài [32]. Phong Hỏa dự kiến dùng một agent, kết nối MCP server của nền tảng và Telegram để hỗ trợ tác vụ tra cứu, bản tin hoặc đề xuất. Trong bản hiện thực hiện tại, nhóm viết máy chủ MCP chỉ đọc và một bot Telegram độc lập gọi máy chủ này (mục 4.7); việc tích hợp với Hermes Agent chưa thực hiện. Đây là lớp khai thác CTI, không thay thế connector, quy trình ingest hoặc người duyệt.
+Hermes Agent là dự án trợ lý AI được nêu trong khung đề tài [24]. Phong Hỏa dự kiến dùng một agent, kết nối MCP server của nền tảng và Telegram để hỗ trợ tác vụ tra cứu, bản tin hoặc đề xuất. Trong bản hiện thực hiện tại, nhóm viết máy chủ MCP chỉ đọc và một bot Telegram độc lập gọi máy chủ này (mục 4.7); việc tích hợp với Hermes Agent chưa thực hiện. Đây là lớp khai thác CTI, không thay thế connector, quy trình ingest hoặc người duyệt.
 
 | Tác vụ dự kiến | Giới hạn |
 |---|---|
@@ -509,7 +509,7 @@ Hermes Agent là dự án trợ lý AI được nêu trong khung đề tài [32]
 
 Trợ lý phải kiểm danh tính và vai trò qua cơ chế tin cậy của hệ thống; chat ID chỉ là một phần ràng buộc kênh, không thay thế xác thực và kiểm quyền. Token cần có phạm vi hẹp; dữ liệu trả về từ công cụ phải được kiểm soát theo TLP và mục đích. Yêu cầu nhạy cảm cần được duyệt qua giao diện hoặc cơ chế xác nhận đáng tin cậy, gắn với đối tượng, nội dung và phiên bản cụ thể.
 
-Bản hiện thực dùng SDK Python `mcp` 1.30.0 (FastMCP, giao tiếp stdio) và python-telegram-bot 22.8 [18]. [CẦN KIỂM] Revision đặc tả MCP mà SDK này hỗ trợ cần được đối chiếu với revision 2025-11-25 nêu ở trên. Cơ chế xác thực Telegram, danh sách công cụ được bật và chính sách người duyệt được chốt khi chạy với kênh thật. Hiện máy chủ MCP và bot mới chạy với dữ liệu giả lập, chưa chạy với OpenCTI hoặc kênh Telegram thật.
+Bản hiện thực dùng SDK Python `mcp` 1.30.0 (FastMCP, giao tiếp stdio) và python-telegram-bot 22.8 [E5]. [CẦN KIỂM] Revision đặc tả MCP mà SDK này hỗ trợ cần được đối chiếu với revision 2025-11-25 nêu ở trên. Cơ chế xác thực Telegram, danh sách công cụ được bật và chính sách người duyệt được chốt khi chạy với kênh thật. Hiện máy chủ MCP và bot mới chạy với dữ liệu giả lập, chưa chạy với OpenCTI hoặc kênh Telegram thật.
 
 ## 1.11. Tiểu kết chương
 

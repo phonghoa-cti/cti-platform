@@ -2,13 +2,13 @@
 
 Chương này chuyển mục tiêu nghiên cứu và cơ sở lý thuyết thành yêu cầu, kiến trúc, mô hình dữ liệu và thiết kế bảo mật của Phong Hỏa. Các sơ đồ mô tả thiết kế hoặc lát cắt cục bộ, không phải ảnh hệ thống đang vận hành.
 
-Mốc hiện trạng: 19/12/2026. Đề cương [6] xác định phạm vi; đặc tả và ADR giải thích thiết kế; kiểm thử cục bộ chỉ chứng minh lát cắt đã kiểm, không chứng minh tích hợp thực.
+Mốc hiện trạng: 19/12/2026. Đề cương [E1] xác định phạm vi; đặc tả và ADR giải thích thiết kế; kiểm thử cục bộ chỉ chứng minh lát cắt đã kiểm, không chứng minh tích hợp thực.
 
 ## 3.1. Phân tích bài toán và phạm vi hệ thống
 
 ### 3.1.1. Bối cảnh nghiệp vụ và đối tượng sử dụng
 
-Mô hình nghiên cứu là một doanh nghiệp vừa và nhỏ (SME) giả định có khoảng 80 nhân viên, website, hệ thống thư điện tử, VPN (mạng riêng ảo) và dịch vụ định danh Windows Active Directory [6]. Doanh nghiệp không nhất thiết có trung tâm điều hành an toàn thông tin (SOC) đầy đủ. Nhân viên IT có thể phải kiêm nhiệm việc theo dõi cảnh báo và cập nhật hệ thống; chuyên viên phân tích an toàn thông tin (analyst) có thể là người phụ trách nội bộ hoặc bên cung cấp dịch vụ được phép.
+Mô hình nghiên cứu là một doanh nghiệp vừa và nhỏ (SME) giả định có khoảng 80 nhân viên, website, hệ thống thư điện tử, VPN (mạng riêng ảo) và dịch vụ định danh Windows Active Directory [E1]. Doanh nghiệp không nhất thiết có trung tâm điều hành an toàn thông tin (SOC) đầy đủ. Nhân viên IT có thể phải kiêm nhiệm việc theo dõi cảnh báo và cập nhật hệ thống; chuyên viên phân tích an toàn thông tin (analyst) có thể là người phụ trách nội bộ hoặc bên cung cấp dịch vụ được phép.
 
 Ví dụ, nhân viên IT tra IOC từ thư nghi vấn để biết nguồn, độ tin cậy và ngữ cảnh; sau đó chuyển đề xuất đến analyst thay vì tự chặn.
 
@@ -32,7 +32,7 @@ Nguồn đầu vào gồm feed IOC, tri thức ATT&CK và lỗ hổng công khai
 
 Đầu ra gồm IOC chuẩn hóa, điểm và giải thích, bản nháp có provenance, kết quả tra cứu, cảnh báo CVE theo tài sản, quyết định duyệt và dữ liệu xuất được phép.
 
-Theo B01 [6], F01–F08 là MVP; F09–F10 bổ sung extractor và nguồn Việt Nam; F11 là tài sản/lỗ hổng; F12 Wazuh tùy chọn; F13 ngoài phạm vi; F14 là trợ lý Hermes; F15 được hiện thực bằng báo cáo tuần của F21; F18–F22 là các mở rộng sau MVP (mục 3.13). Không tự động chặn.
+Theo B01 [E1], F01–F08 là MVP; F09–F10 bổ sung extractor và nguồn Việt Nam; F11 là tài sản/lỗ hổng; F14 là trợ lý Hermes; F15 được hiện thực bằng báo cáo tuần của F21; F18–F22 là các mở rộng sau MVP (mục 3.13). Để ưu tiên phần đánh giá, nhóm cắt khỏi phạm vi bản đồ án các chức năng F12 (đối chiếu IOC với log Wazuh), F13 (giám sát typosquatting), F16 (giám sát lộ lọt thông tin xác thực), F17 (phản ứng nhanh khi có lỗ hổng mới) và phần còn lại của F18 ngoài F19–F22; các chức năng này được trình bày ở phần Hướng phát triển. Không tự động chặn.
 
 ### 3.1.3. Nguyên tắc phân rã chức năng
 
@@ -44,7 +44,7 @@ Không để giao diện hoặc LLM tự quyết định dữ liệu nào đư�
 
 ### 3.2.1. Yêu cầu chức năng
 
-Bảng 3.2 tổng hợp các yêu cầu từ B01, F01–F08, W00–W05, X01 và A01 [6], [34]–[37]. Mã F09–F15 được giữ theo phạm vi đề cương; mã X01, Wxx và A01 là mã đặc tả chi tiết, không phải các tính năng độc lập cần đếm hai lần.
+Bảng 3.2 tổng hợp các yêu cầu từ B01, F01–F08, W00–W05, X01 và A01 [E1], [E9]–[E12]. Mã F09–F15 được giữ theo đề cương, trừ F12 và F13 đã cắt khỏi phạm vi; mã X01, Wxx và A01 là mã đặc tả chi tiết, không phải các tính năng độc lập cần đếm hai lần.
 
 | Mã | Yêu cầu nghiệp vụ | Đầu ra/tiêu chí chấp nhận dự kiến | Đặc tả |
 |---|---|---|---|
@@ -59,8 +59,6 @@ Bảng 3.2 tổng hợp các yêu cầu từ B01, F01–F08, W00–W05, X01 và 
 | F09 | Trích xuất IOC/TTP từ báo cáo. | Bản nháp có bằng chứng, nguồn, ngôn ngữ, cảnh báo; so sánh C1–C4, người duyệt trước nhập kho. | X01, W05 |
 | F10 | Tiếp nhận nguồn cảnh báo Việt Nam. | Ít nhất một nguồn thật được phép; URL/nguồn, thời gian, hash, TLP và xử lý nhập lặp. | B01, X01 |
 | F11 | Hồ sơ tài sản và CVE liên quan. | Quản lý domain, IP, công nghệ; ưu tiên KEV/EPSS/CVSS, ghi trạng thái và lịch sử; không tự kết luận phiên bản ảnh hưởng. | W03, W04 |
-| F12 | Đối chiếu IOC với sự kiện Wazuh trong lab. | Mở rộng nếu đủ thời gian; sự kiện khớp và bằng chứng có phạm vi lab. | F07, luồng hệ thống |
-| F13 | Phát hiện typosquatting. | Loại khỏi phạm vi bản đồ án theo B01; không có tiêu chí nghiệm thu. | B01 |
 | F14 | Trợ lý Hermes qua MCP và Telegram. | Tra cứu, bản tin, đề xuất; mọi yêu cầu nhạy cảm qua duyệt hoặc bị từ chối. | A01, W05 |
 | F15 | Báo cáo định kỳ. | Bản tin tóm tắt qua trợ lý (F14); báo cáo tuần HTML gửi sau khi duyệt theo F21, PDF in từ trình duyệt. | B01, A01, F21 |
 
@@ -87,7 +85,7 @@ Yêu cầu phi chức năng chỉ có ý nghĩa khi gắn với điều kiện k
 | N09 | Quan sát và phục hồi | Có thời gian cập nhật, lỗi nguồn, log có mã tương quan; không ghi secret/nguồn nhạy cảm không cần thiết; kế hoạch backup và khôi phục. |
 | N10 | Bảo trì/tái lập | Ghim phiên bản môi trường, contract, migration và test; lưu ADR, artifact, provenance; tách fixture khỏi nguồn thật. |
 
-*Bảng 3.3 — Yêu cầu phi chức năng và cách kiểm chứng dự kiến [6], [8], [34]–[37].*
+*Bảng 3.3 — Yêu cầu phi chức năng và cách kiểm chứng dự kiến [E1], [E3], [E9]–[E12].*
 
 Độ trễ cần đo theo tải, cache và tình trạng nguồn; không coi phản hồi từ fixture là số đo tích hợp thực.
 
@@ -224,7 +222,7 @@ Chat không được bỏ qua RBAC, quy trình duyệt hoặc TLP; agent không 
 
 ### 3.4.1. Lựa chọn kiểu kiến trúc
 
-ADR 0001 [8] chọn OpenCTI làm lõi tri thức STIX; Phong Hỏa bổ sung nghiệp vụ SME, xử lý báo cáo và điều phối có kiểm soát.
+ADR 0001 [E3] chọn OpenCTI làm lõi tri thức STIX; Phong Hỏa bổ sung nghiệp vụ SME, xử lý báo cáo và điều phối có kiểm soát.
 
 Kiến trúc mô-đun cho phép thay adapter thật bằng fixture để kiểm thử hợp đồng nghiệp vụ. Việc thay thế phải được đánh dấu rõ.
 
@@ -287,7 +285,7 @@ flowchart LR
 
 ### 3.4.3. Kiến trúc triển khai vật lý dự kiến
 
-Máy lab được mô tả trong B01 và ADR 0001 là Ubuntu, CPU i3 và RAM 16 GB. OpenCTI dự kiến chạy bằng Docker Compose với một worker ban đầu, các dịch vụ phụ thuộc theo phiên bản được chọn: bộ tìm kiếm Elasticsearch/OpenSearch, Redis, RabbitMQ và kho đối tượng tương thích S3 [4], [6], [8]. Thành phần cụ thể và các mức RAM cần xác nhận từ tài liệu của phiên bản cuối. Trong giai đoạn thử nghiệm, OpenCTI 7.261124.0 cùng một worker đã chạy bằng Docker Compose trong WSL Ubuntu 24.04, chỉ mở cổng trên địa chỉ loopback (mục 4.9); độ ổn định nhiều ngày và mức RAM trên máy i3/16 GB vẫn cần đo.
+Máy lab được mô tả trong B01 và ADR 0001 là Ubuntu, CPU i3 và RAM 16 GB. OpenCTI dự kiến chạy bằng Docker Compose với một worker ban đầu, các dịch vụ phụ thuộc theo phiên bản được chọn: bộ tìm kiếm Elasticsearch/OpenSearch, Redis, RabbitMQ và kho đối tượng tương thích S3 [4], [E1], [E3]. Thành phần cụ thể và các mức RAM cần xác nhận từ tài liệu của phiên bản cuối. Trong giai đoạn thử nghiệm, OpenCTI 7.261124.0 cùng một worker đã chạy bằng Docker Compose trong WSL Ubuntu 24.04, chỉ mở cổng trên địa chỉ loopback (mục 4.9); độ ổn định nhiều ngày và mức RAM trên máy i3/16 GB vẫn cần đo.
 
 Portal web/API giao tiếp qua HTTPS; dịch vụ nội bộ chỉ mở cổng cần thiết. Cloudflare Access dự kiến bảo vệ truy cập từ xa, không thay kiểm quyền tại API.
 
@@ -327,12 +325,12 @@ flowchart TB
   end
   U --> CF --> WEB
   T <--> H
-  DEV[Máy phát triển / Wazuh lab tùy chọn] -. kiểm thử được phép .-> API
+  DEV[Máy phát triển và kiểm thử] -. kiểm thử được phép .-> API
 ~~~
 
 ### 3.4.4. Ba luồng dữ liệu chính và vòng phản hồi
 
-Ba luồng theo [38]: thu nhận/enrichment IOC, trích xuất/duyệt báo cáo, truy vấn/đề xuất qua portal hoặc Hermes.
+Ba luồng theo [E13]: thu nhận/enrichment IOC, trích xuất/duyệt báo cáo, truy vấn/đề xuất qua portal hoặc Hermes.
 
 | Luồng | Diễn biến | Điểm kiểm soát |
 |---|---|---|
@@ -353,42 +351,42 @@ Ví dụ hoadon.example đi qua nguồn, chuẩn hóa, kiểm trùng, tính đi�
 
 OpenCTI là nguồn thẩm quyền CTI đã nhập; SQLite giữ dữ liệu nghiệp vụ, bản nháp, lựa chọn, audit và trạng thái CVE theo tài sản.
 
-Tận dụng connector, worker, GraphQL và TAXII của OpenCTI [4], [8]; mỗi nguồn có định danh, TLP, thời điểm và provenance.
+Tận dụng connector, worker và GraphQL của OpenCTI [4], [E3]; mỗi nguồn có định danh, TLP, thời điểm và provenance. TAXII cho thiết bị phòng thủ do portal cung cấp để áp được allowlist và tài sản của doanh nghiệp (mục 3.5.5).
 
 Feed cấu trúc được nhập theo chính sách nguồn; báo cáo văn bản đi qua extractor và duyệt. Quyền nhập nguồn không đồng nghĩa quyền phổ biến.
 
 ### 3.5.2. Nguồn dữ liệu và F01
 
-| Nguồn ứng viên | Vai trò thiết kế | Ghi chú trước khi triển khai |
+| Nguồn ứng viên | Vai trò thiết kế | Kết quả lựa chọn tại 19/12/2026 |
 |---|---|---|
-| AlienVault OTX | Feed IOC và ngữ cảnh theo nguồn. | Xác nhận API key, giới hạn và quyền phổ biến. |
-| URLhaus | IOC URL liên quan mã độc. | Kiểm điều khoản, chu kỳ và Auth-Key. |
-| ThreatFox | Chỉ báo IOC liên quan mối đe dọa. | Kiểm schema, thời điểm quan sát và nguồn xuất xứ. |
-| Feodo Tracker | Feed IOC; ứng viên connector tự viết nếu thiếu adapter. | Kiểm định dạng và khả năng dùng connector có sẵn. |
-| OpenPhish hoặc MISP feed | Feed IOC bổ sung để đạt phạm vi tối thiểu. | Chọn feed được phép, không chạy instance MISP riêng. |
+| AlienVault OTX | Feed IOC và ngữ cảnh theo nguồn. | Cần khóa API; chờ nhóm đăng ký. |
+| URLhaus | IOC URL liên quan mã độc. | Cần Auth-Key của abuse.ch; chờ nhóm đăng ký. |
+| ThreatFox | Chỉ báo IOC liên quan mối đe dọa. | Cần Auth-Key của abuse.ch; chờ nhóm đăng ký. |
+| Feodo Tracker | Feed IOC IP máy chủ điều khiển botnet. | Đã có connector tự viết, chạy theo lịch 30 phút; CC0, không cần khóa. |
+| OpenPhish hoặc MISP feed | Feed IOC bổ sung để đạt phạm vi tối thiểu. | Chọn feed MISP công khai của CERT-FR; đã có connector, lịch 6 giờ; không chạy instance MISP riêng. |
 | MITRE ATT&CK | Catalog chiến thuật/kỹ thuật. | Ghim release, hash và điều kiện sử dụng; không tính feed IOC. |
 | NVD, CISA KEV, EPSS | Dữ liệu CVE, khai thác đã biết, ưu tiên lỗ hổng. | Ghi snapshot, phiên bản, ngày và nguồn; không tính feed IOC. |
 | NCSC/VNCERT hoặc blog Việt Nam | Báo cáo phi cấu trúc tiếng Việt. | Nguồn ứng viên; phải xác minh quyền đọc/lưu/chia sẻ. |
 
-*Bảng 3.8 — Danh mục nguồn dự kiến, tổng hợp từ B01 và F01 [6], [34].*
+*Bảng 3.8 — Danh mục nguồn dự kiến, tổng hợp từ B01 và F01 [E1], [E9].*
 
 Cấu hình nguồn gồm định danh, địa chỉ/API, lịch, giới hạn truy vấn, adapter, TLP, credential reference và trạng thái. Không lưu secret trong mã/log.
 
 Giữ checkpoint theo nguồn, chỉ tiến sau xử lý thành công; retry giới hạn, log số lượng/lỗi/thời gian và bảo đảm nhập lặp an toàn.
 
-Bảng 3.8 là nguồn ứng viên. Tới 19/12/2026, connector MITRE ATT&CK và CISA KEV đã chạy trên lab, nhưng chưa có feed IOC nào chạy thật [CHỜ B38].
+Bảng 3.8 là nguồn ứng viên. Tới 19/12/2026, connector MITRE ATT&CK và CISA KEV đã chạy trên lab; hai feed IOC Feodo Tracker và CERT-FR đã có connector, được bộ lập lịch chung chạy theo chu kỳ riêng và đã chạy live một lần (mục 4.3.4). Các nguồn cần khóa (OTX, URLhaus, ThreatFox) được bật khi nhóm đăng ký tài khoản.
 
 ### 3.5.3. Chuẩn hóa, khử trùng lặp và lưu nguồn (F02)
 
 Chuẩn hóa tạo một giá trị canonical dùng cho so khớp, không làm mất bản gốc dùng để giải thích. Với domain, cách viết hoa hoặc dấu chấm cuối không nên tạo thực thể khác nhau; với URL, scheme, hostname, port, đường dẫn và query có ý nghĩa riêng; không thể tùy ý viết thường cả URL hoặc bỏ path. IP được kiểm bằng kiểu địa chỉ phù hợp; hash được nhận dạng theo thuật toán và độ dài. Dạng refang là việc khôi phục biểu diễn dùng trong máy từ dạng hiển thị đã vô hiệu hóa liên kết; giá trị xuất hay gọi API phải được kiểm lại, không tự động mở đường dẫn.
 
-Quy trình F02 dự kiến:
+Quy trình F02, đã hiện thực trong core/phonghoa_core/dedup.py (mục 4.3.4):
 
 1. Nhận bản ghi kèm nguồn và thời gian; xác thực kiểu/định dạng, ghi lý do nếu không hợp lệ.
 2. Chuẩn hóa bằng thư viện phonghoa_core; tạo khóa nội bộ theo cặp (loại IOC, giá trị canonical), giữ biểu diễn gốc và tham chiếu.
-3. Đối chiếu khóa với thực thể đã biết; với SCO STIX có thuộc tính đóng góp ID, tạo UUIDv5 xác định theo quy tắc chuẩn [9]. Với Indicator, xác định pattern, chủ thể tạo, chính sách và quy tắc merge riêng.
+3. Đối chiếu khóa với thực thể đã biết; với SCO STIX có thuộc tính đóng góp ID, tạo UUIDv5 xác định theo quy tắc chuẩn [6]. Với Indicator gộp từ feed, ID là UUIDv5 tính trên pattern theo cùng cách của thư viện pycti, để OpenCTI tự gộp khi nhập lặp.
 4. Nếu thực thể đã tồn tại, gắn thêm sự kiện/nguồn hợp lệ hoặc cập nhật lần quan sát theo ý nghĩa thời gian; không xóa nguồn cũ. Nếu mới, tạo đối tượng và liên kết provenance.
-5. Khi tổng hợp nhiều nguồn, phân biệt số nguồn hiển thị với số nguồn thực sự độc lập; các feed sao chép cùng xuất xứ không tăng n một cách tùy tiện.
+5. Khi tổng hợp nhiều nguồn, một nguồn báo nhiều lần chỉ tính là một nguồn; thời điểm thấy đầu là sớm nhất, thấy cuối là muộn nhất; TLP lấy mức chặt nhất. Các feed sao chép cùng xuất xứ không nên làm tăng n; quy tắc nhận diện nguồn trùng xuất xứ chưa được hiện thực.
 
 hoadon[.]example, HOADON.EXAMPLE. và hoadon.example có thể quy về một domain canonical; giữ riêng provenance từng nguồn.
 
@@ -396,9 +394,9 @@ Một IOC có nhiều chứng cứ. Trùng định danh không đồng nghĩa tr
 
 ### 3.5.4. Làm giàu và chấm điểm (F03–F04)
 
-Enrichment bổ sung ASN, đăng ký domain, danh tiếng hoặc dữ liệu tương đương; mỗi thuộc tính có nguồn, thời điểm và trạng thái lỗi. Cache và rate limit giảm gọi thừa.
+Enrichment bổ sung ASN, đăng ký domain, danh tiếng hoặc dữ liệu tương đương; mỗi thuộc tính có nguồn, thời điểm và trạng thái lỗi. Cache và rate limit giảm gọi thừa. Thiết kế đã hiện thực gồm năm provider (WHOIS/RDAP, GeoIP/ASN, VirusTotal, AbuseIPDB, Shodan), chỉ gọi khi người dùng yêu cầu, chặn gửi IOC TLP:AMBER/RED ra ngoài, cache 24 giờ và hạn mức theo từng provider (mục 4.2.3). VirusTotal (từ 3 engine báo độc hại) và AbuseIPDB (điểm lạm dụng từ 75) được tính như một nguồn xác nhận độ tin cậy Admiralty C; RDAP, GeoIP và Shodan chỉ là ngữ cảnh.
 
-Công thức hiện có trong mã nguồn core/phonghoa_core/scoring.py [18], được đọc tại thời điểm lập chương, là:
+Công thức hiện có trong mã nguồn core/phonghoa_core/scoring.py [E5], được đọc tại thời điểm lập chương, là:
 
 S(x) = round(min(100, 100 × R × (1 − exp(−0,7 × n)) × exp(−λ × d) × (1 + 0,3 × a)))
 
@@ -415,9 +413,9 @@ Trong đó R thuộc [0,1] là độ tin cậy được cung cấp cho nguồn, 
 | Hệ số liên quan tài sản | 1,30 hoặc 1,00 | Tăng ưu tiên xem xét, không xác nhận sự cố. |
 | Phạt báo nhầm | Giảm R 0,02/lần, sàn 0,1 | Hàm penalize_false_positive hiện có; chính sách nguồn cần người có quyền xác nhận. |
 
-*Bảng 3.9 — Tham số scoring được đối chiếu trong lõi cục bộ [18].*
+*Bảng 3.9 — Tham số scoring được đối chiếu trong lõi cục bộ [E5].*
 
-Ví dụ khi n bằng 0, kết quả điểm 0 vì không có xác nhận, khác với điểm 0 vì allowlist. Khi R, n và liên quan tài sản giữ nguyên, d tăng làm điểm giảm theo hàm mũ. Tăng nhiều lần n cho lợi ích giảm dần thay vì tăng tuyến tính. Tuy vậy, phần lõi nhận R, n, d và a từ caller; chưa chứng minh được rằng dữ liệu đầu vào được tính đúng từ OpenCTI thật. Quy tắc tổng hợp R khi có nhiều nguồn, tiêu chuẩn xác định nguồn độc lập, xử lý thời gian thiếu hoặc sai, nơi lưu reliability và cơ chế phạt báo nhầm được chốt khi kết nối scorer với dữ liệu nhiều nguồn [CHỜ B38]. Không biến giá trị không biết thành n = 0 hoặc d = 0 mà không ghi trạng thái.
+Ví dụ khi n bằng 0, kết quả điểm 0 vì không có xác nhận, khác với điểm 0 vì allowlist. Khi R, n và liên quan tài sản giữ nguyên, d tăng làm điểm giảm theo hàm mũ. Tăng nhiều lần n cho lợi ích giảm dần thay vì tăng tuyến tính. Tuy vậy, phần lõi nhận R, n, d và a từ caller; chưa chứng minh được rằng dữ liệu đầu vào được tính đúng từ OpenCTI thật. Khi gộp nhiều nguồn, mô-đun gộp liên nguồn lấy R là trung bình độ tin cậy các nguồn và n là số nguồn khác nhau; Feodo Tracker và CERT-FR được gán mức Admiralty B. Tiêu chuẩn nhận diện nguồn trùng xuất xứ, nơi lưu reliability để chỉnh theo thời gian và việc nối cơ chế phạt báo nhầm vào vòng phản hồi thực tế chưa được hiện thực. Không biến giá trị không biết thành n = 0 hoặc d = 0 mà không ghi trạng thái.
 
 F04 dự kiến lưu/đọc điểm qua adapter OpenCTI. Công thức đã có trong lõi cục bộ; đồng bộ thực và hiệu chỉnh ngưỡng chưa kiểm chứng.
 
@@ -425,11 +423,11 @@ Allowlist là danh sách đối tượng không được đưa vào đầu ra ch
 
 ### 3.5.5. Thiết kế phổ biến dữ liệu (F07)
 
-F07 dự kiến xuất STIX/TAXII theo phạm vi quyền; export STIX ngoại tuyến là lát cắt riêng, chưa chứng minh ingest/TAXII.
+F07 xuất IOC đã chấm điểm cho thiết bị phòng thủ theo ba đường: blocklist TXT/CSV, luật Suricata/Sigma và TAXII 2.1 chỉ đọc. Mọi đường dùng chung một bộ lọc: chỉ TLP:CLEAR/GREEN, luôn áp allowlist và tài sản của chính doanh nghiệp, điểm từ ngưỡng 20–100 (mặc định 60); mỗi lần xuất ghi nhật ký và không trả dữ liệu khi không ghi được nhật ký. Nhóm tự viết TAXII trong portal thay vì dùng TAXII của OpenCTI vì TAXII của OpenCTI không áp được allowlist và tài sản của doanh nghiệp (mục 4.6.7). Export STIX ngoại tuyến từ bản nháp đã duyệt là lát cắt riêng của W05.
 
 Khi xuất, kiểm quyền, TLP, trạng thái duyệt, tập lựa chọn và policy; ghi audit.
 
-B01 loại tự động chặn khỏi phạm vi. Wazuh là tích hợp phòng thủ tùy chọn.
+B01 loại tự động chặn khỏi phạm vi. Đối chiếu với Wazuh (F12) đã được cắt khỏi phạm vi bản đồ án.
 
 ## 3.6. Thiết kế thành phần 1 — Connector nguồn Việt Nam
 
@@ -504,11 +502,11 @@ C2 là LLM thuần đối chứng, chỉ dùng đánh giá cách ly, không nố
 
 ### 3.7.2. Nạp TXT/PDF và bảo toàn provenance
 
-Lát cắt đã được chấp nhận tại ADR 0011 [8] nhận TXT/PDF cục bộ. Parent đọc snapshot byte có giới hạn, tính hash, chuyển riêng PDF snapshot vào child process sử dụng pypdf. Parent kiểm thời gian, kích thước kết quả, schema và dựng văn bản canonical từ các trang. TXT giữ nguyên UTF-8 và xuống dòng theo hợp đồng ingest; PDF nối văn bản từng trang bằng dấu phân cách newline, form-feed, newline. Parser không làm OCR, không giải mã PDF hoặc xử lý mọi layout; timeout không phải sandbox mạng hay giới hạn RAM cứng. Nếu không xác nhận child đã kết thúc, phải báo lỗi và không xóa thư mục tạm mà tiến trình có thể còn sử dụng.
+Lát cắt đã được chấp nhận tại ADR 0011 [E3] nhận TXT/PDF cục bộ. Parent đọc snapshot byte có giới hạn, tính hash, chuyển riêng PDF snapshot vào child process sử dụng pypdf. Parent kiểm thời gian, kích thước kết quả, schema và dựng văn bản canonical từ các trang. TXT giữ nguyên UTF-8 và xuống dòng theo hợp đồng ingest; PDF nối văn bản từng trang bằng dấu phân cách newline, form-feed, newline. Parser không làm OCR, không giải mã PDF hoặc xử lý mọi layout; timeout không phải sandbox mạng hay giới hạn RAM cứng. Nếu không xác nhận child đã kết thúc, phải báo lỗi và không xóa thư mục tạm mà tiến trình có thể còn sử dụng.
 
 Raw hash và text hash là hai giá trị riêng. Evidence cần khớp vị trí/quote với văn bản chuẩn hóa, không chỉ khớp tên IOC.
 
-ADR 0017 về ingest-envelope-provenance tách CLI sản xuất envelope với importer SQLite [8], [39]. Importer nhận envelope đã có, kiểm schema, yêu cầu subject từ caller tin cậy, sử dụng hash JSON canonical làm khóa idempotency. Retry cùng envelope và creator trả duplicate; creator khác bị conflict. Migration schema v2 lên v3 riêng với transaction insert draft và provenance; nếu migration thành công nhưng insert thất bại, không có draft/provenance mồ côi. Hash raw PDF do producer khai báo không phải bằng chứng importer đã đọc lại file. Đây là cơ chế cục bộ, không cam kết exactly-once sau crash hay mất phản hồi.
+ADR 0017 về ingest-envelope-provenance tách CLI sản xuất envelope với importer SQLite [E3], [E14]. Importer nhận envelope đã có, kiểm schema, yêu cầu subject từ caller tin cậy, sử dụng hash JSON canonical làm khóa idempotency. Retry cùng envelope và creator trả duplicate; creator khác bị conflict. Migration schema v2 lên v3 riêng với transaction insert draft và provenance; nếu migration thành công nhưng insert thất bại, không có draft/provenance mồ côi. Hash raw PDF do producer khai báo không phải bằng chứng importer đã đọc lại file. Đây là cơ chế cục bộ, không cam kết exactly-once sau crash hay mất phản hồi.
 
 ### 3.7.3. Kiểm tra TLP, cấu trúc đầu ra và bằng chứng
 
@@ -520,7 +518,7 @@ Grounding IOC đối chiếu token được trích từ chính văn bản, norma
 
 ### 3.7.4. Truy hồi ATT&CK, audit kỹ thuật và RAG
 
-ADR 0004 ghim restricted catalog Enterprise ATT&CK v20.1 theo hồ sơ review, dùng loader ngoại tuyến chỉ hiểu phần STIX cần cho attack-pattern, phiên bản và quan hệ subtechnique-of [8], [11]. Pin bao gồm commit, SHA-256 và metadata; bản release khác phải được review trước khi mở. Catalog kiểm định danh, trạng thái hoạt động và quan hệ phân cấp. Kỹ thuật đã revoked/deprecated hoặc không tồn tại không được coi là active. Chưa xác minh chữ ký tag/commit và chưa kết luận mọi release đều được hỗ trợ.
+ADR 0004 ghim restricted catalog Enterprise ATT&CK v20.1 theo hồ sơ review, dùng loader ngoại tuyến chỉ hiểu phần STIX cần cho attack-pattern, phiên bản và quan hệ subtechnique-of [E3], [8]. Pin bao gồm commit, SHA-256 và metadata; bản release khác phải được review trước khi mở. Catalog kiểm định danh, trạng thái hoạt động và quan hệ phân cấp. Kỹ thuật đã revoked/deprecated hoặc không tồn tại không được coi là active. Chưa xác minh chữ ký tag/commit và chưa kết luận mọi release đều được hỗ trợ.
 
 ADR 0005 và ADR 0006 (evaluator technique audit) thêm audit độc lập, kiểm SHA-256 của source, vị trí quote literal duy nhất, trạng thái catalog và provenance trong artifact tùy chọn. Audit không làm thay đổi phép chấm IOC C1–C3. Mọi technique giữ semantic_status=unverified và operational_draft_eligible=false. Đặc biệt, exact quote không chứng minh quan hệ ngữ nghĩa, và exact ID lookup sau generation không phải RAG.
 
@@ -542,15 +540,16 @@ Cần ghi phiên bản model, prompt, temperature, catalog, snapshot, chi phí/t
 
 Portal tiếng Việt hỗ trợ SME; FastAPI cung cấp hợp đồng nghiệp vụ, frontend trình bày trạng thái và không tự quyết quyền.
 
-DESIGN.md [40] định hướng màn hình gọn, rõ trạng thái loading/empty/error, bảo đảm khả năng đọc và không dùng màu làm dấu hiệu duy nhất.
+DESIGN.md [E15] định hướng màn hình gọn, rõ trạng thái loading/empty/error, bảo đảm khả năng đọc và không dùng màu làm dấu hiệu duy nhất.
 
 | Mã màn | Route dự kiến | Nội dung và ranh giới |
 |---|---|---|
-| W01 | /tong-quan | Mức đe dọa, bốn KPI, việc cần chú ý, xu hướng và top ATT&CK/mối đe dọa; tình trạng nguồn. |
+| W01 | /tong-quan, /bang-dieu-khien | Mức đe dọa, bốn KPI, việc cần chú ý, tình trạng nguồn; bảng điều khiển F06 với xu hướng IOC, heatmap ATT&CK, mã độc và nhóm tấn công. |
 | W02 | /tra-cuu | Tra đơn/lô IOC, điểm, lý do, nguồn, thời điểm, enrichment, tài sản, đề xuất chờ duyệt. |
 | W03 | /lo-hong | Danh sách ứng viên CVE, mức ưu tiên, nguồn, trạng thái xử lý; lãnh đạo xem tóm tắt. |
 | W04 | /tai-san | Hồ sơ domain, CIDR, công nghệ; keyword/CSV theo phạm vi mở rộng. |
 | W05 | /duyet | Nháp AI, evidence, lựa chọn, quyết định; tab đề xuất hành động là mục tiêu tích hợp. |
+| F07 | /xuat-du-lieu | Ngưỡng điểm, tải blocklist TXT/CSV, luật Suricata/Sigma, địa chỉ TAXII 2.1; chỉ dữ liệu TLP:CLEAR/GREEN đã qua allowlist. |
 | W00 | /cai-dat | Cấu hình quyền/ngôn ngữ/API key/allowlist theo vai trò, không cung cấp quyền vô hạn. |
 
 *Bảng 3.11 — Các màn hình nghiệp vụ theo W00–W05.*
@@ -559,9 +558,9 @@ DESIGN.md [40] định hướng màn hình gọn, rõ trạng thái loading/empt
 
 ### 3.8.2. Tổng quan W01 và tra cứu W02
 
-W01 dự kiến dashboard IOC, nguồn, draft, trạng thái CVE và cảnh báo ưu tiên; số liệu có thời điểm cập nhật, fixture được đánh dấu rõ. Lát cắt hiện có (/tong-quan) hiển thị bốn KPI, ứng viên cần chú ý, CVE ưu tiên, IOC khớp tài sản và tình trạng nguồn; chưa có xu hướng IOC theo thời gian hay top ATT&CK.
+W01 dự kiến dashboard IOC, nguồn, draft, trạng thái CVE và cảnh báo ưu tiên; số liệu có thời điểm cập nhật, fixture được đánh dấu rõ. Lát cắt /tong-quan hiển thị bốn KPI, ứng viên cần chú ý, CVE ưu tiên, IOC khớp tài sản và tình trạng nguồn. Phần thống kê IOC của F06 được tách thành màn bảng điều khiển riêng (/bang-dieu-khien) gồm KPI IOC, xu hướng 30 ngày, IOC theo loại và nguồn, heatmap ATT&CK, mã độc và nhóm tấn công nổi bật. Mọi con số do backend đếm sau khi đã lọc theo quyền xem TLP của tài khoản, để vai bị giới hạn không suy ra được số lượng dữ liệu ẩn; khối hỏng nguồn được báo riêng, không hiển thị như dữ liệu rỗng (mục 4.6.6).
 
-W02 tra cứu IOC: chuẩn hóa đầu vào, hiển thị điểm/lý do, nguồn, enrichment, allowlist, trạng thái thiếu dữ liệu và hành động được phép.
+W02 tra cứu IOC: chuẩn hóa đầu vào, hiển thị điểm/lý do, nguồn, enrichment, allowlist, trạng thái thiếu dữ liệu và hành động được phép. Enrichment chỉ chạy khi người dùng bấm, vì mỗi lần gọi tốn hạn mức API của nhà cung cấp; kết quả hiển thị cả điểm gốc và điểm sau khi tính thêm xác nhận từ làm giàu.
 
 Hợp đồng W04-assets-local cho biết W02 cục bộ đọc snapshot tài sản, ghép domain theo ranh giới nhãn, IP theo family/CIDR, URL/email theo host/domain và không ghép hash. Tài sản được gắn cả vào trường hợp allowlisted, not_found và found; không biến unknown thành found. Khi found, tính điểm lại từ facts đã qua bộ lọc quyền và tài sản liên quan; nếu snapshot tài sản lỗi thì lookup_unavailable. Đây là hành vi của adapter cục bộ, chưa xác minh việc đọc kho OpenCTI thật.
 
@@ -571,9 +570,9 @@ W04 cung cấp hồ sơ domain và dải IP để đối chiếu IOC, công ngh�
 
 TechnologyStore lưu vendor, product, software_version, note và metadata; software_version là chuỗi do người dùng khai báo, version là số phiên bản bản ghi dùng kiểm soát cạnh tranh. Vendor/product có khóa casefold, không tự alias, bỏ dấu hay parse CPE. W04-technology-local contract có CRUD riêng, tối đa 1.000 bản ghi active; request không tự tạo/migrate database. Các lát cắt asset/technology đã có bằng chứng kiểm thử cục bộ và có xuất CSV gộp tên miền, dải IP và công nghệ; chưa có đủ bốn loại tài sản hay nguồn thật.
 
-W03 đối chiếu CVE với vendor + product theo casefold; phần phiên bản chỉ hiển thị cho người dùng xác minh. CISA KEV chỉ ra lỗ hổng đã biết bị khai thác; EPSS là ước lượng khả năng một CVE bị khai thác ngoài thực tế trong 30 ngày tới; CVSS phản ánh mức nghiêm trọng [26]–[30]. Rank cục bộ W03-R: KEV trước, EPSS giảm dần, CVSS giảm dần, published_at mới hơn, CVE ID tăng để ổn định thứ tự; null đứng sau giá trị 0. Hạn KEV dùng tham chiếu ưu tiên, không mặc nhiên là nghĩa vụ pháp lý của SME Việt Nam. Ngoài fixture tổng hợp, read model có chế độ imported đọc ảnh chụp CVE thật nạp từ CISA KEV và NVD (mục 4.9.2).
+W03 đối chiếu CVE với vendor + product theo casefold; phần phiên bản chỉ hiển thị cho người dùng xác minh. CISA KEV chỉ ra lỗ hổng đã biết bị khai thác; EPSS là ước lượng khả năng một CVE bị khai thác ngoài thực tế trong 30 ngày tới; CVSS phản ánh mức nghiêm trọng [18]–[22]. Rank cục bộ W03-R: KEV trước, EPSS giảm dần, CVSS giảm dần, published_at mới hơn, CVE ID tăng để ổn định thứ tự; null đứng sau giá trị 0. Hạn KEV dùng tham chiếu ưu tiên, không mặc nhiên là nghĩa vụ pháp lý của SME Việt Nam. Ngoài fixture tổng hợp, read model có chế độ imported đọc ảnh chụp CVE thật nạp từ CISA KEV và NVD (mục 4.9.2).
 
-Các ADR W03 chia read model và status thành ba lát [8], [39]:
+Các ADR W03 chia read model và status thành ba lát [E3], [E14]:
 
 - W03-R đọc fixture CVE đã validate, dùng SQLite mode=ro và một read transaction trên snapshot công nghệ; cursor khóa context và snapshot. Dataset/công nghệ thay đổi giữa trang trả 409, yêu cầu tải lại thay vì trộn hai tập.
 - W03-S1 lưu trạng thái theo quan hệ (technology_id, cve_id, vendor_key, product_key); dùng optimistic version và BEGIN IMMEDIATE, status và audit cùng commit. Snapshot CVE nằm ngoài SQLite, không tuyên bố giao dịch nguyên tử với file nguồn bên ngoài. GET status/history chỉ đọc.
@@ -612,7 +611,7 @@ Tab đề xuất hành động W05 chỉ hỗ trợ xem xét; không tự chặn
 
 ### 3.8.5. Thiết kế hợp đồng REST và lỗi
 
-Các endpoint dưới đây được phân loại theo đặc tả tổng thể và các hợp đồng cục bộ mới hơn [39]. Tiền tố /api, JSON, thời gian ISO 8601 có múi giờ và lỗi có mã ổn định. Không coi mọi endpoint trong đặc tả API lịch sử đều đã xác minh auth hoặc có listener production.
+Các endpoint dưới đây được phân loại theo đặc tả tổng thể và các hợp đồng cục bộ mới hơn [E14]. Tiền tố /api, JSON, thời gian ISO 8601 có múi giờ và lỗi có mã ổn định. Không coi mọi endpoint trong đặc tả API lịch sử đều đã xác minh auth hoặc có listener production.
 
 | Đường dẫn/nhóm | Mục đích | Mức hiện trạng |
 |---|---|---|
@@ -647,7 +646,7 @@ W05 v1 giới hạn 65.536 byte cho POST, tối đa 1.024 selected_indices duy n
 
 ### 3.9.1. Kiến trúc và quyền công cụ
 
-A01 [37] định hướng Hermes làm lớp điều phối hội thoại và công cụ, không phải nguồn tri thức thay OpenCTI.
+A01 [E12] định hướng Hermes làm lớp điều phối hội thoại và công cụ, không phải nguồn tri thức thay OpenCTI.
 
 | Tool dự kiến | Chức năng | Giới hạn |
 |---|---|---|
@@ -661,7 +660,7 @@ A01 [37] định hướng Hermes làm lớp điều phối hội thoại và cô
 
 *Bảng 3.14 — Danh mục tool A01 và ranh giới cấp quyền.*
 
-Bản hiện thực đầu tiên (mục 4.7) khác thiết kế A01 ở hai điểm. Thứ nhất, máy chủ MCP chỉ có tám công cụ đọc: lookup_ioc, related_cves, kev_affecting, pending_drafts, search_reports, overview, weekly_brief và events_since; không có extract_report hay propose_block. Thứ hai, việc tạo đề xuất chặn hoặc đề xuất đọc báo cáo nằm ở bot Telegram dưới dạng bản ghi cục bộ chờ người có vai trò duyệt, chưa nối với hàng đợi W05. Bot là chương trình Python độc lập gọi máy chủ MCP qua stdio, chưa phải tích hợp với Hermes Agent [32].
+Bản hiện thực đầu tiên (mục 4.7) khác thiết kế A01 ở hai điểm. Thứ nhất, máy chủ MCP chỉ có tám công cụ đọc: lookup_ioc, related_cves, kev_affecting, pending_drafts, search_reports, overview, weekly_brief và events_since; không có extract_report hay propose_block. Thứ hai, việc tạo đề xuất chặn hoặc đề xuất đọc báo cáo nằm ở bot Telegram dưới dạng bản ghi cục bộ chờ người có vai trò duyệt, chưa nối với hàng đợi W05. Bot là chương trình Python độc lập gọi máy chủ MCP qua stdio, chưa phải tích hợp với Hermes Agent [24].
 
 [HÌNH: Hình 3.10 — Sơ đồ trình tự Hermes tra cứu và đề xuất; nhấn mạnh đường cấm giữa agent và OpenCTI.]
 
@@ -736,7 +735,7 @@ ERD logic minh họa khóa và liên kết nghiệp vụ; schema vật lý theo 
 
 ### 3.10.2. Ánh xạ đối tượng và quan hệ STIX
 
-STIX 2.1 [9] phân biệt SCO, SDO và relationship. IOC quan sát được không đương nhiên là Indicator có pattern và ngữ cảnh phát hiện.
+STIX 2.1 [6] phân biệt SCO, SDO và relationship. IOC quan sát được không đương nhiên là Indicator có pattern và ngữ cảnh phát hiện.
 
 | Dữ liệu Phong Hỏa | Đối tượng STIX 2.1 | Thuộc tính/điều kiện ánh xạ |
 |---|---|---|
@@ -785,7 +784,7 @@ Tài sản bảo vệ: token, dữ liệu CTI, báo cáo, asset, bản nháp, au
 
 ### 3.11.2. TLP 2.0 và bảo mật thông tin
 
-TLP 2.0 [12] là chính sách chia sẻ; giữ marking nguồn, áp mức hạn chế và từ chối nếu không xác định quyền phổ biến.
+TLP 2.0 [9] là chính sách chia sẻ; giữ marking nguồn, áp mức hạn chế và từ chối nếu không xác định quyền phổ biến.
 
 | TLP | Chính sách cloud/Telegram/đầu ra dự kiến |
 |---|---|
@@ -869,14 +868,14 @@ ADR trùng số 0006/0008/0017 được gọi theo nhánh chức năng. Phân bi
 
 | Hạng mục | Minh chứng hiện có đến 19/12/2026 | Phần cần hoàn thành/kiểm chứng |
 |---|---|---|
-| Lõi CTI | Thư viện normalize, extract, scoring/allowlist cục bộ; OpenCTI 7.261124.0 chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV. | Connector nhập/gộp feed IOC, scorer định kỳ, GraphQL từ portal, TAXII. |
-| Feed/connector Việt Nam | Connector MST và VSEC ở mức mã, fixture và validator STIX; danh sách feed IOC ứng viên. | ≥5 feed IOC thật [CHỜ B38], nguồn Việt Nam chạy live, enrichment thật [CHỜ B37], provenance và quyền. |
-| Extractor | TXT/PDF, C1, adapter fake_offline C2–C4, catalog pin/audit/retrieval, evaluator, readiness pilot, importer. | LLM thật, corpus thật hai người gán nhãn, semantic TTP, P/R/F1 và injection benchmark. |
-| Portal | Next.js/FastAPI cục bộ; W01 tổng quan, W02, W04 có xuất CSV, W03 với ảnh chụp CVE thật, status/history, W05, audit, các hợp đồng JWT/SQLite và harness tổng hợp. | Kết nối OpenCTI thật, xu hướng và heatmap ATT&CK của W01, frontend W03-S2, HTTPS thật. |
-| STIX | Xuất bundle offline IOC đã duyệt, validator theo profile có giới hạn. | Mapping TTP đầy đủ, OpenCTI import, quyền/marking và xuất TAXII/TXT/CSV [CHỜ B36]. |
+| Lõi CTI | Thư viện normalize, extract, scoring/allowlist, gộp liên nguồn và làm giàu IOC; OpenCTI 7.261124.0 chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV. | Chạy theo lịch nhiều ngày trên lab (đẩy bundle vào OpenCTI, đồng bộ ảnh chụp cho F07 đã chạy đạt một lần); GraphQL từ portal, làm giàu với khóa API thật. |
+| Feed/connector | Bộ lập lịch; feed IOC Feodo Tracker và CERT-FR đã chạy live; IPsum cập nhật hằng ngày chạy trên lab; connector MST và VSEC ở mức mã, fixture và validator STIX. | Thêm feed IOC cần khóa để đủ ≥5 feed IOC, nguồn Việt Nam chạy live sau khi xác nhận quyền. |
+| Extractor | TXT/PDF, C1, adapter fake_offline C2–C4, catalog pin/audit/retrieval, evaluator, bộ máy đánh giá chương 4, corpus 44 báo cáo, AnnoCTR; số C1 thật đầu tiên. | LLM thật, nhãn gold của corpus, semantic TTP, P/R/F1 của C2–C4 và injection với LLM thật. |
+| Portal | Next.js/FastAPI cục bộ; W01 tổng quan, bảng điều khiển F06, W02 có khối làm giàu, W04 có xuất CSV, W03 với ảnh chụp CVE thật, status/history, W05, trang xuất dữ liệu F07, audit, các hợp đồng JWT/SQLite và harness tổng hợp. | Kết nối OpenCTI thật, frontend W03-S2, HTTPS thật. |
+| STIX và xuất | Xuất bundle offline IOC đã duyệt; Indicator gộp liên nguồn; TAXII 2.1 chỉ đọc, blocklist TXT/CSV, luật Suricata/Sigma; validator theo profile có giới hạn. | Mapping TTP đầy đủ, OpenCTI import, danh tính máy cho firewall/SIEM, kiểm luật bằng Suricata và pySigma thật. |
 | Hermes | Máy chủ MCP tám công cụ đọc; bot Telegram với đề xuất cục bộ chờ duyệt; dữ liệu fixture. | Chạy với OpenCTI/portal và Telegram thật, lịch bản tin, nối W05, kiểm thử hành động nhạy cảm. |
-| Kiểm thử | Nhánh chính ngày 19/12/2026: 1.671 test Python đạt (3 bỏ qua), 442 test giao diện đạt (7 bỏ qua); smoke test OpenCTI trên lab 8/8; dữ liệu nghiệp vụ fixture/tổng hợp. | Test tích hợp dữ liệu thật, hiệu năng, ổn định, UX và an toàn trên môi trường cuối [CHỜ B39]. |
-| Mở rộng F18–F22 | Đặc tả chờ duyệt; MVP ngoại tuyến F19–F22. | Giao diện, sender Telegram, nối API/MCP, chạy trên dữ liệu thật. |
+| Kiểm thử | Nhánh chính ngày 19/12/2026: 2.003 test Python đạt (3 bỏ qua), 461 test giao diện đạt (7 bỏ qua); smoke đầu-cuối trên lab 12/12; dữ liệu nghiệp vụ fixture/tổng hợp. | Phần portal của kịch bản đầu-cuối, hiệu năng 100.000 IOC, ổn định 7 ngày và khảo sát người dùng [CHỜ NHÓM]. |
+| Mở rộng F18–F22 | Đặc tả chờ duyệt; MVP ngoại tuyến F19–F22. | Giao diện, sender Telegram, nối API/MCP, chạy trên dữ liệu thật; phần còn lại của F18 chuyển sang hướng phát triển. |
 
 *Bảng 3.21 — Phân loại minh chứng hiện trạng và công việc còn lại.*
 
@@ -899,11 +898,11 @@ Chương thực nghiệm cần phân biệt test đơn vị, API cục bộ và 
 
 ## 3.13. Thiết kế các mở rộng F18–F22
 
-Sau khi các lát cắt MVP chính có mã, nhóm lập thêm năm đặc tả mở rộng nhằm bù các chức năng mà OpenCTI chỉ cung cấp ở bản Enterprise Edition, đồng thời phục vụ nhu cầu vận hành của SME [17]. Cả năm đặc tả đang ở trạng thái chờ duyệt; F19–F22 đã có lát cắt MVP ngoại tuyến (mục 4.8).
+Sau khi các lát cắt MVP chính có mã, nhóm lập thêm năm đặc tả mở rộng nhằm bù các chức năng mà OpenCTI chỉ cung cấp ở bản Enterprise Edition, đồng thời phục vụ nhu cầu vận hành của SME [E4]. Cả năm đặc tả đang ở trạng thái chờ duyệt; F19–F22 đã có lát cắt MVP ngoại tuyến (mục 4.8).
 
 | Mã | Mục đích | Nguyên tắc thiết kế chính | Hiện trạng |
 |---|---|---|---|
-| F18 | Ma trận thay thế 15 tính năng EE bằng dịch vụ tự viết ngoài lõi OpenCTI CE | Không đọc, không dùng mã EE và không bật EE (ADR 0018); ưu tiên 7 mục P1, ước lượng 116 giờ trong tổng 232 giờ | Đặc tả, chưa triển khai |
+| F18 | Ma trận thay thế 15 tính năng EE bằng dịch vụ tự viết ngoài lõi OpenCTI CE | Không đọc, không dùng mã EE và không bật EE (ADR 0018); ưu tiên 7 mục P1, ước lượng 116 giờ trong tổng 232 giờ | Đặc tả; các mục ngoài F19–F22 đã cắt khỏi phạm vi, chuyển sang hướng phát triển |
 | F19 | Playbook tự động theo luật YAML trên luồng sự kiện | Dry-run mặc định; chỉ dữ liệu TLP:CLEAR/GREEN sinh đề xuất; không ghi lõi, không chặn hay xóa tự động; có audit và outbox | MVP ngoại tuyến với nguồn sự kiện fixture |
 | F20 | Tóm tắt tiếng Việt có dẫn chứng và hỏi đáp ngôn ngữ tự nhiên | Mỗi nhận định trích STIX ID; câu hỏi chuyển thành bộ lọc trong danh sách trắng, không sinh SQL/GraphQL tự do; chặn TLP:AMBER/RED với provider không cục bộ | MVP ngoại tuyến, mặc định mẫu/luật, LLM cục bộ tùy chọn |
 | F21 | Báo cáo lỗ hổng tuần và gửi có duyệt | Báo cáo HTML từ read model W03; xem trước, người khác người tạo duyệt và khớp content_hash, sau đó gửi một lần; SMTP chỉ cấu hình qua biến môi trường | MVP ngoại tuyến với sender giả lập, chưa có giao diện |
