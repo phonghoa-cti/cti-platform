@@ -1,6 +1,83 @@
 # Tiến độ (agent cập nhật sau mỗi task)
 
-Cập nhật lần cuối: 27/11/2026
+Cập nhật lần cuối: 19/12/2026
+
+## 19/12/2026 — Đợt 2–3 (B36–B45)
+
+Nguồn: `VAN_HANH/ket_qua/B36.md` … `B45.md`. "Mặc định đã chốt" là gói chủ duyệt ngày 19/12 (ghi ở `VAN_HANH/RUNS.md`).
+
+### B36 — F07 xuất dữ liệu (PR #66)
+- Đã làm: một bộ lọc chung (chỉ TLP:CLEAR/GREEN, loại allowlist và tài sản W04, ngưỡng 20–100, mặc định 60) cho
+  blocklist TXT/CSV, luật Suricata, Sigma và TAXII 2.1 chỉ đọc; JWT Cloudflare Access; ghi nhật ký F22 mỗi lần
+  xuất (ghi lỗi thì trả 500). Pytest 1.699 pass, 3 skip.
+- Còn lại: chạy `suricata -T` và `sigma check` thật [CẦN KIỂM]; TAXII `manifest`/`versions`; CDB cho Wazuh.
+- Vướng mắc: biến `F07_*` vẫn đọc thẳng từ môi trường, chưa vào `Settings`. Danh tính máy đã giải ở B42.
+
+### B37 — F03 làm giàu IOC (PR #67)
+- Đã làm: `core/phonghoa_core/enrich/` có 5 provider (RDAP, GeoIP/ASN, VirusTotal, AbuseIPDB, Shodan), cache
+  SQLite 24 giờ, rate limit từng provider, retry 2 lần, chặn TLP:AMBER/RED trong mã, CLI và
+  `LookupService.lookup_enriched()`. Pytest 1.724 pass, 3 skip.
+- Còn lại: chạy thật với khóa API (≥3 nguồn, 7 ngày không vượt hạn mức); GeoIP cục bộ; biến mới trong `.env.example`.
+- Vướng mắc: điều khoản VirusTotal Public API và hạn mức thật của rdap.org, IPinfo, Shodan [CẦN KIỂM].
+
+### B38 — F01/F02 scheduler và nguồn mới (PR #68)
+- Đã làm: scheduler stdlib cho 5 job nguồn (6 nhà cung cấp), có khóa chống chạy chồng, ETag/Last-Modified,
+  backoff; thêm Feodo Tracker (CC0) và CERT-FR MISP (TLP:CLEAR), chạy live một lần được 5 và 791 IOC;
+  `dedup.py` gộp cùng IOC nhiều nguồn thành một Indicator ID tất định. Pytest 1.731 pass, 3 skip.
+- Còn lại: chưa dùng trường malware/port/AS của Feodo; tin MST/VSEC chưa góp vào Indicator gộp; chưa có service
+  scheduler trong `deploy/`.
+- Vướng mắc: Feodo ít cập nhật (5 IP); SSLBL bị loại vì ngừng từ 03/01/2025.
+
+### B39 — Bộ máy đánh giá chương 4 (PR #69)
+- Đã làm: `extractor/eval/chapter4.py` tạo bảng Markdown/CSV, biểu đồ F1 (SVG) và `run_log.json`; C2–C4 tự báo
+  "không khả dụng" khi chưa có LLM, không sinh số giả. Pytest 1.713 pass, 3 skip.
+- Còn lại: số C2–C4 và injection với LLM thật.
+- Vướng mắc: chưa chọn LLM cục bộ (Ollama + model); bản dịch SUS chưa kiểm định [CẦN KIỂM].
+
+### B40 — Bộ dữ liệu và bộ công cụ gán nhãn (PR #70)
+- Đã làm: trích văn bản 44 báo cáo (22 vi, 22 en; bản sao để ngoài repo); bảng gán nhãn điền sẵn 1.743 ứng viên
+  (1.303 IOC, 440 TTP); script Cohen's kappa và phân xử; AnnoCTR (CC BY-SA 4.0) 120 báo cáo, 1.067 nhãn TTP,
+  chỉ chấm TTP. Pytest 1.691 pass, 3 skip.
+- Còn lại: nhóm gán nhãn và phân xử 44 báo cáo.
+- Vướng mắc: quyền lưu của 44 nguồn vẫn là `unknown` [CẦN KIỂM], nhóm kiểm điều khoản; 21/22 nguồn tiếng Anh
+  phải thay vì cisa.gov và cyber.gov.au chặn tải tự động.
+
+### B41 — Quyển báo cáo theo khung đồ án (PR #71)
+- Đã làm: đủ khung Mở đầu, Chương 1–4, Kết luận, 41 tài liệu tham khảo IEEE, Phụ lục A–E trong `thesis/`; sửa các
+  câu lệch so với main (phiên bản OpenCTI, connector MST/VSEC, F18–F22, số test).
+- Còn lại: số thực nghiệm, 47 hình và ảnh chụp, kiểm URL và ngày truy cập. Lúc xong B41 quyển còn 8 `[CẦN KIỂM]`
+  và khoảng 51 `[CHỜ…]`.
+- Vướng mắc: cách đánh số bảng/hình ở Mở đầu và Kết luận phải theo mẫu của trường.
+
+### B42 — Tích hợp đầu-cuối trên lab (PR #74)
+- Đã làm: scheduler `--publish` đẩy bundle vào OpenCTI; `connectors/scheduler/opencti_sync.py` ghi ảnh chụp F07;
+  vai `export` cho service token Cloudflare Access; nguồn IPsum (Unlicense, cập nhật hằng ngày). Smoke live 12/12
+  PASS: Indicator 0 → 5.086, ảnh chụp 4.290 IOC, TAXII 1.000 object mỗi trang; lab đã dừng. Pytest 1.930 pass.
+- Còn lại: thử với service token Cloudflare thật và tài khoản connector OpenCTI quyền tối thiểu.
+- Vướng mắc: IOC IPsum một nguồn chỉ khoảng 30 điểm, nên blocklist ở ngưỡng 60 rỗng (lab dùng 20); 790 IOC cũ của
+  CERT-FR/Feodo hết hạn nên không vào ảnh chụp; URLhaus/ThreatFox cần Auth-Key abuse.ch do chủ đăng ký.
+
+### B43 — Portal F06, F03, F07 (PR #72)
+- Đã làm: `GET /api/dashboard`, `GET /api/ioc/enrichment`; trang `/bang-dieu-khien` (kèm `/mau`), khối "Làm giàu"
+  trên `/tra-cuu`, trang `/xuat-du-lieu`; IT và lãnh đạo không thấy AMBER/RED, có test từng vai. Pytest 1.882
+  pass; vitest 461 pass.
+- Còn lại: tên tiếng Việt cho kỹ thuật ATT&CK; tactic lấy từ dữ liệu MITRE thay cho bảng cố định.
+- Vướng mắc: ba câu hỏi (snapshot thiếu `related`, IT suy ra dữ liệu ẩn qua khối Làm giàu, hướng dẫn TAXII) đã
+  xử lý ở B45.
+
+### B44 — Gold v2, vá injection, số thật cho chương 4 (PR #73)
+- Đã làm: định dạng gold-v2 dùng chung cho gán nhãn, AnnoCTR và `chapter4.py`; vá injection (bộ quét 7/10 → 9/10,
+  C3 bị điều khiển 9/10 → 5/10); số thật không cần LLM: C1-TTP trên AnnoCTR test P 0,769 / R 0,301 / F1 0,433,
+  C1 trích 148 báo cáo/giây. Vòng R1 sửa regex `extract.py`: IOC không có trong văn bản 8/1.303 → 0/1.282.
+- Còn lại: số C2–C4 với LLM thật; chọn biến thể C3 chính (đang báo cả C3 và C3-NOFILTER).
+- Vướng mắc: chưa chọn model LLM cục bộ; cách ly theo đoạn có thể làm mất IOC thật khi lệnh chèn nằm chung đoạn.
+
+### B45 — Hoàn thiện sau B42/B43
+- Đã làm: sync ghi `related` (mã độc, nhóm tấn công, kỹ thuật ATT&CK qua `indicates`/`uses`, TLP chặt nhất trên
+  chuỗi); vai IT nhận đúng phản hồi "nguồn chưa có dữ liệu" khi IOC bị chặn TLP, có test so từng byte; hướng dẫn
+  TAXII dùng service token; spec F06, `api-portal.md`, F03, F07 khớp mã.
+- Còn lại: chạy câu truy vấn quan hệ trên lab thật [CẦN KIỂM].
+- Vướng mắc: IPsum, Feodo, CERT-FR không tạo quan hệ nên ba khối dashboard vẫn trống trên dữ liệu lab hiện tại.
 
 ## 27/11/2026 — B33/B34: Nạp lại MITRE và nghiệm thu smoke OpenCTI (thay kết quả FAIL của B31)
 
