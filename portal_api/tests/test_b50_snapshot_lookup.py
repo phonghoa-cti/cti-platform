@@ -148,6 +148,10 @@ def test_settings_read_w02_snapshot_and_reject_bad_max_age(tmp_path) -> None:
     assert settings.ioc_snapshot_path == tmp_path / "f07.json"
     assert settings.ioc_snapshot_max_age_hours == 24
     assert Settings.from_env(w02_base_env(tmp_path)).ioc_snapshot_path is None
+    blank = Settings.from_env({**env, "W02_IOC_SNAPSHOT_PATH": "", "W02_IOC_SNAPSHOT_MAX_AGE_HOURS": ""})
+    assert (
+        blank.ioc_snapshot_path is None and blank.ioc_snapshot_max_age_hours == 24
+    )  # dòng trống của .env.example
 
     for bad in ("0", "721", "-1", "1.5", "abc"):
         with pytest.raises(SettingsError):
@@ -206,3 +210,18 @@ def w02_base_env(tmp_path: Path) -> dict[str, str]:
         "PORTAL_ORIGIN": w02_test_api.PORTAL_ORIGIN,
         "W05_ROLES_JSON": json.dumps({"it-sub": ["it"]}),
     }
+
+
+def test_lookup_reports_its_data_source_header_only_on_success(tmp_path, rsa_keys) -> None:
+    path = _fresh_snapshot(tmp_path / "f07-snapshot.json", datetime.now(UTC).replace(microsecond=0))
+    snapshot_client, key = _client(
+        tmp_path, rsa_keys, settings=replace(_settings(tmp_path), ioc_snapshot_path=path)
+    )
+    fixture_client, _ = _client(tmp_path, rsa_keys, port=w02_test_api.FixtureLookupPort())
+    no_port_client, _ = _client(tmp_path, rsa_keys)
+
+    assert _ioc(snapshot_client, key, "45.137.21.9").headers["x-phonghoa-data-source"] == "snapshot"
+    assert _ioc(fixture_client, key, "unknown.example").headers["x-phonghoa-data-source"] == "fixture"
+    unauthenticated = snapshot_client.get("/api/ioc", params={"value": "45.137.21.9"})
+    assert unauthenticated.status_code == 401 and "x-phonghoa-data-source" not in unauthenticated.headers
+    assert "x-phonghoa-data-source" not in _ioc(no_port_client, key, "45.137.21.9").headers

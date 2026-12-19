@@ -193,6 +193,22 @@ describe("W02 same-origin HTTP data source", () => {
     }
   });
 
+  it("takes the data source only from the API header and ignores unknown values", async () => {
+    const withHeader = (origin: string | null) => {
+      const response = jsonResponse(copy(foundFixture));
+      if (origin !== null) response.headers.set("X-Phonghoa-Data-Source", origin);
+      return createIocHttpDataSource({ fetcher: vi.fn().mockResolvedValue(response) }).lookup("evil.example");
+    };
+    const notFound = jsonResponse(copy(notFoundFixture));
+    notFound.headers.set("X-Phonghoa-Data-Source", "fixture");
+
+    expect(await withHeader("snapshot")).toMatchObject({ state: "result", dataSource: "snapshot" });
+    expect(await withHeader("opencti")).not.toHaveProperty("dataSource");
+    expect(await withHeader(null)).not.toHaveProperty("dataSource");
+    expect(await createIocHttpDataSource({ fetcher: vi.fn().mockResolvedValue(notFound) }).lookup("x.example"))
+      .toMatchObject({ state: "not-found", dataSource: "fixture" });
+  });
+
   it("encodes &, # and Unicode in exactly one value query without identity headers", async () => {
     const fetcher = vi.fn().mockResolvedValue(jsonResponse(notFoundFixture));
     const input = "https://ví-dụ.example/a?x=1&y=#mục";

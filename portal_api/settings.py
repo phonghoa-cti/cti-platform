@@ -140,7 +140,7 @@ class Settings:
             enrich_live = values.get(LIVE_ENV, "0")
             if enrich_live not in ("0", "1"):
                 raise ValueError("invalid enrichment switch")
-            max_age = values.get("W02_IOC_SNAPSHOT_MAX_AGE_HOURS", str(IOC_SNAPSHOT_MAX_AGE_HOURS))
+            max_age = values.get("W02_IOC_SNAPSHOT_MAX_AGE_HOURS") or str(IOC_SNAPSHOT_MAX_AGE_HOURS)
             if not max_age.isascii() or not max_age.isdigit():
                 raise ValueError("invalid W02_IOC_SNAPSHOT_MAX_AGE_HOURS")
         except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:

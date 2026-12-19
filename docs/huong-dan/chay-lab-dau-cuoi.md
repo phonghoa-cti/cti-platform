@@ -146,10 +146,12 @@ make smoke-demo-portal   # dựng API + gateway thật trên ảnh chụp GIẢ 
 Kết quả đạt: năm dòng `PASS ...` (có dòng "gọi thẳng API không JWT HTTP 401") và dòng cuối `SMOKE PASS`.
 
 Giới hạn hiện tại:
-- Ảnh chụp chỉ chứa IOC TLP:CLEAR/GREEN (scheduler bỏ IOC AMBER/RED khi đồng bộ). Vì vậy trên lab, vai analyst
-  cũng không thấy IOC AMBER/RED; chỉ quan hệ (mã độc, nhóm, kỹ thuật) có thể mang AMBER.
+- Theo thiết kế, ảnh chụp F07 chỉ chứa IOC TLP:CLEAR/GREEN (scheduler bỏ IOC AMBER/RED khi đồng bộ). Vì vậy trên
+  demo, vai analyst cũng không thấy IOC AMBER/RED; chỉ quan hệ (mã độc, nhóm, kỹ thuật) có thể mang AMBER. Muốn xem
+  IOC AMBER/RED thì vào thẳng OpenCTI.
 - Khối CVE trên dashboard hiện "chưa sẵn sàng" vì demo chưa nối nguồn CVE W03.
-- Nhãn trên trang `/tra-cuu` vẫn ghi "Dữ liệu tổng hợp cục bộ" dù đang đọc ảnh chụp thật (chưa sửa `portal/web`).
+- Nhãn đầu trang `/tra-cuu` lấy theo header `X-Phonghoa-Data-Source` của API: "Ảnh chụp F07 đồng bộ từ OpenCTI" khi
+  đọc ảnh chụp, "Dữ liệu tổng hợp cục bộ" khi là fixture. Trước lần tra cứu đầu tiên, nhãn chưa khẳng định nguồn nào.
 
 ## Kiểm tra
 - `make smoke-e2e` kết thúc bằng `SMOKE PASS`.

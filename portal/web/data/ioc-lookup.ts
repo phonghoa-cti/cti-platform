@@ -1,6 +1,8 @@
 export type LookupLevel = "low" | "medium" | "high";
 export type LookupTlp = "TLP:CLEAR" | "TLP:GREEN" | "TLP:AMBER" | "TLP:AMBER+STRICT" | "TLP:RED";
 export type LookupIocType = "ipv4" | "ipv6" | "domain" | "url" | "email" | "md5" | "sha1" | "sha256" | "hash";
+/** Nguồn API tự báo qua header `X-Phonghoa-Data-Source`; vắng thì giao diện không khẳng định nguồn nào. */
+export type LookupDataOrigin = "snapshot" | "fixture";
 export type LookupScoreParts = { reliability: number; confirmation: number; freshness: number; asset: number };
 
 export type LookupResult = {
@@ -15,11 +17,13 @@ export type LookupResult = {
   enrichment: { country?: string; asn?: string; detections?: string };
   assetMatch?: { matched: boolean; assets: string[] };
   tlp: LookupTlp;
+  dataSource?: LookupDataOrigin;
 };
 
 export type LookupResponse = LookupResult | {
   state: "not-found" | "invalid" | "private-ip" | "unavailable" | "forbidden" | "authentication-required";
   assetMatch?: { matched: boolean; assets: string[] };
+  dataSource?: LookupDataOrigin;
 };
 
 export type EnrichmentProviderStatus = "ok" | "not_found" | "disabled" | "blocked_tlp" | "rate_limited" | "error";
