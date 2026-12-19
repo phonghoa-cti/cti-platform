@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { EnrichmentPanel } from "@/components/enrichment-panel";
-import { sampleLookupSource, type LookupDataSource, type LookupResponse, type LookupResult } from "@/data/ioc-lookup";
+import { sampleLookupSource, type LookupDataOrigin, type LookupDataSource, type LookupResponse, type LookupResult } from "@/data/ioc-lookup";
 import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
 
@@ -67,11 +67,15 @@ export function IocLookup({
   const [submitted, setSubmitted] = useState({ value: "", request: 0 });
   const [loading, setLoading] = useState(false);
   const [copyState, setCopyState] = useState<"success" | "error" | null>(null);
+  const [apiOrigin, setApiOrigin] = useState<LookupDataOrigin | null>(null);
   const requestRef = useRef(0);
   const copyRef = useRef(0);
   const resultRef = useRef<HTMLElement | null>(null);
   const messages = locale === "vi" ? vi.w02 : en.w02;
-  const sourceLabel = sourceMode === "local-api" ? messages.localApiLabel : messages.sampleLabel;
+  const apiLabel = apiOrigin === "snapshot"
+    ? messages.snapshotApiLabel
+    : apiOrigin === "fixture" ? messages.localApiLabel : messages.apiPendingLabel;
+  const sourceLabel = sourceMode === "local-api" ? apiLabel : messages.sampleLabel;
   const noSources = sourceMode === "local-api" ? messages.localApiNoSources : messages.noSources;
   const noRelated = sourceMode === "local-api" ? messages.localApiNoRelated : messages.noRelated;
   const noEnrichment = sourceMode === "local-api" ? messages.localApiNoEnrichment : messages.noEnrichment;
@@ -94,7 +98,10 @@ export function IocLookup({
     setCopyState(null);
     try {
       const next = await dataSource.lookup(value);
-      if (request === requestRef.current) setResponse(next);
+      if (request === requestRef.current) {
+        setResponse(next);
+        if (next.dataSource) setApiOrigin(next.dataSource);
+      }
     } catch {
       if (request === requestRef.current) setResponse({ state: "unavailable" });
     } finally {
@@ -118,9 +125,11 @@ export function IocLookup({
   };
 
   const stateMessage = response && response.state !== "result" ? messages.states[response.state] : null;
-  const stateBody = response?.state === "not-found" && sourceMode === "local-api"
-    ? messages.localApiNotFoundBody
-    : stateMessage?.body;
+  const stateBody = response?.state !== "not-found" || sourceMode !== "local-api"
+    ? stateMessage?.body
+    : apiOrigin === "snapshot"
+      ? messages.snapshotNotFoundBody
+      : apiOrigin === "fixture" ? messages.localApiNotFoundBody : stateMessage?.body;
   return (
     <main className="ioc-lookup">
       <header className="ioc-lookup__topbar">

@@ -17,6 +17,9 @@ from portal_api.export import DEFAULT_MIN_SCORE, MIN_SCORE_FLOOR
 
 # Khóa API F03, chỉ đọc từ môi trường; không bao giờ in ra (repr=False).
 ENRICH_KEY_ENVS = tuple(sorted({p.key_env for p in PROVIDERS if p.key_env}))
+# W02 đọc ảnh chụp F07: scheduler ghi 5 phút/lần, nên quá 24 giờ chưa ghi lại coi như nguồn hỏng.
+IOC_SNAPSHOT_MAX_AGE_HOURS = 24
+IOC_SNAPSHOT_MAX_AGE_LIMIT = 24 * 30
 
 
 class SettingsError(ValueError):
@@ -92,6 +95,8 @@ class Settings:
     enrich_live: bool = False
     enrich_db_path: Path | None = None
     enrich_api_keys: Mapping[str, str] = field(default_factory=dict, repr=False)
+    ioc_snapshot_path: Path | None = None
+    ioc_snapshot_max_age_hours: int = IOC_SNAPSHOT_MAX_AGE_HOURS
     _local_guard: InitVar[object | None] = None
 
     @classmethod
@@ -135,10 +140,14 @@ class Settings:
             enrich_live = values.get(LIVE_ENV, "0")
             if enrich_live not in ("0", "1"):
                 raise ValueError("invalid enrichment switch")
+            max_age = values.get("W02_IOC_SNAPSHOT_MAX_AGE_HOURS") or str(IOC_SNAPSHOT_MAX_AGE_HOURS)
+            if not max_age.isascii() or not max_age.isdigit():
+                raise ValueError("invalid W02_IOC_SNAPSHOT_MAX_AGE_HOURS")
         except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
             raise SettingsError("Thiếu hoặc sai cấu hình W05 API") from exc
         snapshot_path = values.get("F07_EXPORT_SNAPSHOT_PATH")
         enrich_db = values.get("PHONGHOA_ENRICH_DB")
+        ioc_snapshot = values.get("W02_IOC_SNAPSHOT_PATH")
         return cls(
             db_path=Path(raw["W05_DB_PATH"]),
             access_issuer=raw["CF_ACCESS_ISSUER"],
@@ -158,6 +167,8 @@ class Settings:
             enrich_api_keys={
                 name: values[name].strip() for name in ENRICH_KEY_ENVS if values.get(name, "").strip()
             },
+            ioc_snapshot_path=Path(ioc_snapshot) if ioc_snapshot else None,
+            ioc_snapshot_max_age_hours=int(max_age),
         )
 
     def enrich_env(self) -> dict[str, str]:
@@ -171,6 +182,8 @@ class Settings:
         db_path: Path,
         portal_origin: str,
         roles_by_subject: Mapping[str, frozenset[str]],
+        ioc_snapshot_path: Path | None = None,
+        ioc_snapshot_max_age_hours: int = IOC_SNAPSHOT_MAX_AGE_HOURS,
     ) -> Settings:
         """Tạo cấu hình test loopback qua factory sở hữu DB; không dùng cho production."""
 
@@ -181,6 +194,8 @@ class Settings:
             access_jwks_url="https://access.synthetic.test/certs",
             portal_origin=portal_origin,
             roles_by_subject=roles_by_subject,
+            ioc_snapshot_path=ioc_snapshot_path,
+            ioc_snapshot_max_age_hours=ioc_snapshot_max_age_hours,
             _local_guard=_LOCAL_SETTINGS_GUARD,
         )
 
@@ -240,7 +255,16 @@ class Settings:
             raise SettingsError(f"F07_EXPORT_MIN_SCORE phải trong [{MIN_SCORE_FLOOR}, 100]")
         if not isinstance(self.enrich_live, bool):
             raise SettingsError("enrich_live phải là bool")
-        for name in ("export_snapshot_path", "enrich_db_path"):
+        hours = self.ioc_snapshot_max_age_hours
+        if (
+            isinstance(hours, bool)
+            or not isinstance(hours, int)
+            or not 1 <= hours <= IOC_SNAPSHOT_MAX_AGE_LIMIT
+        ):
+            raise SettingsError(
+                f"W02_IOC_SNAPSHOT_MAX_AGE_HOURS phải trong [1, {IOC_SNAPSHOT_MAX_AGE_LIMIT}]"
+            )
+        for name in ("export_snapshot_path", "enrich_db_path", "ioc_snapshot_path"):
             value = getattr(self, name)
             if value is not None and not isinstance(value, Path):
                 object.__setattr__(self, name, Path(value))

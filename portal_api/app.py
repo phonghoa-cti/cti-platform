@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import asdict
+from datetime import timedelta
 from typing import Any
 
 from fastapi import Depends, FastAPI, Request
@@ -95,6 +96,7 @@ from portal_api.schemas import (
 from portal_api.senders import MessageSender
 from portal_api.service import ApiFailure, ReviewService
 from portal_api.settings import Settings
+from portal_api.snapshot_lookup import SnapshotLookupPort
 from portal_api.technologies import (
     InvalidTechnology,
     TechnologiesUnavailable,
@@ -105,6 +107,8 @@ from portal_api.technologies import (
 )
 
 JWT_HEADER = "Cf-Access-Jwt-Assertion"
+# Nguồn /api/ioc cho nhãn trang tra cứu: "snapshot" (ảnh chụp F07 từ OpenCTI), "fixture" (nguồn khác).
+DATA_SOURCE_HEADER = "X-Phonghoa-Data-Source"
 ALLOWED_ROLES = {"analyst", "admin"}
 LOOKUP_ROLES = {"it", "analyst", "admin"}
 POSITIVE_INTEGER = re.compile(r"[1-9][0-9]*\Z")
@@ -272,6 +276,15 @@ def create_app(
         if cve_port is not None:
             raise ValueError("CVE provider configured twice")
         cve_port = ImportedCveReadPort(settings.cve_feed_path)
+    if settings.ioc_snapshot_path is not None:
+        if lookup_port is not None:
+            raise ValueError("IOC lookup provider configured twice")
+        lookup_port = SnapshotLookupPort(
+            settings.ioc_snapshot_path, max_age=timedelta(hours=settings.ioc_snapshot_max_age_hours)
+        )
+    data_source = None if lookup_port is None else "fixture"
+    if isinstance(lookup_port, SnapshotLookupPort):
+        data_source = "snapshot"
     app = FastAPI(title="Phong Hỏa W05 API", version="0.1.0")
     jwt_verifier = verifier or AccessJwtVerifier(settings)
     service = ReviewService(settings, store)
@@ -306,6 +319,8 @@ def create_app(
         ):
             response.headers["Cache-Control"] = "no-store"
             response.headers["Vary"] = JWT_HEADER
+        if data_source is not None and _is_lookup_path(request.url.path) and response.status_code == 200:
+            response.headers[DATA_SOURCE_HEADER] = data_source
         return response
 
     @app.exception_handler(ApiFailure)

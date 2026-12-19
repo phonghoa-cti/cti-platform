@@ -158,6 +158,33 @@ test("gateway proxies only exact IOC route and replaces a caller-spoofed JWT", a
   }
 });
 
+test("gateway proxies demo dashboard/enrichment/export routes with GET only and its own JWT", async () => {
+  const seen = [];
+  const api = await listen((req, res) => {
+    seen.push({ path: req.url, token: req.headers["cf-access-jwt-assertion"] });
+    res.writeHead(200, { "Content-Type": "text/plain" }); res.end("ok");
+  });
+  const ui = await listen((_req, res) => res.end("ui"));
+  const gateway = await startGateway({ apiPort: api.address().port, uiPort: ui.address().port, port: 0, jwt: "gateway-token" });
+  try {
+    const allowed = [
+      "/api/dashboard", "/api/ioc/enrichment?value=evil.example", "/api/export/blocklist.txt?type=ipv4",
+      "/api/export/blocklist.csv", "/api/export/suricata.rules", "/api/export/sigma.yml",
+    ];
+    for (const path of allowed) {
+      const result = await request(gateway.address().port, path, { headers: { "Cf-Access-Jwt-Assertion": "caller-token" } });
+      assert.equal(result.status, 200, path);
+    }
+    for (const [method, path] of [
+      ["POST", "/api/dashboard"], ["DELETE", "/api/export/blocklist.txt"], ["GET", "/api/dashboard/"],
+      ["GET", "/api/export/other.txt"], ["GET", "/api/export/"], ["GET", "/api/ioc/enrichment/x"],
+    ]) assert.equal((await request(gateway.address().port, path, { method })).status, 404, `${method} ${path}`);
+    assert.deepEqual(seen, allowed.map((path) => ({ path, token: "gateway-token" })));
+  } finally {
+    await close(gateway); await close(api); await close(ui);
+  }
+});
+
 test("gateway allows only exact CVE status routes and gives PUT its own 16 KiB cap", async () => {
   const seen = [];
   const api = await listen((req, res) => {

@@ -380,7 +380,9 @@ export function createIocHttpDataSource({
           const error = parseError(body);
           return mapHttpError(response.status, error.code);
         }
-        return mapSuccess(parseIocLookupResponse(body), value);
+        const mapped = mapSuccess(parseIocLookupResponse(body), value);
+        const origin = response.headers.get("X-Phonghoa-Data-Source");
+        return origin === "snapshot" || origin === "fixture" ? { ...mapped, dataSource: origin } : mapped;
       } catch {
         return { state: "unavailable" };
       } finally {

@@ -50,16 +50,41 @@ describe("IOC lookup interaction", () => {
   it("labels the local API source accurately in both locales without fixture claims", async () => {
     const HttpLookup = IocLookup as unknown as ComponentType<Record<string, unknown>>;
     const user = userEvent.setup();
-    render(<HttpLookup dataSource={source(vi.fn().mockResolvedValue({ state: "not-found" }))} sourceMode="local-api" />);
+    const lookup = vi.fn().mockResolvedValue({ state: "not-found", dataSource: "fixture" });
+    render(<HttpLookup dataSource={source(lookup)} sourceMode="local-api" />);
 
-    expect(screen.getByText("Bản thử kết nối API · Dữ liệu tổng hợp cục bộ · Chưa kết nối OpenCTI")).toBeInTheDocument();
+    expect(screen.getByText("Kết nối API portal · Nguồn dữ liệu hiện sau lần tra cứu đầu tiên")).toBeInTheDocument();
     await user.type(screen.getByRole("textbox", { name: "IOC cần tra cứu" }), "unknown.example");
     await user.click(screen.getByRole("button", { name: "Tra cứu" }));
     expect(await screen.findByRole("alert")).not.toHaveTextContent(/fixture/i);
+    expect(screen.getByText("Bản thử kết nối API · Dữ liệu tổng hợp cục bộ · Chưa kết nối OpenCTI")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "English" }));
     expect(screen.getByText("API connection preview · Local synthetic data · Not connected to OpenCTI")).toBeInTheDocument();
     expect(screen.getByRole("alert")).not.toHaveTextContent(/fixture/i);
+  });
+
+  it("labels an OpenCTI snapshot source only when the API reports it, and never guesses", async () => {
+    const HttpLookup = IocLookup as unknown as ComponentType<Record<string, unknown>>;
+    const user = userEvent.setup();
+    const lookup = vi.fn()
+      .mockResolvedValueOnce({ state: "not-found" })
+      .mockResolvedValueOnce({ state: "not-found", dataSource: "snapshot" });
+    render(<HttpLookup dataSource={source(lookup)} sourceMode="local-api" />);
+    const box = screen.getByRole("textbox", { name: "IOC cần tra cứu" });
+
+    await user.type(box, "unknown.example");
+    await user.click(screen.getByRole("button", { name: "Tra cứu" }));
+    expect(await screen.findByRole("alert")).not.toHaveTextContent(/tổng hợp|OpenCTI/);
+    expect(screen.getByText("Kết nối API portal · Nguồn dữ liệu hiện sau lần tra cứu đầu tiên")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Tra cứu" }));
+    expect(await screen.findByText("Kết nối API · Ảnh chụp F07 đồng bộ từ OpenCTI · Chỉ có IOC TLP:CLEAR/GREEN")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Ảnh chụp đồng bộ từ OpenCTI không có bản ghi phù hợp.");
+    expect(screen.queryByText(/Dữ liệu tổng hợp cục bộ/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "English" }));
+    expect(screen.getByText("API connection · F07 snapshot synced from OpenCTI · TLP:CLEAR/GREEN indicators only")).toBeInTheDocument();
   });
 
   it("starts idle, sends one exact value, and announces loading", async () => {

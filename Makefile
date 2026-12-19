@@ -22,3 +22,14 @@ smoke:
 # Smoke đầu-cuối: GHI dữ liệu vào OpenCTI lab (scheduler --publish), chỉ chạy trên lab.
 smoke-e2e:
 	SMOKE_E2E=1 bash scripts/smoke_opencti.sh
+
+# Demo portal trên ảnh chụp F07 thật, chỉ loopback (docs/huong-dan/chay-lab-dau-cuoi.md, mục 7).
+PYTHON ?= .venv/bin/python
+SNAPSHOT ?= data/f07-snapshot.json
+VAI ?= analyst
+
+demo-portal:
+	$(PYTHON) scripts/chay_portal.py --snapshot $(SNAPSHOT) --vai $(VAI)
+
+smoke-demo-portal:
+	$(PYTHON) scripts/chay_portal.py --smoke

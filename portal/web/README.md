@@ -12,8 +12,9 @@ View này chưa có API, xác thực, OpenCTI, enrichment thật, lịch sử, b
 `/tra-cuu` gắn adapter HTTP qua client wrapper ổn định và gửi đúng một `GET /api/ioc?value=...`
 cùng origin, không tự thêm danh tính, giới hạn phản hồi 1 MiB và timeout 10 giây cho cả fetch lẫn đọc body.
 Parser chỉ nhận schema W02 exact; lỗi mạng, HTML, JSON sai hoặc contract không khớp đều thành trạng thái nguồn không
-khả dụng, không fallback sang fixture. Nhãn route nói rõ dữ liệu tổng hợp cục bộ và chưa kết nối OpenCTI;
-`/tra-cuu/mau` vẫn giữ nguồn mẫu không gọi mạng.
+khả dụng, không fallback sang fixture. Nhãn route lấy nguồn từ header `X-Phonghoa-Data-Source` của API
+(`snapshot` = ảnh chụp F07 đồng bộ từ OpenCTI, `fixture` = dữ liệu tổng hợp cục bộ); chưa có header thì nhãn không
+khẳng định nguồn nào. `/tra-cuu/mau` vẫn giữ nguồn mẫu không gọi mạng.
 
 `/duyet` đọc hàng đợi API v1, cho analyst chỉnh tập IOC đủ điều kiện, bấm **Lưu lựa chọn**, rồi duyệt hoặc từ
 chối đúng snapshot đã lưu. `savedSelection` là tập server đã ghi; `editingSelection` là tập analyst đang sửa.
