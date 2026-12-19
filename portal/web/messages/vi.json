@@ -392,12 +392,12 @@
     "steps": [
       "Trên SIEM/TIP (OpenCTI, MISP, Splunk…), thêm nguồn TAXII 2.1 với địa chỉ Discovery ở bảng trên.",
       "Chọn collection “Phong Hoa scored indicators” (Collection ID ở bảng trên); collection chỉ cho đọc.",
-      "Máy kéo dữ liệu phải đi qua Cloudflare Access bằng danh tính có vai IT, Analyst hoặc Admin. Xin quản trị viên cấp thông tin xác thực riêng cho máy, không dùng tài khoản cá nhân.",
+      "Máy kéo dữ liệu dùng service token của Cloudflare Access: gửi hai header CF-Access-Client-Id và CF-Access-Client-Secret. Quản trị viên tạo token và thêm Client ID vào CF_ACCESS_SERVICE_CLIENT_IDS; token chỉ có vai export, chỉ đọc được blocklist và TAXII. Không dùng tài khoản cá nhân.",
       "Đặt lịch kéo mỗi giờ với tham số added_after để chỉ lấy indicator mới; mỗi trang tối đa 1.000 object, lấy trang sau bằng tham số next.",
       "Định kỳ kéo lại toàn bộ (ví dụ mỗi ngày), vì IOC bị hạ điểm dưới ngưỡng chưa có bản thu hồi trên TAXII."
     ],
     "firewall": "Firewall đọc blocklist qua URL",
     "firewallBody": "Firewall có chức năng đọc danh sách chặn từ URL (ví dụ URL Table của pfSense, Threat Feed của FortiGate) có thể kéo blocklist TXT mỗi giờ từ địa chỉ dưới đây. Header X-Generated-At cho biết thời điểm ảnh chụp; nếu mốc này quá cũ, job đồng bộ có thể đã dừng.",
-    "firewallAuth": "Nếu thiết bị không gửi được thông tin xác thực, dùng một máy trung gian trong mạng nội bộ kéo hộ rồi phục vụ lại cho firewall."
+    "firewallAuth": "Firewall cũng dùng service token (hai header CF-Access-Client-Id và CF-Access-Client-Secret). Nếu thiết bị không gửi được header tùy chỉnh, dùng một máy trung gian trong mạng nội bộ kéo hộ rồi phục vụ lại cho firewall."
   }
 }
