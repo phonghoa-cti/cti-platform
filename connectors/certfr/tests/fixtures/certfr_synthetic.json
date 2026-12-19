@@ -6,7 +6,21 @@
         "info": "DỮ LIỆU GIẢ LẬP cho test, không phải sự kiện thật của CERT-FR",
         "date": "2026-12-10",
         "timestamp": "1796860800",
-        "Tag": [{"name": "tlp:clear"}],
+        "Tag": [
+          {"name": "tlp:clear"},
+          {"name": "misp-galaxy:malpedia=\"SyntheticLoader\""},
+          {"name": "misp-galaxy:mitre-attack-pattern=\"Spearphishing Attachment - T1566.001\""},
+          {"name": "misp-galaxy:mitre-attack-pattern=\"Thiếu mã ATT&CK\""},
+          {"name": "malware_classification:malware-category=\"Ransomware\""}
+        ],
+        "Galaxy": [
+          {
+            "type": "threat-actor",
+            "GalaxyCluster": [
+              {"value": "Synthetic Group", "tag_name": "misp-galaxy:threat-actor=\"Synthetic Group\""}
+            ]
+          }
+        ],
         "Attribute": [
           {"type": "ip-dst", "value": "45.137.21.9", "to_ids": true, "timestamp": "1796860800"},
           {"type": "ip-dst|port", "value": "91.215.85.17|443", "to_ids": true, "timestamp": "1796947200"},
