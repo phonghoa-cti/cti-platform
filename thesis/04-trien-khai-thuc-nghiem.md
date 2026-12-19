@@ -342,7 +342,9 @@ Exporter tại extractor/phonghoa_extractor/stix_export.py đọc ApprovedExport
 
 Bundle deterministic, xuất tệp mới bằng cơ chế no-clobber từ temp/hardlink; chạy lại cùng byte không ghi đè, khác byte bị từ chối. Database chỉ đọc, không gọi mạng. README STIX-EXPORT ghi validator 3.3.2 đạt MUST/schema/ref và strict except 103; đây là mức kiểm format/profile cục bộ, không phải bằng chứng quyền chia sẻ hoặc import OpenCTI.
 
-[HÌNH: Hình 4.8 — Màn /duyet với evidence, mục bị loại và hai thao tác Lưu lựa chọn/Duyệt hoặc Từ chối; dùng analyst giả lập.]
+![Hình 4.8 — Màn /duyet với hàng đợi bản nháp, văn bản nguồn, mục trích xuất khớp nguồn và các thao tác Lưu lựa chọn, Duyệt, Từ chối](hinh/duyet-ban-nhap.png)
+
+*Hình 4.8 — Màn duyệt bản nháp với analyst giả lập và bốn bản nháp tổng hợp (kịch bản analyst-self của harness cục bộ); bản nháp này không có mục bị loại.*
 [HÌNH: Hình 4.9 — Đối chiếu bản ghi draft/audit (ẩn định danh nhạy cảm) và bundle STIX final selection, checksum, số object; ghi approved cục bộ.]
 
 [CHỜ NHÓM: kiểm quyền tài khoản thật, nhập bundle đã duyệt qua ImportFileStix ở chế độ draft mặc định của OpenCTI 7.261124.0, kiểm work ID, object refs, TLP và nhập lặp.]
@@ -388,7 +390,21 @@ Dưới kết quả tra cứu có khối Làm giàu, gọi GET /api/ioc/enrichme
 
 *Hình 4.10 — Tra cứu IOC và khối Làm giàu trên trang mẫu /tra-cuu/mau; dữ liệu giả lập, không gọi mạng.*
 
-[HÌNH: Hình 4.10 (bổ sung) — /tra-cuu ở các trạng thái allowlisted, not_found và lỗi nguồn; ghi rõ dữ liệu tổng hợp, không hiển thị token.]
+![Hình 4.10a — /tra-cuu trên ảnh chụp F07 thật của lab: IP của IPsum, 30/100 điểm, nhãn nguồn "Ảnh chụp F07 đồng bộ từ OpenCTI"](hinh/tra-cuu-that-tim-thay.png)
+
+*Hình 4.10a — Tra cứu một IP có trong ảnh chụp F07 thật (lab, 20/12/2026); một nguồn Admiralty C nên chỉ đạt 30 điểm.*
+
+![Hình 4.10b — /tra-cuu trả not_found cho một IP cũ của CERT-FR đã bị OpenCTI thu hồi](hinh/tra-cuu-that-khong-thay.png)
+
+*Hình 4.10b — not_found trên ảnh chụp thật: IP này có trong OpenCTI nhưng đã bị thu hồi nên không vào ảnh chụp (mục 4.11.7); "không tìm thấy" không có nghĩa là an toàn.*
+
+![Hình 4.10c — /tra-cuu với 8.8.8.8: trạng thái allowlisted, điểm 0](hinh/tra-cuu-that-allowlist.png)
+
+*Hình 4.10c — IOC thuộc allowlist (hạ tầng hợp pháp) có điểm 0, trên cùng ảnh chụp thật.*
+
+![Hình 4.10d — /tra-cuu khi nguồn dữ liệu lỗi: thông báo tạm thời không thể tra cứu](hinh/tra-cuu-loi-nguon.png)
+
+*Hình 4.10d — Lỗi nguồn (HTTP 503) hiện "Tạm thời không thể tra cứu" chứ không hiện "không tìm thấy"; chụp từ kịch bản w02-lookup-503 của harness cục bộ, dữ liệu tổng hợp.*
 
 ### 4.6.4. W04 — Quản lý tài sản
 
@@ -396,7 +412,13 @@ Tài sản là những domain, dải IP và sản phẩm phần mềm doanh nghi
 
 API /api/assets và /api/assets/technologies hỗ trợ GET/POST collection, PUT/DELETE item theo ID. UI xác nhận trước xóa, khóa gửi lặp; nếu mutation đã thành công mà GET làm mới thất bại hoặc kết quả ghi chưa rõ thì chỉ đọc lại để đối soát. Dữ liệu mẫu lưu trong memory; route nghiệp vụ sử dụng cùng SQLite trong harness.
 
-[HÌNH: Hình 4.11 — /tai-san với tab domain/CIDR và tab công nghệ, thêm/sửa một bản ghi giả lập; đối chiếu audit và phiên bản.]
+![Hình 4.11a — /tai-san tab Dải IP sau khi thêm một dải giả lập qua giao diện, cột Phiên bản v1](hinh/tai-san-dai-ip.png)
+
+*Hình 4.11a — Thêm dải IP giả lập 198.51.100.0/24 (TEST-NET-2) trên demo portal; bản ghi mang phiên bản v1.*
+
+![Hình 4.11b — /tai-san tab Công nghệ sau khi thêm Fortinet FortiOS 7.4.2 giả lập](hinh/tai-san-cong-nghe.png)
+
+*Hình 4.11b — Tab Công nghệ với một bản ghi giả lập; chụp từ kịch bản w04-technology-it của harness cục bộ.*
 
 ### 4.6.5. W03 — Đối chiếu lỗ hổng và trạng thái
 
@@ -406,8 +428,13 @@ cves.py dùng FixtureCveReadPort, snapshot Technology và đối chiếu chính 
 
 cves_status.py lưu trạng thái/note/history theo quan hệ CVE–technology, có version, context dataset và audit; GET chỉ đọc, PUT dùng BEGIN IMMEDIATE. W03-S1 có panel cục bộ với phục hồi GET-only. W03-S2 cves_status_view.py bổ sung GET /api/cves/status-view opt-in, lọc trạng thái trước phân trang, tổng hợp actionable/quá hạn theo ngày UTC, đọc technology/status trong cùng transaction SQLite và projection riêng cho leader. Trang /lo-hong gọi route này qua cùng origin (portal/web/components/cve-http-client.tsx và data/cves-http.ts) với bộ lọc trạng thái, bộ đếm và cursor; lãnh đạo chỉ thấy số tổng hợp [E5]. Phần giao diện S2 được kiểm bằng Vitest trên dữ liệu giả lập; chưa có lần chạy browser harness riêng cho S2.
 
-[HÌNH: Hình 4.12 — /lo-hong với KEV, điểm EPSS/CVSS, chi tiết công nghệ và cảnh báo chưa đánh giá phiên bản; fixture tổng hợp.]
-[HÌNH: Hình 4.13 — Panel trạng thái CVE–technology và lịch sử thay đổi cục bộ; không chú thích trạng thái là bằng chứng đã vá.]
+![Hình 4.12 — /lo-hong với KEV, EPSS, CVSS, chi tiết CVE và cảnh báo chưa đánh giá phiên bản](hinh/lo-hong-chi-tiet.png)
+
+*Hình 4.12 — Danh sách CVE xếp theo ưu tiên và chi tiết một CVE; fixture tổng hợp (kịch bản w03-status-it).*
+
+![Hình 4.13 — Panel trạng thái CVE–công nghệ sau hai lần ghi, kèm lịch sử thay đổi](hinh/lo-hong-trang-thai.png)
+
+*Hình 4.13 — Trạng thái do người dùng ghi nhận (v1 Đang mở, v2 Đang xử lý) và lịch sử cục bộ; trạng thái không phải bằng chứng đã vá. Dữ liệu tổng hợp.*
 
 ### 4.6.6. F06 — Bảng điều khiển
 
@@ -421,7 +448,7 @@ Giao diện phân biệt các trạng thái đang tải, lỗi kèm nút làm m�
 
 Dữ liệu cho ba khối mã độc, nhóm tấn công và heatmap đến từ quan hệ trong OpenCTI, đi qua hai bước [E5], [E9]. Ở bước thu thập, bộ lập lịch sinh quan hệ từ chính dữ liệu nguồn, không tự suy đoán. Với Feodo Tracker, trường malware của mỗi IP sinh một đối tượng Malware và quan hệ indicates; các tên khác nhau của cùng một họ mã độc được gộp theo một bảng nhỏ trong mã (chẳng hạn Heodo và Geodo thành Emotet), tên không có trong bảng giữ như feed ghi. Với CERT-FR, các nhãn galaxy MISP ở cấp sự kiện sinh Malware, Intrusion-Set (nhóm tấn công) hoặc Attack-Pattern (kỹ thuật ATT&CK, bắt buộc có mã T), và mọi IOC của sự kiện đó trỏ tới chúng bằng quan hệ indicates. ID của các đối tượng này tính tất định theo cách của pycti như Indicator (mục 4.3.4), nên chạy lại cho bundle giống hệt. Quan hệ mang mức TLP của Indicator, tức mức chặt nhất trong các nguồn của IOC. Ở bước đồng bộ, job đọc từ OpenCTI các quan hệ indicates của mỗi Indicator, cùng các Attack-Pattern mà Malware hoặc Intrusion-Set đó uses, rồi ghi vào ảnh chụp trường related; TLP của mỗi dòng là mức chặt nhất trên cả chuỗi quan hệ, thiếu nhãn thì coi là TLP:RED. Một ca kiểm đầu-cuối chạy từ fixture giả lập của Feodo Tracker và CERT-FR, qua bundle, một OpenCTI giả lập trả lời GraphQL và job đồng bộ, tới API dashboard, và xác nhận vai IT thấy đủ ba khối.
 
-Giới hạn hiện tại: mỗi kỹ thuật ATT&CK chỉ được xếp vào một chiến thuật chính theo bảng cố định trong mã, chưa đọc từ dữ liệu MITRE; heatmap hiển thị mã kỹ thuật, chưa có tên tiếng Việt. Dashboard chỉ đếm quan hệ của IOC có lần thấy cuối trong 30 ngày gần nhất (WINDOW_DAYS trong portal_api/dashboard.py), trong khi dữ liệu Feodo Tracker và CERT-FR đã nhập trên lab đều cũ hơn khoảng này (mục 4.3.4), nên ba khối có thể vẫn trống trên lab. CERT-FR chỉ sinh quan hệ khi sự kiện có nhãn galaxy ở cấp sự kiện; galaxy gắn ở cấp thuộc tính chưa được đọc. IPsum không có thông tin mã độc nên không sinh quan hệ, còn Feodo Tracker không ghi kỹ thuật nên không góp vào heatmap. Chuỗi thu thập, đồng bộ và dashboard có quan hệ mới được kiểm trên fixture giả lập, chưa chạy trên lab [CẦN KIỂM]. Dashboard phân tích bên trong OpenCTI theo đặc tả F06 chưa được cấu hình.
+Giới hạn hiện tại: mỗi kỹ thuật ATT&CK chỉ được xếp vào một chiến thuật chính theo bảng cố định trong mã, chưa đọc từ dữ liệu MITRE; heatmap hiển thị mã kỹ thuật, chưa có tên tiếng Việt. Dashboard chỉ đếm quan hệ của IOC có lần thấy cuối trong 30 ngày gần nhất (WINDOW_DAYS trong portal_api/dashboard.py), trong khi dữ liệu Feodo Tracker và CERT-FR đã nhập trên lab đều cũ hơn khoảng này (mục 4.3.4), nên ba khối có thể vẫn trống trên lab. CERT-FR chỉ sinh quan hệ khi sự kiện có nhãn galaxy ở cấp sự kiện; galaxy gắn ở cấp thuộc tính chưa được đọc. IPsum không có thông tin mã độc nên không sinh quan hệ, còn Feodo Tracker không ghi kỹ thuật nên không góp vào heatmap. Ngày 20/12/2026 chuỗi này đã chạy trên lab: OpenCTI có 1.106 quan hệ indicates (91 tới Malware, 967 tới Intrusion-Set, 48 tới Attack-Pattern), tăng từ 0; bundle gửi 1.348 quan hệ, phần chênh 242 là do OpenCTI gộp hai Intrusion-Set IRIDIUM và ELECTRUM vào TeleBots theo alias của MITRE. Tuy vậy ảnh chụp F07 có 0 dòng mang related, vì mọi Indicator có quan hệ (của CERT-FR và Feodo Tracker) đều đã bị thu hồi (mục 4.11.7). Ba khối mã độc, nhóm tấn công và heatmap trên lab vì vậy trống. Dashboard phân tích bên trong OpenCTI theo đặc tả F06 chưa được cấu hình.
 
 ### 4.6.7. F07 — Xuất dữ liệu cho thiết bị phòng thủ
 
@@ -735,11 +762,11 @@ Ngày 19/12/2026, phần từ feed tới blocklist và TAXII được chạy m�
 
 *Bảng 4.19 — Kết quả chạy đầu-cuối trên lab ngày 19/12/2026 [E6].*
 
-**IOC cũ bị cơ chế suy giảm loại khỏi blocklist.** Trong lần chạy này, 790 IOC của hai feed cũ (785 của CERT-FR, 5 của Feodo Tracker) đã vào OpenCTI nhưng không vào ảnh chụp, nên không có trong blocklist hay TAXII. Có hai lớp chặn. Thứ nhất, bundle của F02 không đặt valid_until, nên OpenCTI tự tính hạn hiệu lực từ valid_from (các IOC này có valid_from từ 2020 đến 03/2026); các hạn này đã qua và job đồng bộ bỏ IOC hết hạn. Đây là suy luận từ cách OpenCTI xử lý Indicator, chưa truy vấn kiểm vì lab đã dừng sau lần chạy [CẦN KIỂM]. Thứ hai, kể cả khi có trong ảnh chụp, điểm F04 của các IOC này sau suy giảm chỉ tối đa 6, dưới sàn xuất 20 (mục 4.3.4). Ngược lại, IOC của IPsum mới tải có điểm khoảng 30: một nguồn với độ tin cậy Admiralty C, chưa suy giảm. Vì vậy blocklist chỉ có dữ liệu ở ngưỡng 20; ở ngưỡng mặc định 60 nó sẽ trống, cho tới khi IOC được một nguồn mới thứ hai hoặc kết quả làm giàu xác nhận. Sáu IOC giả lập cũng bị loại; không có cờ nào cho dữ liệu giả lập đi qua.
+**IOC cũ bị cơ chế suy giảm loại khỏi blocklist.** Trong lần chạy này, 790 IOC của hai feed cũ (785 của CERT-FR, 5 của Feodo Tracker) đã vào OpenCTI nhưng không vào ảnh chụp, nên không có trong blocklist hay TAXII. Có hai lớp chặn, đã kiểm bằng truy vấn GraphQL trên lab ngày 20/12/2026. Thứ nhất, bundle của F02 không đặt valid_until, nên OpenCTI tự tính hạn hiệu lực từ valid_from (các IOC này có valid_from từ 2020 đến 03/2026). Cả 790 Indicator đều có valid_until đã qua và OpenCTI đã đặt revoked = true; job đồng bộ bỏ đúng 790 Indicator với lý do revoked (thống kê của lần đồng bộ: 4.290 giữ lại, 790 revoked, 6 synthetic). Không IOC nào bị loại vì TLP. Thứ hai, kể cả khi bỏ qua việc thu hồi, điểm F04 của các IOC này sau suy giảm chỉ tối đa 6, dưới sàn xuất 20: trong 785 IOC của CERT-FR có 600 IOC 0 điểm, 12 IOC 1 điểm, 17 IOC 5 điểm, 156 IOC 6 điểm; 5 IOC của Feodo Tracker đều 0 điểm. Ngược lại, IOC của IPsum mới tải có điểm khoảng 30: một nguồn với độ tin cậy Admiralty C, chưa suy giảm. Vì vậy blocklist chỉ có dữ liệu ở ngưỡng 20; ở ngưỡng mặc định 60 nó sẽ trống, cho tới khi IOC được một nguồn mới thứ hai hoặc kết quả làm giàu xác nhận. Sáu IOC giả lập cũng bị loại; không có cờ nào cho dữ liệu giả lập đi qua.
 
 Nhóm coi đây là hành vi đúng. Một địa chỉ IP xuất hiện trong báo cáo năm 2020 có nhiều khả năng đã được cấp lại cho người dùng hợp pháp, nên chặn nó hôm nay dễ gây chặn nhầm hơn là ngăn tấn công. Cơ chế suy giảm chuyển tuổi của IOC thành mức ưu tiên thấp hơn một cách tự động, quản trị viên không phải dọn danh sách bằng tay. Hệ quả thực tế là hệ thống phụ thuộc vào nguồn cập nhật liên tục: chỉ với các feed cũ thì blocklist trống, và ngưỡng 60 cần ít nhất hai nguồn mới xác nhận cùng một IOC.
 
-Bằng chứng của lần chạy (evidence.json) lưu cục bộ ngoài kho mã. Phần portal của kịch bản (tra cứu, làm giàu, bảng điều khiển trên ảnh chụp thật) đã có đường chạy một lệnh `make demo-portal` trên ảnh chụp F07 do job đồng bộ ghi (mục 4.6.3), tự kiểm ngoại tuyến bằng `make smoke-demo-portal` trên ảnh chụp giả lập; lần chạy trên ảnh chụp thật của lab và hình chụp màn hình chưa được thực hiện [CHỜ NHÓM].
+Bằng chứng của lần chạy (evidence.json) lưu cục bộ ngoài kho mã. Phần portal của kịch bản (tra cứu, làm giàu, bảng điều khiển trên ảnh chụp thật) đã có đường chạy một lệnh `make demo-portal` trên ảnh chụp F07 do job đồng bộ ghi (mục 4.6.3), tự kiểm ngoại tuyến bằng `make smoke-demo-portal` trên ảnh chụp giả lập; ngày 20/12/2026 lệnh này đã chạy trên ảnh chụp thật của lab (4.290 IOC) và chụp màn hình các trang tra cứu, bảng điều khiển, xuất dữ liệu và tài sản (Hình 4.10a–c, 4.11a). Blocklist và TAXII gọi bằng JWT của một service token tạm (vai export) trả lại đúng 4.290 dòng IPv4 và trang TAXII 1.000 object ở ngưỡng 20, 0 dòng ở ngưỡng 60; cùng JWT đó gọi tra cứu, bảng điều khiển và tài sản đều nhận HTTP 403.
 
 ### 4.11.8. Khảo sát khả dụng
 
@@ -757,7 +784,7 @@ Kịch bản dự kiến cho 3–5 người có kiến thức an toàn thông ti
 |---|---|---|
 | F01/F02 — ≥5 feed IOC theo lịch, gộp liên nguồn | Bộ lập lịch, gộp liên nguồn, ba feed IOC Feodo Tracker, CERT-FR và IPsum; đẩy vào OpenCTI và đồng bộ ảnh chụp đã chạy đạt trên lab | Thêm feed IOC cần khóa (URLhaus, ThreatFox, OTX) [CHỜ NHÓM]; chạy theo lịch nhiều ngày |
 | F03 — Làm giàu IOC | Năm provider có mã, cache, hạn mức, chặn TLP; khối Làm giàu trên W02 | Chạy với khóa API thật, đếm lượt gọi 7 ngày [CHỜ NHÓM] |
-| F06 — Bảng điều khiển | Màn /bang-dieu-khien và API; quan hệ mã độc, nhóm, kỹ thuật từ Feodo Tracker và CERT-FR qua job đồng bộ, kiểm trên fixture giả lập | Chạy trên lab với dữ liệu trong cửa sổ 30 ngày [CẦN KIỂM]; dashboard trong OpenCTI |
+| F06 — Bảng điều khiển | Màn /bang-dieu-khien và API; quan hệ mã độc, nhóm, kỹ thuật từ Feodo Tracker và CERT-FR qua job đồng bộ, kiểm trên fixture giả lập | Đã chạy trên lab 20/12/2026: 1.106 quan hệ trong OpenCTI nhưng 0 quan hệ vào ảnh chụp vì IOC có quan hệ đều đã bị thu hồi; cần nguồn tươi có thông tin mã độc; dashboard trong OpenCTI |
 | F04 — Phạt báo nhầm | Hàm penalize_false_positive có mã và test đơn vị | Chưa luồng nào gọi hàm này: chưa có thao tác đánh dấu báo nhầm và nơi lưu độ tin cậy nguồn |
 | Làm giàu với vai IT | Lý do không có dữ liệu được che (mục 4.2.3) | Trạng thái error khi nguồn ngoài lỗi vẫn hiện cho vai IT |
 | F07 — Xuất dữ liệu | TXT/CSV, Suricata, Sigma, TAXII 2.1 chỉ đọc, trang /xuat-du-lieu; trên lab xuất được 4.290 IOC từ ảnh chụp thật | Thử service token Cloudflare thật cho firewall/SIEM; suricata -T, sigma check [CHỜ NHÓM] |
