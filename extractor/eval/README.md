@@ -31,7 +31,8 @@ python extractor/eval/real_run.py --text-dir ..\data-corpus\text --manifest extr
 - **Gold:** định dạng chốt là `gold-v2` (`manifest.json` + `annotations/<id>.gold.json` + `raw/`), đặc tả ở
   `docs/specs/X01-eval-chapter4.md`. Vẫn đọc `gold-pilot-v1` (annotation `adjudicated` nếu có, không thì
   annotation duy nhất) và `labels-v0`.
-- **C3-NOFILTER:** biến thể C3 tắt cờ lọc vai trò victim/benign; dùng chung lần gọi model với C2/C3.
+- **C3-NOFILTER:** biến thể C3 tắt cờ lọc vai trò victim/benign; dùng chung lần gọi model với C2/C3. C3 và
+  C3-NOFILTER là ablation: biến thể chính chọn khi có số LLM thật, theo F1 và độ bền trước injection.
 - **SUS:** phát phiếu `sus/sus-form-vi.md`, nhập vào CSV theo `sus/responses-template.csv`, rồi thêm
   `--sus-responses`. Tính riêng: `python extractor/eval/sus.py --responses <csv>`.
 - **Đầu ra** (thư mục `--out`, phải trống hoặc thêm `--overwrite`): `report.md` (đọc trước), `summary.*`,

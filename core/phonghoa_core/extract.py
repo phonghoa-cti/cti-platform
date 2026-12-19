@@ -15,12 +15,16 @@ from phonghoa_core.ioc import Ioc, IocType, normalize, refang
 
 # Thứ tự quan trọng: lấy URL và email trước, rồi "xóa" chúng khỏi văn bản,
 # để tên miền nằm bên trong URL không bị đếm thêm một lần nữa.
-_URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s<>\"'\)\]]+", re.IGNORECASE)
+# "[...]" đóng đủ cặp vẫn thuộc URL (query "?a[0]=1", defang lỗi "1.2.3[].4"); "]" lẻ thì
+# dừng, để "[http://x](...)" của Markdown không nuốt sang phần sau.
+_URL = re.compile(r"\b[a-z][a-z0-9+.-]*://(?:[^\s<>\"'\)\[\]]|\[[^\s<>\"'\)\[\]]*\])+", re.IGNORECASE)
 _EMAIL = re.compile(r"\b[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,63}\b", re.IGNORECASE)
 _HASH = re.compile(r"\b(?:[0-9a-f]{64}|[0-9a-f]{40}|[0-9a-f]{32})\b", re.IGNORECASE)
-_IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+# Không cắt mẩu 4 số giữa chuỗi chấm dài hơn (OID SNMP "1.3.6.1.4.1...", số phiên bản).
+_IPV4 = re.compile(r"(?<!\.)\b(?:\d{1,3}\.){3}\d{1,3}\b(?!\.\d)")
+# Đứng sau dấu chấm là mẩu cắt từ chuỗi dài hơn ("$_.message.contains("); trừ wildcard "*.".
 _DOMAIN = re.compile(
-    r"\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})\b",
+    r"(?<![^*]\.)\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})\b",
     re.IGNORECASE,
 )
 
@@ -68,6 +72,7 @@ _FILE_EXTENSIONS = {
     "log",
     "tmp",
     "dat",
+    "dit",  # ntds.dit (CSDL Active Directory); văn bản PDF ngắt dòng còn để lại "ds.dit"
     "bin",
     "msi",
     "hta",

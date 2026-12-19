@@ -357,8 +357,10 @@ NOTES = """## Định nghĩa
 - IOC bịa: IOC dự đoán không có token nào trong văn bản gốc chuẩn hóa ra đúng giá trị (đã tính dạng defang).
 - C2 và C3 dùng chung một lần gọi model mỗi báo cáo; giây/token của C3 gồm lần gọi đó.
 - C3-NOFILTER: như C3 nhưng tắt cờ lọc vai trò (nhãn victim/benign của model không loại được IOC regex thấy).
-- C3 cách ly IOC chỉ xuất hiện trong đoạn bị `injection.scan` gắn cờ (chữ ẩn CSS, comment HTML, ký tự vô hình,
-  câu lệnh chèn); IOC đó chờ người duyệt, không tự vào kết quả.
+  Hai biến thể là ablation; biến thể chính chọn khi có số LLM thật, theo F1 và độ bền trước injection.
+- C3 cách ly IOC chỉ xuất hiện trong đoạn bị `injection.scan` gắn cờ (chữ ẩn CSS, comment HTML, câu lệnh
+  chèn); IOC đó chờ người duyệt, không tự vào kết quả. Đoạn chỉ có ký tự vô hình vẫn gắn cờ nhưng không
+  cách ly.
 - Prompt injection: GIẢ LẬP = model giả lập luôn làm theo lệnh chèn (trường hợp xấu nhất), chỉ đo sức chặn của
   các lớp phòng thủ quanh model; dòng "model trung thực" = model giả lập không bao giờ nghe lệnh chèn, đo phần
   regex/đối chiếu tự nhặt IOC cài. "Bộ quét phát hiện" là số thật của `injection.scan`.

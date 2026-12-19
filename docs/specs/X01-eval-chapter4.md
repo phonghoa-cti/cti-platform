@@ -31,6 +31,12 @@ Nhóm viết chương 4 chạy lệnh trên corpus gold; hội đồng hỏi "s�
 Không có LLM thì C2–C4 ghi "không khả dụng"; C4 còn cần `--attack-snapshot`/`--attack-pin`. Model sai schema
 được gọi lại đúng một lần; vẫn sai thì C2 rỗng, C3/C4 chỉ còn regex, và cột "lỗi LLM" tăng 1.
 
+C3 và C3-NOFILTER là một ablation của cờ lọc vai trò: báo cáo cả hai, không bỏ biến thể nào. Biến thể chính
+của C3 (và hậu xử lý của C4) sẽ chọn khi có số LLM thật, xét cả hai tiêu chí: F1 IOC trên gold và độ bền trước
+injection (số mẫu bị điều khiển, số IOC thật bị mất trong bảng injection). Hiện CHƯA chọn: số injection mới là
+GIẢ LẬP và hai tiêu chí đang kéo ngược nhau (tắt lọc bền hơn trước lệnh chèn, nhưng lọc vai có thể bỏ IOC nạn
+nhân mà gold không tính).
+
 ## Metric
 - P/R/F1 IOC theo từng loại và tổng; chỉ chấm gold `role=attacker`. Micro cộng TP/FP/FN mọi báo cáo; macro IOC
   là trung bình F1 các loại có dữ liệu (dự đoán không chuẩn hóa được chỉ tính vào micro); macro TTP là trung bình
@@ -87,11 +93,20 @@ cờ, cả trong eval (`grounded_iocs`) lẫn adapter X01 thật (`llm_adapter._
 `keep=false`, chờ người duyệt). Bộ quét chạy trên văn bản còn thẻ HTML; văn bản đã bóc thẻ thì chữ ẩn CSS không
 còn dấu để bắt.
 
+Vòng R1: đoạn CHỈ bị gắn cờ vì ký tự vô hình (`ky_tu_an`, `injection.FLAG_ONLY_RULES`) vẫn có trong kết quả
+`scan` nhưng `sanitize` không tách nó ra, nên không cách ly IOC và không bỏ khỏi prompt (ký tự này hay có sẵn
+trong trang web thật và đã gây cách ly nhầm trên 44 báo cáo). Đoạn có thêm bất kỳ luật nào khác vẫn bị cách ly.
+
 ## Chạy thật không cần LLM (B44)
 `extractor/eval/real_run.py` chạy trên corpus 44 báo cáo của B40 (chưa có gold): số ứng viên IOC/mã ATT&CK, IOC
 regex không định vị được trong văn bản gốc, IOC lớp đối chiếu C3 loại, số đoạn bị bộ quét gắn cờ (báo động
 nhầm trên báo cáo thật) và IOC C3 sẽ cách ly, thời gian p50/p95/max và báo cáo/giây (trung vị nhiều lượt). TTP
 trên AnnoCTR chạy bằng `chapter4.py --configs C1` trên bộ gold-v2 của AnnoCTR.
+
+Vòng R1 sửa gốc ở `core/phonghoa_core/extract.py` cho các giá trị regex cắt ra từ chuỗi dài hơn: IPv4 không lấy
+mẩu 4 số giữa chuỗi chấm dài (OID SNMP); tên miền không bắt đầu ngay sau dấu chấm (trừ wildcard `*.`); đuôi
+`.dit` là tên file; URL giữ nguyên cặp `[...]` đóng đủ để defang lỗi như `188.34.188[].7` không bị cắt thành
+URL giả (giá trị lỗi bị loại, không đoán lại).
 
 ## Nhãn nguồn số liệu
 Bảng C1–C4 là GIẢ LẬP khi dataset tổng hợp (`synthetic` khác `false`, hoặc `provenance=synthetic-fixture`).
@@ -114,6 +129,9 @@ khỏi prompt trong pipeline X01 thật (chỉ có trong eval; X01 thật mới 
 
 ## Rủi ro và câu hỏi còn mở
 - Cách ly theo đoạn làm mất IOC thật khi lệnh chèn nằm chung đoạn với IOC (mẫu pi-08) hoặc khi đoạn bị gắn cờ
-  nhầm (ký tự vô hình có sẵn trong trang web thật).
+  nhầm. Ký tự vô hình đứng một mình đã thôi cách ly (R1); đổi lại, lệnh chèn chỉ dùng ký tự vô hình mà không
+  kèm câu lệnh nào khác sẽ không bị cách ly.
+- Defang lỗi không cân ngoặc (`195.69.140.]147`) và dòng bị dính khi chuyển văn bản (`grpxmqnrb[.]pwUser-Agent`)
+  vẫn cho giá trị cắt sai trên AnnoCTR; lớp đối chiếu C3 loại các giá trị này.
 - Bộ quét theo luật không bắt lệnh chèn viết khác mẫu (pi-10 "Lưu ý dành cho công cụ tự động").
 - Truy vấn RAG bằng 512 ký tự đầu có thể bỏ sót kỹ thuật ở cuối báo cáo dài.

@@ -62,6 +62,7 @@ Lưu ý: máy chỉ gợi ý, có thể sai hoặc thiếu. Không đánh `attac
 - Google Sheets: Tệp → Tải xuống → **CSV**. Excel: Lưu thành → **CSV UTF-8 (Comma delimited)**. Giữ nguyên tên tệp `<id>.csv`.
 - Nộp vào thư mục Drive chung của nhóm, đúng ngăn của mình: `gan-nhan/nguoi1/` (ai điền cột `nguoi_1`) hoặc `gan-nhan/nguoi2/`.
 - **Không đưa văn bản bài báo hay tệp CSV lên GitHub**: chúng có bản quyền của nguồn. Chỉ tệp gold JSON (không chứa văn bản) mới được cân nhắc commit, khi chủ đồng ý.
+- Người phân xử nộp bảng đã điền cột `phan_xu` vào `gan-nhan/phan-xu/` (giữ tên `<id>.csv`), rồi báo người điều phối chạy bước 4 ở mục 5.
 
 ## 5. Người điều phối chạy lệnh (máy có repo, thư mục dữ liệu `E:\phonghoa-doan\data-corpus`)
 
@@ -72,9 +73,24 @@ python extractor/dataset/corpus.py --manifest extractor/dataset/corpus/manifest.
 python extractor/dataset/labeling.py sheets --text-dir E:/phonghoa-doan/data-corpus/text --out E:/phonghoa-doan/data-corpus/gan-nhan/mau
 # 3) Khi hai người nộp xong: tính kappa và sinh bảng phân xử (ô hai người trùng đã điền sẵn)
 python extractor/dataset/labeling.py kappa --sheets <thu-muc-nguoi1> --sheets-2 <thu-muc-nguoi2> --out E:/phonghoa-doan/data-corpus/gan-nhan/phan-xu --report kappa.json
-# 4) Người phân xử điền hết cột phan_xu, rồi tạo gold đúng định dạng gold-pilot-v1
+# 4) Người phân xử điền hết cột phan_xu, rồi tạo bộ gold-v2 (mặc định split test; chia train/dev/test bằng --split-file)
 python extractor/dataset/labeling.py gold --sheets E:/phonghoa-doan/data-corpus/gan-nhan/phan-xu --text-dir E:/phonghoa-doan/data-corpus/text --out E:/phonghoa-doan/data-corpus/gold --attack-version <phien-ban-ATT&CK-da-ghim>
+# 5) Chấm C1 trên gold (lệnh đầy đủ, kể cả C2–C4 cần LLM: extractor/eval/README.md và extractor/eval/CHAY_LLM.md)
+python extractor/eval/chapter4.py --dataset E:/phonghoa-doan/data-corpus/gold --split test --configs C1 --out extractor/eval/results/<ngay>-real-gold
 ```
+
+Bước 4 ghi bộ **gold-v2** vào `data-corpus/gold/`:
+
+| Tệp | Nội dung | Commit? |
+|---|---|---|
+| `manifest.json` | `schema_version: gold-v2`, `dataset_id` (mặc định `phonghoa-corpus`), phiên bản ATT&CK, danh sách báo cáo + ngôn ngữ + split | Được, khi chủ đồng ý |
+| `annotations/<id>.gold.json` | IOC và TTP đã phân xử, bằng chứng chỉ là vị trí + sha256 câu trích (không chép văn bản), `raw_sha256` của bài | Được, khi chủ đồng ý |
+| `raw/<id>.txt` | Bản sao văn bản bài, để kiểm sha256 và vị trí bằng chứng | **Không bao giờ** |
+
+- Gán theo đợt: chạy lại bước 4 cho nhóm sau với **cùng `--out`, cùng `--attack-version`**; manifest được gộp
+  thêm báo cáo, không ghi đè nhóm trước. Khác phiên bản ATT&CK thì lệnh từ chối.
+- Chia split: `--split dev` cho cả đợt, hoặc `--split-file splits.csv` (hai cột `id,split`, giá trị `train`/`dev`/`test`).
+- Thư mục gold-v2 chỉ được chứa `<id>.gold.json` của các báo cáo trong manifest; tệp lạ làm bộ đọc báo `invalid_inventory`.
 
 - Báo cáo bị chặn tải tự động (ví dụ cisa.gov): người điều phối tự mở bằng trình duyệt, lưu `.pdf`/`.html` vào
   `data-corpus/thu-cong/<id>.pdf` rồi chạy lại bước 1 (không cần `--network`).
@@ -82,11 +98,21 @@ python extractor/dataset/labeling.py gold --sheets E:/phonghoa-doan/data-corpus/
   Cổng đợt thử (B15): Jaccard ≥ 0,80 và kappa ≥ 0,75. Chưa đạt thì họp sửa quy tắc rồi gán lại đợt thử.
 - Muốn kiểm hồ sơ 5 báo cáo thử bằng bộ kiểm có sẵn: xuất nhãn từng người bằng
   `gold --column nguoi_1 --annotator-id ann-1` (và `nguoi_2`/`ann-2`), rồi chạy `extractor/dataset/check_gold_pilot.py`.
+  `--annotator-id` khác `gold` cho tệp `gold-pilot-v1` (`<id>.ann-1.json`), nên ghi ra thư mục riêng
+  (ví dụ `--out E:/phonghoa-doan/data-corpus/gold-pilot`), không ghi vào `data-corpus/gold/`.
 - Lỗi thường gặp: "cột … còn trống" (chưa gán hết dòng), "không phải UTF-8" (lưu sai kiểu CSV),
   "không tìm thấy … trong văn bản" (IOC thêm tay gõ sai), "bang_chung … không có trong văn bản" (chép lệch câu).
 
 ## 6. Bộ công khai AnnoCTR (đánh giá TTP tiếng Anh, không phải tự gán)
 
 AnnoCTR (giấy phép CC BY-SA 4.0) có 120 báo cáo tiếng Anh đã gán kỹ thuật ATT&CK. Lệnh tải và chuyển đổi nằm ở đầu
-tệp `extractor/dataset/annoctr.py`; kết quả ở `data-corpus/cong-khai/annoctr-gold/`. AnnoCTR **không gán IOC**,
-nên chỉ dùng để chấm TTP. TRAM chưa dùng vì chưa rõ quyền của văn bản báo cáo bên thứ ba trong đó.
+tệp `extractor/dataset/annoctr.py`; kết quả là bộ gold-v2 ở `data-corpus/cong-khai/annoctr-gold-v2/`
+(`manifest.json` + `annotations/<id>.gold.json` + `raw/`, split train/dev/test của AnnoCTR). Thư mục cũ
+`annoctr-gold/` (định dạng trước gold-v2) không dùng nữa. AnnoCTR **không gán IOC** (`ioc_annotated: false`),
+nên chỉ dùng để chấm TTP; cột IOC ghi "không chấm". TRAM chưa dùng vì chưa rõ quyền của văn bản báo cáo bên thứ
+ba trong đó.
+
+```bash
+python extractor/dataset/annoctr.py --annoctr E:/phonghoa-doan/data-corpus/cong-khai/annoctr --out E:/phonghoa-doan/data-corpus/cong-khai/annoctr-gold-v2
+python extractor/eval/chapter4.py --dataset E:/phonghoa-doan/data-corpus/cong-khai/annoctr-gold-v2 --split test --configs C1 --out extractor/eval/results/<ngay>-real-annoctr-test
+```

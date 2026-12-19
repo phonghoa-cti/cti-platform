@@ -12,7 +12,10 @@ from phonghoa_extractor.evidence import find_ioc_occurrences
 
 TEXTS = {
     "vi-01": "Mã độc gọi về c2-that[.]example.\n\nĐoạn có ký tự vô hình\u200b nhắc gia-mao.example.\n",
-    "en-01": "Beacon to 45.137.21.9 (T1071.001).\n\nSNMP OID 1.3.6.1.4.1.9.9.95.1.2.4.1.3 was queried.\n",
+    "en-01": (
+        "Beacon to 45.137.21.9 (T1071.001).\n\nSNMP OID 1.3.6.1.4.1.9.9.95.1.2.4.1.3 was queried.\n\n"
+        "Host: grpxmqnrb[.]pwUser-Agent: Mozilla/5.0\n"
+    ),
 }
 
 
@@ -33,11 +36,12 @@ def test_real_run_counts_candidates_unlocatable_iocs_flags_and_timing(tmp_path: 
         rows = {row[0]: dict(zip(real_run.SUMMARY_HEADERS, row, strict=True)) for row in csv.reader(stream)}
     total = rows["tất cả"]
     assert total["sha256 khớp manifest"] == "2/2" and total["mã ATT&CK viết sẵn"] == "1"
-    # Regex cắt IPv4 ra từ giữa OID: không phải token trong văn bản gốc, lớp đối chiếu C3 loại hết.
+    # OID không còn sinh IPv4 (R1); dòng HTTP bị dính ("pwUser-Agent") vẫn cho tên miền không phải token
+    # trong văn bản gốc, và lớp đối chiếu C3 loại hết.
     assert total["IOC không có trong văn bản"] == f"{total['đối chiếu C3 loại']}/{total['ứng viên IOC']}"
     assert int(total["đối chiếu C3 loại"]) >= 1
-    # Đoạn có ký tự vô hình bị gắn cờ nhầm: gia-mao.example chỉ ở đoạn đó nên C3 sẽ cách ly.
-    assert (rows["vi"]["đoạn bị gắn cờ/tổng đoạn"], rows["vi"]["IOC C3 sẽ cách ly"]) == ("1/2", "1")
+    # Đoạn chỉ có ký tự vô hình: vẫn gắn cờ nhưng không cách ly gia-mao.example (R1).
+    assert (rows["vi"]["đoạn bị gắn cờ/tổng đoạn"], rows["vi"]["IOC C3 sẽ cách ly"]) == ("1/2", "0")
     assert total["nguồn số liệu"] == "THẬT"
     log = json.loads((out / "run_log.json").read_text(encoding="utf-8"))
     assert log["corpus"]["documents"] == 2 and log["rounds"] == 2

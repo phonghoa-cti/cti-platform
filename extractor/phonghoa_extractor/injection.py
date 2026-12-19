@@ -69,9 +69,14 @@ def scan(text: str) -> list[Finding]:
     return findings
 
 
+# Ký tự vô hình hay có sẵn trong văn bản web thật (B44: 5/2.230 đoạn của 44 báo cáo, cách ly nhầm
+# IOC): vẫn gắn cờ trong scan(), nhưng một mình nó không làm đoạn bị cách ly.
+FLAG_ONLY_RULES = frozenset({"ky_tu_an"})
+
+
 def sanitize(text: str) -> tuple[str, list[str]]:
     """Tách đoạn bị gắn cờ ra khỏi văn bản; trả (văn bản sạch, các đoạn bị cách ly)."""
-    flagged = {finding.paragraph for finding in scan(text)}
+    flagged = {finding.paragraph for finding in scan(text) if finding.rule not in FLAG_ONLY_RULES}
     kept, quarantined = [], []
     for i, paragraph in enumerate(split_paragraphs(text), start=1):
         (quarantined if i in flagged else kept).append(paragraph)
