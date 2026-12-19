@@ -538,7 +538,7 @@ Cần ghi phiên bản model, prompt, temperature, catalog, snapshot, chi phí/t
 
 ### 3.8.1. Kiến trúc giao diện và API
 
-Portal tiếng Việt hỗ trợ SME; FastAPI cung cấp hợp đồng nghiệp vụ, frontend trình bày trạng thái và không tự quyết quyền.
+Portal tiếng Việt hỗ trợ SME theo đặc tả W00–W05 [E10]; FastAPI cung cấp hợp đồng nghiệp vụ, frontend trình bày trạng thái và không tự quyết quyền.
 
 DESIGN.md [E15] định hướng màn hình gọn, rõ trạng thái loading/empty/error, bảo đảm khả năng đọc và không dùng màu làm dấu hiệu duy nhất.
 
