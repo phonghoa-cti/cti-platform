@@ -19,6 +19,9 @@ import pytest
 
 from phonghoa_extractor import store
 from phonghoa_extractor.drafts import build_regex_draft
+from portal_api.feeds.import_cves import import_snapshot
+from portal_api.tests.test_import_cves import NOW as FEED_NOW
+from portal_api.tests.test_import_cves import fetch as fetch_feed
 from tools.local_integration.runner import LocalRun, seed_ingest_fixture
 from tools.local_integration.tests import run_ingest_browser_stix as harness_module
 from tools.local_integration.tests.run_ingest_browser_stix import (
@@ -824,6 +827,19 @@ def test_w03_scenarios_opt_in_cves_and_technology_on_one_database(
             assert body["view"] == view
             assert body["source"]["kind"] == "synthetic"
             assert body["summary"]["matched_cves"] >= 12
+
+
+def test_w03_it_cve_feed_attaches_status_store_for_status_view(tmp_path: Path) -> None:
+    feed = tmp_path / "cve-feed.json"
+    import_snapshot(feed, 7, fetch_feed, FEED_NOW)
+    with LocalRun("w03-it", duration_seconds=20, start_ui=False, cve_feed_path=feed) as run:
+        response = httpx.get(f"{run.url}/api/cves/status-view", timeout=5)
+        assert response.status_code == 200
+        body = response.json()
+        assert body["source"]["kind"] == "imported"
+        assert body["summary"]["matched_cves"] == 2
+        assert run.cve_status_store is not None
+        assert run.cve_status_store.path == run.technology_store.path == run.db_path
 
 
 def test_non_w03_scenario_keeps_cve_fixture_disabled() -> None:

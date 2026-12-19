@@ -100,12 +100,18 @@ cd portal/web && npx next start -H 127.0.0.1 -p 3002   # giao diện; chưa có 
 
 **Bước 3 — terminal thứ hai: chạy API và gateway trên ảnh chụp thật:**
 ```bash
-make demo-portal                       # vai analyst, ảnh chụp data/f07-snapshot.json
+make demo-portal                       # vai analyst, ảnh chụp data/f07-snapshot.json, CVE data/cve-feed.json
 make demo-portal VAI=it                # xem như nhân viên IT: không thấy nguồn/quan hệ AMBER/RED
 make demo-portal SNAPSHOT=data/smoke-e2e/f07-snapshot.json   # dùng ảnh chụp do make smoke-e2e ghi
+make demo-portal CVE_FEED=data/cve-feed-khac.json            # snapshot KEV/NVD khác
 ```
-`make demo-portal` gọi `.venv/bin/python scripts/chay_portal.py --snapshot ... --vai ...`. Trên Windows gọi
-thẳng: `.venv\Scripts\python.exe scripts\chay_portal.py --snapshot data\f07-snapshot.json`. Tham số thêm khi gọi
+`data/cve-feed.json` là snapshot KEV/NVD do `python -m portal_api.feeds.import_cves` ghi (mục 4.9.2 của quyển).
+Thiếu hoặc hỏng tệp này thì demo từ chối khởi động. Gọi thẳng script mà bỏ `--cve-feed` thì demo vẫn chạy, nhưng
+`/lo-hong` và `/tong-quan` báo lỗ hổng chưa sẵn sàng.
+
+`make demo-portal` gọi `.venv/bin/python scripts/chay_portal.py --snapshot ... --cve-feed ... --vai ...`. Trên
+Windows gọi thẳng: `.venv\Scripts\python.exe scripts\chay_portal.py --snapshot data\f07-snapshot.json --cve-feed
+data\cve-feed.json`. Tham số thêm khi gọi
 thẳng: `--cong` (cổng gateway, mặc định 8790), `--cong-ui` (cổng portal web, mặc định 3002), `--phut` (thời hạn
 phiên, mặc định 120, tối đa 480), `--tuoi-toi-da-gio` (mặc định 24).
 
@@ -113,7 +119,11 @@ Khi thấy dòng `READY http://127.0.0.1:8790 (vai analyst, N IOC, ảnh chụp 
 - `http://127.0.0.1:8790/tra-cuu`: tra cứu IOC (W02); bấm "Làm giàu ngay" để chạy F03;
 - `http://127.0.0.1:8790/bang-dieu-khien`: dashboard F06;
 - `http://127.0.0.1:8790/xuat-du-lieu`: tải blocklist, luật Suricata/Sigma (F07);
-- `http://127.0.0.1:8790/tai-san`: thêm tài sản của doanh nghiệp (W04), IOC trùng tài sản không bị xuất.
+- `http://127.0.0.1:8790/tai-san`: thêm tài sản của doanh nghiệp (W04), IOC trùng tài sản không bị xuất; tab
+  Công nghệ khai báo nhà cung cấp/sản phẩm;
+- `http://127.0.0.1:8790/lo-hong` và `/tong-quan`: CVE khớp công nghệ đã khai báo (W03). Phiên demo mới chưa có
+  công nghệ nào nên danh sách rỗng; thêm ví dụ "Fortinet / FortiOS" ở tab Công nghệ rồi tải lại trang;
+- `http://127.0.0.1:8790/duyet`: hàng chờ duyệt bản nháp; phiên demo mới có hàng chờ rỗng.
 
 Phải gõ đúng `127.0.0.1`. Gõ `localhost` thì gateway từ chối (400 `invalid_host`).
 
@@ -133,23 +143,24 @@ export PHONGHOA_ENRICH_DB=$PWD/data/enrich-cache.sqlite    # giữ cache giữa 
 IOC mang TLP:AMBER/RED không bao giờ được gửi ra ngoài, kể cả khi đã bật.
 
 **Dừng:**
-1. Terminal thứ hai: `Ctrl+C`. Script in `STOPPED`, dừng API và gateway, xóa thư mục tạm (nháp, tài sản và cache
-   làm giàu mặc định của phiên demo đều mất). Hết `--phut` phút script cũng tự dừng như vậy.
+1. Terminal thứ hai: `Ctrl+C`. Script in `STOPPED`, dừng API và gateway, xóa thư mục tạm (nháp, tài sản, công nghệ,
+   trạng thái CVE và cache làm giàu mặc định của phiên demo đều mất). Hết `--phut` phút script cũng tự dừng như vậy.
 2. Terminal thứ nhất: `Ctrl+C` để dừng portal web.
 
 Script không đụng stack Docker/OpenCTI; dừng demo không ảnh hưởng lab.
 
 **Tự kiểm ngoại tuyến (không cần lab):**
 ```bash
-make smoke-demo-portal   # dựng API + gateway thật trên ảnh chụp GIẢ LẬP, gọi tra cứu/dashboard/blocklist/làm giàu
+make smoke-demo-portal   # dựng API + gateway thật trên ảnh chụp và CVE GIẢ LẬP, gọi route của mọi trang
 ```
-Kết quả đạt: năm dòng `PASS ...` (có dòng "gọi thẳng API không JWT HTTP 401") và dòng cuối `SMOKE PASS`.
+Kết quả đạt: mười dòng `PASS ...` (duyệt, tài sản, công nghệ, CVE, trạng thái CVE, tra cứu, dashboard, blocklist,
+làm giàu, và "gọi thẳng API không JWT HTTP 401") rồi dòng cuối `SMOKE PASS`.
 
 Giới hạn hiện tại:
 - Theo thiết kế, ảnh chụp F07 chỉ chứa IOC TLP:CLEAR/GREEN (scheduler bỏ IOC AMBER/RED khi đồng bộ). Vì vậy trên
   demo, vai analyst cũng không thấy IOC AMBER/RED; chỉ quan hệ (mã độc, nhóm, kỹ thuật) có thể mang AMBER. Muốn xem
   IOC AMBER/RED thì vào thẳng OpenCTI.
-- Khối CVE trên dashboard hiện "chưa sẵn sàng" vì demo chưa nối nguồn CVE W03.
+- Khối CVE trên dashboard chỉ đếm CVE khớp công nghệ đã khai báo trong phiên demo.
 - Nhãn đầu trang `/tra-cuu` lấy theo header `X-Phonghoa-Data-Source` của API: "Ảnh chụp F07 đồng bộ từ OpenCTI" khi
   đọc ảnh chụp, "Dữ liệu tổng hợp cục bộ" khi là fixture. Trước lần tra cứu đầu tiên, nhãn chưa khẳng định nguồn nào.
 

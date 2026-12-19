@@ -25,6 +25,9 @@ def test_smoke_starts_api_and_gateway_and_passes() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.splitlines()[-1] == "SMOKE PASS"
     assert "PASS gọi thẳng API không JWT HTTP 401" in result.stdout
+    for route in chay_portal.PAGE_ROUTES:  # B54: /duyet, /tai-san, /lo-hong không còn 503 trong demo
+        assert f"PASS {route} HTTP 200" in result.stdout
+    assert "HTTP 503" not in result.stdout
 
 
 def test_demo_refuses_to_start_without_usable_snapshot(tmp_path, capsys) -> None:
@@ -36,4 +39,7 @@ def test_demo_refuses_to_start_without_usable_snapshot(tmp_path, capsys) -> None
     assert chay_portal.main([]) == 2
     for path in (tmp_path / "missing.json", stale, corrupt):
         assert chay_portal.main(["--snapshot", str(path), "--cong", "1"]) == 2, path
+    snapshot = chay_portal._shifted_fixture(tmp_path / "f07-snapshot.json")
+    for feed in (tmp_path / "missing-cve.json", corrupt):
+        assert chay_portal.main(["--snapshot", str(snapshot), "--cve-feed", str(feed), "--cong", "1"]) == 2
     assert "READY" not in capsys.readouterr().out
