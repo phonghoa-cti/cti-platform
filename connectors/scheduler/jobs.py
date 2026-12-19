@@ -11,11 +11,13 @@ from connectors.certfr.src.fetch import Fetcher as CertfrFetcher
 from connectors.certfr.src.parse import RELIABILITY as CERTFR_RELIABILITY
 from connectors.certfr.src.parse import SOURCE as CERTFR_SOURCE
 from connectors.certfr.src.parse import parse_feed as parse_certfr
+from connectors.certfr.src.parse import parse_links as certfr_links
 from connectors.common.fetch import NotModified
 from connectors.feodo.src.fetch import Fetcher as FeodoFetcher
 from connectors.feodo.src.parse import RELIABILITY as FEODO_RELIABILITY
 from connectors.feodo.src.parse import SOURCE as FEODO_SOURCE
 from connectors.feodo.src.parse import parse_feed as parse_feodo
+from connectors.feodo.src.parse import parse_links as feodo_links
 from connectors.ipsum.src.fetch import Fetcher as IpsumFetcher
 from connectors.ipsum.src.parse import RELIABILITY as IPSUM_RELIABILITY
 from connectors.ipsum.src.parse import SOURCE as IPSUM_SOURCE
@@ -23,6 +25,7 @@ from connectors.ipsum.src.parse import parse_feed as parse_ipsum
 from connectors.mst.src.fetch import Fetcher as MstFetcher
 from connectors.mst.src.parse import parse_feed as parse_mst
 from connectors.mst.src.to_stix import build_bundle as mst_bundle
+from connectors.scheduler.relations import Link
 from connectors.vsec.src.fetch import Fetcher as VsecFetcher
 from connectors.vsec.src.parse import parse_feed as parse_vsec
 from connectors.vsec.src.to_stix import build_bundle as vsec_bundle
@@ -36,6 +39,7 @@ class Parsed:
     records: int
     sightings: tuple[Sighting, ...] = ()  # góp vào bundle IOC gộp liên nguồn
     bundle: dict[str, Any] | None = None  # bundle riêng của nguồn (tin tức: Report + observable)
+    links: tuple[Link, ...] = ()  # quan hệ nguồn ghi rõ (IOC -> mã độc/nhóm/kỹ thuật), vào bundle gộp
 
 
 @dataclass(frozen=True)
@@ -57,10 +61,10 @@ def _http(fetcher_cls: type) -> Callable[[Validators, Path], tuple[bytes | None,
     return fetch
 
 
-def _iocs(parse_feed: Callable) -> Callable[[bytes, bool], Parsed]:
+def _iocs(parse_feed: Callable, parse_links: Callable | None = None) -> Callable[[bytes, bool], Parsed]:
     def parse(raw: bytes, _synthetic: bool) -> Parsed:
         sightings = parse_feed(raw).sightings
-        return Parsed(len(sightings), sightings)
+        return Parsed(len(sightings), sightings, links=parse_links(raw) if parse_links else ())
 
     return parse
 
@@ -91,8 +95,8 @@ def _cve_parse(raw: bytes, _synthetic: bool) -> Parsed:
 
 
 JOBS: dict[str, Job] = {
-    "feodo": Job(_http(FeodoFetcher), _iocs(parse_feodo), merges=True),
-    "certfr": Job(_http(CertfrFetcher), _iocs(parse_certfr), merges=True),
+    "feodo": Job(_http(FeodoFetcher), _iocs(parse_feodo, feodo_links), merges=True),
+    "certfr": Job(_http(CertfrFetcher), _iocs(parse_certfr, certfr_links), merges=True),
     "ipsum": Job(_http(IpsumFetcher), _iocs(parse_ipsum), merges=True),
     "mst": Job(_http(MstFetcher), _articles(parse_mst, mst_bundle)),
     "vsec": Job(_http(VsecFetcher), _articles(parse_vsec, vsec_bundle)),

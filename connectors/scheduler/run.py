@@ -7,7 +7,8 @@ Chạy thật (chỉ nguồn có terms_confirmed = true trong sources.toml):
 
 Mỗi lần gọi: nguồn nào tới hạn thì chạy, chưa tới hạn thì bỏ qua. Vì vậy cron/Task Scheduler chỉ cần
 gọi lệnh này mỗi 5 phút, hoặc dùng --loop để tự lặp (cho service Docker Compose).
-Kết quả nằm trong <state-dir>/bundles/: merged-iocs.json (Indicator gộp) và bundle riêng từng nguồn.
+Kết quả nằm trong <state-dir>/bundles/: merged-iocs.json (Indicator gộp, kèm Malware/nhóm/kỹ thuật
+và quan hệ `indicates` do nguồn ghi rõ) và bundle riêng từng nguồn.
 Thêm --publish để đẩy merged-iocs.json vào OpenCTI, --sync-snapshot <tệp> để ghi ảnh chụp F07 từ OpenCTI
 (cần OPENCTI_URL, OPENCTI_TOKEN; --dry-run chỉ in sẽ làm gì, không gọi OpenCTI).
 """
@@ -27,6 +28,7 @@ from typing import Any
 
 from connectors.scheduler import opencti
 from connectors.scheduler.jobs import JOBS, SOURCE_RELIABILITY, Job
+from connectors.scheduler.relations import add_links
 from phonghoa_core import Allowlist
 from phonghoa_core.dedup import build_bundle, merge
 
@@ -169,15 +171,18 @@ def _run_source(
 
 
 def _write_merged(sources: Sequence[SourceConfig], jobs: dict[str, Job], state_dir: Path, live: bool) -> None:
-    sightings = []
+    sightings, links = [], []
     for source in sources:
         cache = state_dir / "cache" / f"{source.name}.raw"
         if jobs[source.name].merges and cache.exists():
-            sightings += jobs[source.name].parse(cache.read_bytes(), not live).sightings
+            parsed = jobs[source.name].parse(cache.read_bytes(), not live)
+            sightings += parsed.sightings
+            links += parsed.links
     allowlist = Allowlist.default()
     kept = [s for s in sightings if not allowlist.contains(s.ioc)]
     merged = merge(kept)
-    _atomic_write(state_dir / "bundles" / "merged-iocs.json", _dump(build_bundle(merged, synthetic=not live)))
+    bundle = add_links(build_bundle(merged, synthetic=not live), links, synthetic=not live)
+    _atomic_write(state_dir / "bundles" / "merged-iocs.json", _dump(bundle))
     LOG.info(
         "Gộp liên nguồn: %s bản ghi vào -> %s Indicator (bỏ %s IOC thuộc allowlist)",
         len(kept),

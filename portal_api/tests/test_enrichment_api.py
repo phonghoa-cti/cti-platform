@@ -188,6 +188,30 @@ def test_it_cannot_tell_tlp_blocked_from_no_enrichment_data(
     assert {item["status"] for item in analyst["providers"]} == {"blocked_tlp"}
 
 
+@pytest.mark.parametrize("keys", [KEYS, ("VIRUSTOTAL_API_KEY",)], ids=["all-keys", "some-keys"])
+@pytest.mark.parametrize(
+    ("blocked", "plain"),
+    [(_record("TLP:AMBER"), None), (_mixed_record(), _record("TLP:GREEN"))],
+    ids=["hidden-only", "hidden-and-visible"],
+)
+def test_it_cannot_tell_tlp_blocked_from_no_data_on_repeated_lookups(
+    tmp_path, rsa_keys, monkeypatch, keys, blocked, plain
+):
+    """B48: nhãn "từ cache" của lần tra sau cũng phải giống hệt, không chỉ lần tra đầu."""
+    _enable(monkeypatch, tmp_path, keys=keys, fixtures=_not_found)
+    hidden_client = _client(tmp_path / "a", rsa_keys, record=blocked)
+    plain_client = _client(tmp_path / "b", rsa_keys, record=plain)
+
+    rounds = [(_get(hidden_client, rsa_keys), _get(plain_client, rsa_keys)) for _ in range(3)]
+
+    for hidden, no_data in rounds:
+        assert (hidden.status_code, hidden.content) == (no_data.status_code, no_data.content)
+    cached = [[item["cached"] for item in no_data.json()["providers"]] for _, no_data in rounds]
+    assert not any(cached[0]) and any(cached[1]) and cached[1] == cached[2]  # lần 2, 3 thật sự đọc cache
+    restarted = _client(tmp_path / "c", rsa_keys, record=blocked)  # tiến trình mới, cùng tệp cache
+    assert _get(restarted, rsa_keys).content == rounds[1][1].content
+
+
 def test_allowlisted_ioc_is_not_enriched(tmp_path, rsa_keys, monkeypatch):
     fetched: list[str] = []
     _enable(monkeypatch, tmp_path, fetched=fetched)

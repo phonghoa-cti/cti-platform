@@ -7,7 +7,8 @@ Bật bằng ``PHONGHOA_ENRICH_DB`` (tệp SQLite cache/hạn mức). Thiếu bi
 không coi là lỗi. ``/api/ioc`` giữ nguyên hợp đồng cũ; khối này là route riêng, chỉ gọi khi người dùng bấm.
 
 IOC bị chặn vì TLP: analyst/admin thấy trạng thái ``blocked_tlp``. Vai IT nhận đúng phản hồi của một IOC mà
-nguồn chưa có dữ liệu (hoặc nguồn chưa bật), để không suy ra được là kho có dữ liệu AMBER/RED về IOC đó.
+nguồn chưa có dữ liệu (hoặc nguồn chưa bật), để không suy ra được là kho có dữ liệu AMBER/RED về IOC đó, kể cả
+nhãn "từ cache" khi tra lại trong 24 giờ.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from collections.abc import Callable, Mapping
 
 from fastapi import Depends, FastAPI, Request
 
+from phonghoa_core import Ioc
 from phonghoa_core.enrich import PROVIDERS, Enricher, EnrichStore, ProviderResult, external_confirmations
 from phonghoa_core.enrich.engine import LIVE_ENV
 from portal_api.auth import AccessJwtVerifier, AuthenticationError, AuthenticationUnavailable, Principal
@@ -50,6 +52,8 @@ SEES_TLP_REASON = frozenset({"analyst", "admin"})
 NO_DATA_MESSAGE = "nguồn chưa có dữ liệu về IOC này"
 # Không nêu mức TLP trong thông báo: vai IT không được biết IOC có dữ liệu AMBER/RED ở mức nào.
 BLOCKED_MESSAGE = "Không gửi IOC này ra dịch vụ bên ngoài theo quy tắc TLP"
+# Khóa riêng trong bảng cache để nhớ kết quả trung tính, không đè lên cache thật của provider.
+NEUTRAL_PREFIX = "neutral:"
 MAX_FACTS = 20
 
 
@@ -70,29 +74,35 @@ def _provider_view(item: ProviderResult) -> EnrichmentProviderView:
     )
 
 
-def neutral_result(env: Mapping[str, str]) -> Callable[[ProviderResult], ProviderResult]:
+def neutral_result(
+    env: Mapping[str, str], store: EnrichStore | None = None
+) -> Callable[[ProviderResult, Ioc], ProviderResult]:
     """Kết quả thay cho ``blocked_tlp`` với vai IT: như khi IOC thường gặp nguồn chưa có dữ liệu.
 
-    Lặp lại đúng thứ tự kiểm của ``Enricher._run`` (thiếu khóa, rồi tắt gọi mạng) để nguồn chưa bật vẫn hiện
-    "chưa bật" như mọi IOC khác. Enricher ở đây luôn dựng từ ``env``, nên gọi mạng bật khi và chỉ khi
-    ``PHONGHOA_ENRICH_LIVE=1``.
+    Lặp lại đúng thứ tự kiểm của ``Enricher._run`` (thiếu khóa, rồi tắt gọi mạng, rồi cache) để nguồn chưa bật
+    vẫn hiện "chưa bật" như mọi IOC khác. Enricher ở đây luôn dựng từ ``env``, nên gọi mạng bật khi và chỉ khi
+    ``PHONGHOA_ENRICH_LIVE=1``. Có ``store`` thì nhớ lần trả kết quả trung tính trong cùng bảng cache
+    (cùng hạn 24 giờ): lần tra sau trả "từ cache" y như ``Enricher`` trả cho một kết quả ``not_found`` đã lưu.
     """
-    # ponytail: không giả lập cache/hạn mức; IT bấm lại IOC thường thấy "từ cache", IOC bị chặn thì không.
-    # Cần kín hơn thì nhớ thời điểm trả kết quả trung tính theo IOC trong 24 giờ.
+    # ponytail: không giả lập hạn mức; IOC thường hết hạn mức thì báo rate_limited, IOC bị chặn vẫn not_found.
 
-    def neutral(item: ProviderResult) -> ProviderResult:
+    def neutral(item: ProviderResult, ioc: Ioc) -> ProviderResult:
         key_env = KEY_ENVS.get(item.provider)
         if key_env and not (env.get(key_env) or "").strip():
             return ProviderResult(item.provider, "disabled", message=f"thiếu biến môi trường {key_env}")
         if env.get(LIVE_ENV) != "1":
             return ProviderResult(item.provider, "disabled", message=f"gọi mạng thật đang tắt ({LIVE_ENV}=1)")
+        if store is not None:
+            if store.get(NEUTRAL_PREFIX + item.provider, ioc) is not None:
+                return ProviderResult(item.provider, "not_found", cached=True)
+            store.put(NEUTRAL_PREFIX + item.provider, ioc, "not_found", {})
         return ProviderResult(item.provider, "not_found", message=NO_DATA_MESSAGE)
 
     return neutral
 
 
 def enrichment_view(
-    result: EnrichedLookup, *, mask_blocked: Callable[[ProviderResult], ProviderResult] | None = None
+    result: EnrichedLookup, *, mask_blocked: Callable[[ProviderResult, Ioc], ProviderResult] | None = None
 ) -> IocEnrichmentResponse:
     """Chuyển kết quả ``lookup_enriched`` thành hợp đồng JSON của khối "Làm giàu".
 
@@ -101,7 +111,9 @@ def enrichment_view(
     report = result.enrichment
     results = () if report is None else report.results
     if mask_blocked is not None:
-        results = tuple(mask_blocked(item) if item.status == "blocked_tlp" else item for item in results)
+        results = tuple(
+            mask_blocked(item, report.ioc) if item.status == "blocked_tlp" else item for item in results
+        )
     providers = [_provider_view(item) for item in results]
     if result.response.state == "allowlisted":
         status = "allowlisted"
@@ -138,10 +150,12 @@ def register_enrichment_routes(
 ) -> None:
     """Gắn route làm giàu cho vai it/analyst/admin (cùng quyền với tra cứu W02)."""
     env = os.environ if env is None else env
+    store = None
     if enricher is None and env.get(DB_ENV):
-        enricher = Enricher(EnrichStore(env[DB_ENV]), env=env)
+        store = EnrichStore(env[DB_ENV])
+        enricher = Enricher(store, env=env)
     service = LookupService(lookup_port, asset_store=asset_store, enricher=enricher)
-    mask_for_it = neutral_result(env)
+    mask_for_it = neutral_result(env, store)
 
     @app.middleware("http")
     async def enrichment_headers(request: Request, call_next):
