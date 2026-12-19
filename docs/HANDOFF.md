@@ -1,43 +1,65 @@
-# Bàn giao — trạng thái dự án Phong Hỏa (cập nhật 25/11/2026)
+# Bàn giao — Phong Hỏa (19/12/2026)
 
-Agent hoặc thành viên tiếp quản: đọc file này, rồi `AGENTS.md`, `docs/LUONG-HE-THONG.md`, `docs/PROGRESS.md` và `docs/reports/2026-11-12-stop/README.md`.
+Từ khoảng 02/01/2027 nhóm tự làm tiếp, không còn trợ lý AI. Đóng băng 31/01/2027, nộp 27/02/2027.
+Việc còn lại, ai làm, lệnh và cổng kiểm: [docs/huong-dan/viec-con-lai.md](huong-dan/viec-con-lai.md).
+Đọc thêm: `AGENTS.md`, `docs/LUONG-HE-THONG.md`, `thesis/README.md`.
 
-## Tổng quan mốc hiện tại
-- **25/11/2026:** Toàn bộ 4 nhánh phát triển tính đến lúc tạm dừng 12/11/2026 đã được tích hợp và gộp vào nhánh `main` qua PR `#47` (`2e74d8d`), kèm sửa lỗi đồng thời trong `store.py` và tương thích Linux CI (CI GitHub Actions đã xanh cả `python` và `secrets`).
-- **Tình trạng sản phẩm:** Đã có nhiều luồng chạy và kiểm thử **cục bộ / ngoại tuyến** (dữ liệu tổng hợp); chưa hoàn thành toàn bộ MVP và chưa chạy trên lab OpenCTI / dữ liệu thật.
+## Tình trạng tính năng (kiểm trên mã `main` ngày 19/12/2026)
+| Mã | Đã có | Chưa có / giới hạn |
+|---|---|---|
+| F01 Thu thập | `connectors/scheduler`: lịch, khóa, ETag, backoff; nguồn Feodo, CERT-FR, IPsum (IOC), MST, VSEC (tin Việt), CVE. Đã chạy live và đẩy vào OpenCTI lab | Mới 3 feed IOC (yêu cầu ≥5; URLhaus/ThreatFox/OTX cần khóa). MST/VSEC mới chạy fixture. Chưa chạy cron nhiều ngày |
+| F02 Chuẩn hóa, khử trùng | `core/phonghoa_core` (`ioc.py`, `dedup.py`), ID tất định, gộp liên nguồn | — |
+| F03 Làm giàu | `core/phonghoa_core/enrich`: rdap, geoip, virustotal, abuseipdb, shodan; cache, hạn mức, chặn TLP; khối trên `/tra-cuu` | Chưa chạy với khóa API thật |
+| F04 Chấm điểm | `scoring.py`: điểm 0–100, suy giảm, allowlist | `penalize_false_positive` có hàm nhưng chưa nối vào luồng nào |
+| F05 Tra cứu, API | `GET /api/ioc`, hậu kiểm TLP theo vai | Chỉ có adapter fixture (`tools/local_integration/w02_fixture.py`); chưa có adapter đọc OpenCTI/ảnh chụp; chưa giới hạn 60 lượt/phút; chưa tra theo lô |
+| F06 Bảng điều khiển | `GET /api/dashboard`, `/bang-dieu-khien`; đọc ảnh chụp F07; khối mã độc/nhóm/kỹ thuật (cửa sổ 30 ngày) | Quan hệ mã độc, heatmap mới kiểm trên fixture, chưa kiểm trên OpenCTI thật |
+| F07 Xuất | Blocklist TXT/CSV, Suricata, Sigma, TAXII 2.1 chỉ đọc, `/xuat-du-lieu`; lab xuất 4.290 IOC | Chưa chạy `suricata -T`, `sigma check`; chưa thử service token Cloudflare thật; TAXII chưa có manifest/versions |
+| F08 Phân quyền, TLP | `portal_api/auth.py`: JWT Cloudflare Access, vai it/analyst/admin/export, chặn TLP:AMBER/RED với IT | Chưa cấu hình Cloudflare Access, HTTPS, JWKS thật |
+| W01 `/tong-quan` | Trang chỉ đọc `/api/cves`, có bản `/mau` | Chưa có số IOC theo thời gian, Wazuh, top ATT&CK |
+| W02 `/tra-cuu` | Tra cứu + làm giàu, bản `/mau` | Phụ thuộc giới hạn F05 |
+| W03 `/lo-hong` | CVE theo công nghệ, KEV/EPSS, trạng thái xử lý, `status-view` | Chỉ khớp tên sản phẩm, chưa xét phiên bản |
+| W04 `/tai-san` | Domain/CIDR, công nghệ, CSV | — |
+| W05 `/duyet` | Duyệt/từ chối nháp, audit bất biến, xuất STIX 2.1 | Chưa nhập bundle vào OpenCTI |
+| A01 Trợ lý | `mcp-server/phonghoa_mcp` (8 công cụ chỉ đọc, có `OpenCtiSource`), `mcp-server/hermes_bot` (bot Telegram Python riêng) | Mặc định fixture; chưa chạy Telegram hay OpenCTI thật; không phải Hermes Agent upstream |
+| X01 Extractor | `extractor/`: C1 regex (số thật trên 44 bài và AnnoCTR), C2–C4 qua adapter LLM, kiểm bằng chứng, chống injection, bộ đánh giá chương 4 | Chưa có LLM nên C2–C4 "không khả dụng"; corpus chưa có nhãn gold |
+
+Đã cắt khỏi phạm vi: F12 (Wazuh), F13, F16, F17, phần còn lại F18.
 
 ## Quyết định đã chốt
-| Chủ đề | Quyết định | Nguồn |
-|---|---|---|
-| Hướng làm | OpenCTI làm lõi; nhóm viết connector, AI extractor, MCP + Hermes, portal | ADR 0001 |
-| Portal | Next.js + Tailwind + shadcn/ui; API FastAPI; SQLite; Cloudflare Access (chờ nhóm duyệt) | ADR 0002, W00 |
-| Giao diện | SOC console tối, IBM Plex, lưới 8 px | DESIGN.md, mockup |
-| Agent trong sản phẩm | Hermes qua Telegram, chỉ đọc + đề xuất, người duyệt mọi hành động | A01 |
-| Paperclip | Chỉ thử cho quy trình dev sau MVP, không vào sản phẩm | ADR 0003 |
-| Hạ tầng | Ubuntu i3 16 GB chạy OpenCTI (1 worker, tắt XTM One); laptop 32 GB chạy lab Wazuh/Windows/Kali | deploy/, hướng dẫn 03–04 |
+- OpenCTI CE làm lõi, không dùng mã Enterprise (ADR 0001, 0018).
+- Làm giàu: VirusTotal ≥3 engine, AbuseIPDB ≥75, tính như một nguồn độ tin C = 0,6.
+- Admiralty B cho Feodo và CERT-FR.
+- Ngưỡng xuất mặc định 60 (chỉnh 20–100); mức 20 chỉ dùng trên lab và trong test.
+- F07 fail-closed khi không ghi được audit. TAXII do portal tự cung cấp, không dùng TAXII của OpenCTI.
+- Cửa sổ 30 ngày của khối mã độc/heatmap giữ nguyên.
+- Corpus 44 bài (22 vi, 22 en); AnnoCTR chỉ chấm TTP; chỉ commit nhãn gold, không commit văn bản bài.
+- Trợ lý chỉ đọc và đề xuất; mọi hành động do người duyệt ở W05.
 
-## Đã có trên `main` (kiểm thử cục bộ)
-- **Lõi (`core/phonghoa_core`):** chuẩn hóa IOC, trích regex, chấm điểm 0–100, allowlist.
-- **AI Extractor (`extractor/`):**
-  - Quét prompt injection, bọc dữ liệu (`wrap_as_data`), đối chiếu bằng chứng, kiểm mã ATT&CK, tính P/R/F1.
-  - Adapter C2–C4 ngoại tuyến, catalog MITRE ATT&CK (hỗ trợ snapshot v20.1 local), evaluator/reporter C1–C4, kiểm định gold-pilot.
-  - Nạp file TXT/PDF cục bộ (`local_ingest`) và hàng đợi SQLite có provenance (`ingest_queue`, schema v3).
-  - Xuất STIX 2.1 từ bản đã duyệt (`stix_export`), kiểm chuẩn `stix2-validator`.
-- **Portal (`portal/web/` & `portal_api/`):**
-  - W05: duyệt/từ chối nháp, chọn IOC, audit bất biến.
-  - W02: tra cứu IOC (`/tra-cuu`, `/tra-cuu/mau`).
-  - W04: quản lý tài sản domain/CIDR & công nghệ (`/tai-san`, `/tai-san/mau`).
-  - W03-R & W03-S1: danh sách CVE liên quan công nghệ, lọc KEV, cập nhật trạng thái/ghi chú/lịch sử (`/lo-hong`, `/lo-hong/mau`).
-  - W03-S2: `GET /api/cves/status-view` lọc trạng thái & bộ đếm tổng hợp; giao diện `/lo-hong` đã gọi endpoint này (B12), `/lo-hong/mau` dùng fixture.
-- **Connector và MCP:** `connectors/mst`, `connectors/vsec` (RSS/HTML tiếng Việt → STIX 2.1 ứng viên), `connectors/playbook` (luật cảnh báo ngoại tuyến); `mcp-server/phonghoa_mcp` (MCP chỉ đọc) và `mcp-server/hermes_bot` (Telegram). Test bằng fixture/mock, live mặc định tắt.
-- **Tích hợp cục bộ (`tools/local_integration/`):** gateway Node.js + harness Python chạy các ma trận HTTP/SQLite/JWT giả lập.
-- **Chuẩn bị lab (`deploy/demo/`):** cấu hình compose ghim digest và fixture mẫu cho OpenCTI.
+## Chạy nhanh
+**Cổng test** (thư mục gốc repo, đã cài các tệp `*.lock` như `.github/workflows/ci.yml`):
+```bash
+ruff check . && ruff format --check .
+python -m pytest -q
+cd portal/web && npm ci && npx vitest run --maxWorkers=2 && npx tsc --noEmit && npx eslint . && npm run build
+```
+**Demo không cần lab** (dữ liệu giả lập): trong `portal/web` chạy `npm run dev -- --port 3002`, mở
+`/duyet/mau`, `/bang-dieu-khien/mau`, `/tra-cuu/mau`, `/xuat-du-lieu`. Gom feed bằng fixture:
+`PYTHONPATH=core python -m connectors.scheduler.run --state-dir data/scheduler`.
+Kịch bản demo từng bước nằm trong bộ bảo vệ (thư mục `BAO_VE`, ngoài repo).
 
-## Việc tiếp theo khi tiếp tục phát triển
-1. **Hạ tầng & Lab:** dựng OpenCTI thật trên máy Ubuntu (`docs/huong-dan/00-viec-2-cai-opencti.md`), chạy thử connector MITRE / AlienVault OTX (`deploy/demo/`), đo RAM thực tế.
-2. **AI & Dataset thật:** gán nhãn corpus báo cáo thật bởi 2 người độc lập, nối LLM API thật (chặn TLP:AMBER/RED).
-3. **Còn chưa triển khai / chưa kiểm thật:** connector nguồn Việt Nam (MST, VSEC) và `mcp-server/` + bot Hermes (A01) đã có mã nhưng mới chạy ngoại tuyến; trang tổng quan W01 và xuất CSV W04 đã có (PROGRESS B13) nhưng W01 chưa đủ tiêu chí; còn thiếu Cloudflare Access/HTTPS thật và quyển `thesis/` (chỉ có `.gitkeep`).
+**Lab OpenCTI** (Ubuntu/WSL, cần `deploy/demo/.env` sao từ `.env.example`), chi tiết ở
+[chay-lab-dau-cuoi.md](huong-dan/chay-lab-dau-cuoi.md):
+```bash
+make config && make up      # bật OpenCTI + MITRE + CISA KEV, chờ 2–5 phút
+make smoke                  # 8 mục, không ghi dữ liệu
+make smoke-e2e              # GHI dữ liệu vào OpenCTI lab
+docker compose --env-file deploy/demo/.env -f deploy/demo/compose.yml -f deploy/demo/compose.mitre.yml -f deploy/demo/compose.kev.yml stop
+```
 
-## Lưu ý kỹ thuật
-- Mã CVE, điểm EPSS/CVSS, quốc gia/ASN trong mockup và các ma trận cục bộ đều là dữ liệu minh họa tổng hợp.
-- Chi tiết lịch sử 52 nhánh trước khi gộp `main` xem tại `docs/reports/2026-11-12/README.md` và `docs/reports/2026-11-12-stop/README.md`.
+## KHÔNG được làm
+- Không `docker compose down -v`, `docker volume rm`, `docker system prune --volumes`: mất toàn bộ dữ liệu OpenCTI.
+- Không commit, in hay dán `.env`, token, khóa API. Khóa chỉ đặt qua biến môi trường.
+- Không gửi dữ liệu TLP:AMBER/RED ra ngoài máy (LLM cloud, Telegram, xuất F07). Không gỡ cổng chặn TLP.
+- Không commit văn bản bài báo của corpus hay bảng gán nhãn CSV (bản quyền của nguồn). Repo công khai.
+- Không đổi prompt, model hay ngưỡng sau khi đã xem số trên split `test`.
+- Không ghi số dự kiến vào quyển như kết quả đã đạt; chỗ chưa có số giữ marker.
