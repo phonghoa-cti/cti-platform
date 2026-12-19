@@ -1,5 +1,38 @@
 # Đánh giá extractor C1/C2/C3/C4 ngoại tuyến
 
+## Chạy lại toàn bộ chương 4 (một lệnh) — hướng dẫn cho nhóm
+
+Lệnh dưới đây tạo đủ bảng số, CSV, biểu đồ F1 và nhật ký tái lập. Chạy từ thư mục gốc repo, trong `.venv`.
+
+```powershell
+# 1. Dữ liệu đang có trong repo (6 báo cáo tổng hợp → mọi bảng mang nhãn GIẢ LẬP)
+python extractor/eval/chapter4.py --dataset extractor/dataset/synthetic-smoke `
+  --out extractor/eval/results/2026-12-19-synthetic-smoke
+
+# 2. Corpus gold thật của nhóm (định dạng gold-pilot-v1, cần snapshot + pin ATT&CK đã ghim)
+python extractor/eval/chapter4.py --dataset ..\data-corpus\gold --split test `
+  --attack-snapshot <enterprise-attack-20.1.json> --attack-pin extractor/tests/fixtures/attack_official/official-pin.json `
+  --out extractor/eval/results/<ngày>-gold-test --sus-responses extractor/eval/sus/responses.csv
+```
+
+- **Bật LLM thật (C2–C4):** trước lệnh, đặt `$env:PHONGHOA_AI_BASE_URL="http://127.0.0.1:11434/v1"` và
+  `$env:PHONGHOA_AI_MODEL="qwen2.5:7b"` (Ollama chạy trên máy). Không đặt thì C2–C4 ghi "không khả dụng", không
+  có số giả. Dữ liệu TLP:AMBER/RED bị chặn nếu endpoint không phải máy cục bộ.
+- **C4** cần thêm `--attack-snapshot` và `--attack-pin` (catalog ATT&CK đã ghim SHA-256).
+- **Gold:** mỗi record dùng annotation `adjudicated` nếu có, không thì annotation duy nhất; record có hai người
+  gán mà chưa phân xử bị bỏ qua và ghi tên trong `report.md`.
+- **SUS:** phát phiếu `sus/sus-form-vi.md`, nhập vào CSV theo `sus/responses-template.csv`, rồi thêm
+  `--sus-responses`. Tính riêng: `python extractor/eval/sus.py --responses <csv>`.
+- **Đầu ra** (thư mục `--out`, phải trống hoặc thêm `--overwrite`): `report.md` (đọc trước), `summary.*`,
+  `ioc_by_type.*`, `injection.*`, `sus.*`, `f1_by_config.svg`, `results.json` (chi tiết từng báo cáo),
+  `run_log.json` (commit, lệnh, sha256 dữ liệu, prompt, model, nhiệt độ, seed).
+- **Đọc nhãn:** cột "nguồn số liệu" = GIẢ LẬP khi dữ liệu tổng hợp hoặc model giả lập. Chỉ đưa số THẬT vào kết
+  luận chương 4. Định nghĩa metric ở cuối `report.md` và trong `docs/specs/X01-eval-chapter4.md`.
+- **Lỗi thường gặp:** `gold-pilot-v1 không hợp lệ: invalid_raw` = raw bị sửa sau khi gán nhãn (sha256 lệch);
+  `cần --attack-snapshot` = dataset gold-pilot mà thiếu catalog; thư mục `--out` đã có dữ liệu.
+
+## Các runner cũ (artifact hợp đồng X01)
+
 Evaluator chạy trên `synthetic-smoke` gồm sáu văn bản tự tạo. C1 dùng regex hiện có; C2/C3 dùng
 `ScriptedProvider` và fixture tổng hợp trong `fixtures/c2c3`. Không có model thật, mạng, key, SQLite, OpenCTI
 hoặc W05.
