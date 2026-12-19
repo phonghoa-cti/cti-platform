@@ -71,7 +71,7 @@ Bảng 2.2 phân loại các nguồn theo mức minh chứng tại ngày 19/12/2
 | VSEC (vsec.com.vn) | Tin tiếng Việt, trang HTML | Connector của nhóm | Chỉ fixture, chưa chạy live |
 | Feodo Tracker (abuse.ch) | IOC: IP máy chủ điều khiển botnet | Connector của nhóm, bộ lập lịch 30 phút | Chạy live 19/12/2026: 5 IP [E6] |
 | CERT-FR, feed MISP công khai | IOC: IP, domain, URL, hash | Connector của nhóm, bộ lập lịch 6 giờ | Chạy live 19/12/2026: 791 IOC từ 10 sự kiện [E6] |
-| IPsum (stamparm) | IOC: IP có mặt trên ít nhất 5 blacklist công khai, cập nhật hằng ngày | Connector của nhóm, bộ lập lịch 6 giờ (mã tích hợp lab) | Chạy trên lab 19/12/2026: 4.290 IP [E6] |
+| IPsum (stamparm) | IOC: IP có mặt trên ít nhất 5 blacklist công khai, cập nhật hằng ngày | Connector của nhóm, bộ lập lịch 6 giờ | Chạy trên lab 19/12/2026: 4.290 IP [E6] |
 | OTX, URLhaus, ThreatFox | IOC | Cần khóa API hoặc Auth-Key | Chưa chạy; chờ nhóm đăng ký tài khoản |
 
 *Bảng 2.2 — Nguồn dữ liệu đã khai thác hoặc dự kiến, theo mức minh chứng.*

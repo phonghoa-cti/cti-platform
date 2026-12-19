@@ -59,7 +59,7 @@ docker compose --env-file .env -f compose.yml config --quiet
 docker compose --env-file .env -f compose.yml -f compose.mitre.yml config --quiet
 ```
 
-Sau khi kiểm cấu hình, khởi động lõi, chờ các dịch vụ ở trạng thái khỏe rồi mới bật connector MITRE theo trình tự nghiệm thu trong `deploy/demo/README.md`. OpenCTI chỉ mở cổng trên địa chỉ loopback. Bộ smoke test tám mục chạy bằng `scripts/smoke_opencti.sh`. Cấu hình connector CISA KEV dùng trên lab được bổ sung vào `deploy/demo` cùng mã tích hợp lab đang chờ gộp; hướng dẫn chạy đầu-cuối nằm trong `docs/huong-dan/chay-lab-dau-cuoi.md` của mã này [E6]. [CẦN KIỂM] Cần chạy lại toàn bộ hướng dẫn trên một máy Ubuntu sạch trước khi nộp.
+Sau khi kiểm cấu hình, khởi động lõi, chờ các dịch vụ ở trạng thái khỏe rồi mới bật connector MITRE theo trình tự nghiệm thu trong `deploy/demo/README.md`. OpenCTI chỉ mở cổng trên địa chỉ loopback. Bộ smoke test tám mục chạy bằng `scripts/smoke_opencti.sh`. Cấu hình connector CISA KEV dùng trên lab nằm ở `deploy/demo/compose.kev.yml`; hướng dẫn chạy đầu-cuối nằm trong `docs/huong-dan/chay-lab-dau-cuoi.md`. [CẦN KIỂM] Cần chạy lại toàn bộ hướng dẫn trên một máy Ubuntu sạch trước khi nộp.
 
 ### A.5. Nạp ảnh chụp CVE thật
 

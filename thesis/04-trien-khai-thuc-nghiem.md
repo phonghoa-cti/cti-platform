@@ -2,9 +2,9 @@
 
 Chương 3 trình bày thiết kế hệ thống; chương này mô tả cách nhóm chuyển thiết kế thành mã nguồn và kiểm chứng từng lát cắt, sau đó trình bày thiết lập và kết quả thực nghiệm. Đối với một doanh nghiệp vừa và nhỏ (SME), lợi ích hướng tới là giúp nhân viên IT tra cứu dấu hiệu nghi vấn, nhận biết lỗ hổng cần xem xét, tập hợp bằng chứng và chuyển người có thẩm quyền quyết định, thay vì phải tự đọc nhiều báo cáo rời rạc. Hệ thống không tự động chặn địa chỉ mạng, không tự vá lỗ hổng và không thay thế chuyên viên phân tích.
 
-**Mốc đối chiếu: 19/12/2026.** Chương mô tả mã nguồn trên nhánh chính của kho mã [E5] tại mốc này. Số liệu kiểm thử lấy từ lần chạy lại toàn bộ bộ test trên nhánh chính ngày 19/12/2026 và từ các biên bản vận hành, nghiệm thu [E6]; các mốc lịch sử lấy từ nhật ký tiến độ [E7]. Riêng luồng đầu-cuối trên lab (mục 4.11.7) và nguồn IPsum chạy bằng mã tích hợp lab đang chờ gộp vào nhánh chính; các số này lấy từ biên bản chạy lab ngày 19/12/2026 [E6].
+**Mốc đối chiếu: 19/12/2026.** Chương mô tả mã nguồn trên nhánh chính của kho mã [E5] tại mốc này. Số liệu kiểm thử lấy từ lần chạy lại toàn bộ bộ test trên nhánh chính ngày 19/12/2026 và từ các biên bản vận hành, nghiệm thu [E6]; các mốc lịch sử lấy từ nhật ký tiến độ [E7]. Số liệu luồng đầu-cuối trên lab (mục 4.11.7) lấy từ biên bản chạy lab ngày 19/12/2026 [E6].
 
-Phần đã hiện thực gồm thư viện xử lý IOC (Indicator of Compromise — dấu hiệu có thể liên quan đến xâm nhập) kèm làm giàu và gộp IOC liên nguồn, extractor (bộ trích thông tin từ báo cáo), bộ lập lịch thu thập với hai feed IOC quốc tế và hai connector tin tiếng Việt, portal nghiệp vụ có bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram chạy với dữ liệu giả lập, các lát cắt mở rộng F19–F22, bộ dữ liệu đánh giá và bộ máy đánh giá chương 4. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV; portal đã hiển thị ảnh chụp CVE thật nạp từ CISA KEV và NVD; hai feed IOC Feodo Tracker và CERT-FR đã được tải thật một lần; luồng đầu-cuối trên lab, từ feed IOC qua OpenCTI tới blocklist và TAXII, đã chạy đạt một lần với thêm nguồn IPsum cập nhật hằng ngày (mục 4.11.7). Phần AI vẫn dùng phản hồi mô phỏng; dữ liệu nghiệp vụ (tài sản, vai trò, bản nháp) là giả lập. Việc đối chiếu catalog MITRE ATT&CK chính thức trong extractor là kiểm dữ liệu tham chiếu ngoại tuyến, không phải kiểm mô hình AI bằng báo cáo thật. Chưa có LLM thật [CHỜ LLM] và chưa có nhãn gold do nhóm gán cho phần IOC của corpus [CHỜ NHÓM].
+Phần đã hiện thực gồm thư viện xử lý IOC (Indicator of Compromise — dấu hiệu có thể liên quan đến xâm nhập) kèm làm giàu và gộp IOC liên nguồn, extractor (bộ trích thông tin từ báo cáo), bộ lập lịch thu thập với ba feed IOC quốc tế và hai connector tin tiếng Việt, portal nghiệp vụ có bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram chạy với dữ liệu giả lập, các lát cắt mở rộng F19–F22, bộ dữ liệu đánh giá và bộ máy đánh giá chương 4. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV; portal đã hiển thị ảnh chụp CVE thật nạp từ CISA KEV và NVD; hai feed IOC Feodo Tracker và CERT-FR đã được tải thật một lần; luồng đầu-cuối trên lab, từ feed IOC qua OpenCTI tới blocklist và TAXII, đã chạy đạt một lần với thêm nguồn IPsum cập nhật hằng ngày (mục 4.11.7). Phần AI vẫn dùng phản hồi mô phỏng; dữ liệu nghiệp vụ (tài sản, vai trò, bản nháp) là giả lập. Việc đối chiếu catalog MITRE ATT&CK chính thức trong extractor là kiểm dữ liệu tham chiếu ngoại tuyến, không phải kiểm mô hình AI bằng báo cáo thật. Chưa có LLM thật [CHỜ LLM] và chưa có nhãn gold do nhóm gán cho phần IOC của corpus [CHỜ NHÓM].
 
 ## 4.1. Môi trường, tổ chức mã nguồn và phạm vi triển khai
 
@@ -185,13 +185,13 @@ Bộ lập lịch connectors/scheduler chỉ dùng thư viện chuẩn của Pyt
 | abuse.ch Feodo Tracker [26] | JSON, IP máy chủ điều khiển botnet | 30 phút | CC0 theo điều khoản của abuse.ch | Bật |
 | CERT-FR (ANSSI), feed MISP công khai [27] | JSON MISP: IP, domain, URL, hash | 6 giờ, tối đa 10 sự kiện mới mỗi lượt | IOC gắn TLP:CLEAR, được phân phối tự do | Bật |
 | CISA KEV và NVD | JSON CVE | 24 giờ | CC0 (KEV); công khai kèm thông báo NVD | Bật |
-| IPsum (stamparm) | TXT, IP có mặt trên ít nhất 5 blacklist công khai | 6 giờ | The Unlicense | Bật (mã tích hợp lab, chờ gộp) |
+| IPsum (stamparm) | TXT, IP có mặt trên ít nhất 5 blacklist công khai | 6 giờ | The Unlicense | Bật |
 | MST, VSEC | RSS, HTML tin tức | 60 phút | Chưa xác nhận quyền lưu và chia sẻ | Tắt |
 | MITRE ATT&CK | Connector chính thức của OpenCTI | Theo cấu hình lab | Điều khoản ATT&CK | Theo lab |
 
 *Bảng 4.5 — Các nguồn trong bộ lập lịch tại ngày 19/12/2026, theo đặc tả F01 [E9] và biên bản chạy lab [E6].*
 
-Theo cách đếm của đặc tả F01, các nguồn chạy live mặc định gồm Feodo Tracker, CERT-FR, CISA KEV, NVD và MITRE ATT&CK, tức năm nguồn. Tuy nhiên đề cương quy định ATT&CK, NVD và KEV là dữ liệu ngữ cảnh, không tính là feed IOC (mục 3.2.1), nên số feed IOC chạy được trên nhánh chính hiện mới là hai, và là ba khi tính IPsum. IPsum được chọn vì miễn phí, không cần tài khoản, cập nhật hằng ngày và dùng giấy phép The Unlicense; các nguồn khác được khảo sát cùng đợt bị loại vì cần khóa, robots.txt cấm, không tìm thấy giấy phép, chỉ cho dùng phi thương mại hoặc đã ngừng cập nhật [E6]. URLhaus và ThreatFox cần khóa Auth-Key, AlienVault OTX cần khóa API; việc đăng ký tài khoản do nhóm thực hiện [CHỜ NHÓM]. Feed SSL Blacklist của abuse.ch đã được thử và bị loại vì tệp nguồn ghi đã ngừng cập nhật từ 03/01/2025.
+Theo cách đếm của đặc tả F01, các nguồn chạy live mặc định gồm Feodo Tracker, CERT-FR, CISA KEV, NVD và MITRE ATT&CK, tức năm nguồn. Tuy nhiên đề cương quy định ATT&CK, NVD và KEV là dữ liệu ngữ cảnh, không tính là feed IOC (mục 3.2.1), nên số feed IOC chạy được hiện mới là ba: Feodo Tracker, CERT-FR và IPsum. IPsum được chọn vì miễn phí, không cần tài khoản, cập nhật hằng ngày và dùng giấy phép The Unlicense; các nguồn khác được khảo sát cùng đợt bị loại vì cần khóa, robots.txt cấm, không tìm thấy giấy phép, chỉ cho dùng phi thương mại hoặc đã ngừng cập nhật [E6]. URLhaus và ThreatFox cần khóa Auth-Key, AlienVault OTX cần khóa API; việc đăng ký tài khoản do nhóm thực hiện [CHỜ NHÓM]. Feed SSL Blacklist của abuse.ch đã được thử và bị loại vì tệp nguồn ghi đã ngừng cập nhật từ 03/01/2025.
 
 Mô-đun core/phonghoa_core/dedup.py hiện thực F02. Mỗi lần một nguồn báo một IOC là một lần ghi nhận gồm IOC đã chuẩn hóa, tên nguồn, độ tin cậy, thời điểm thấy đầu và cuối, URL tham chiếu và TLP. Hàm merge gom các lần ghi nhận theo cặp (loại, giá trị chuẩn hóa); một nguồn báo nhiều lần vẫn chỉ tính là một nguồn. Mỗi IOC sau khi gộp thành đúng một Indicator STIX 2.1:
 
@@ -211,7 +211,7 @@ python -m connectors.scheduler.run --live --only feodo --only certfr --state-dir
 
 *Đoạn mã 4.5 — Chạy bộ lập lịch trên fixture (dòng 2) và chạy live hai feed IOC (dòng 3).*
 
-Trên nhánh chính, phần này có 22 ca kiểm gộp liên nguồn, 24 ca kiểm bộ lập lịch, 8 ca cho Feodo Tracker và 6 ca cho CERT-FR, đều chạy ngoại tuyến trên fixture giả lập. Một ca kiểm ba nguồn giả báo cùng một tên miền viết theo ba cách (chữ hoa có dấu chấm cuối, dạng defang và dạng chuẩn) và khẳng định kết quả là một Indicator với ba tham chiếu nguồn.
+Trên nhánh chính, phần này có 22 ca kiểm gộp liên nguồn, 68 ca kiểm bộ lập lịch và đẩy vào OpenCTI, 8 ca cho Feodo Tracker, 6 ca cho CERT-FR và 7 ca cho IPsum, đều chạy ngoại tuyến trên fixture giả lập. Một ca kiểm ba nguồn giả báo cùng một tên miền viết theo ba cách (chữ hoa có dấu chấm cuối, dạng defang và dạng chuẩn) và khẳng định kết quả là một Indicator với ba tham chiếu nguồn.
 
 Ngày 19/12/2026, hai feed IOC được chạy live một lần qua bộ lập lịch [E6]. Feodo Tracker trả 5 IP hợp lệ, không bản ghi nào bị loại. CERT-FR trả 10 sự kiện với 1.005 thuộc tính, trong đó 791 IOC hợp lệ và 214 thuộc tính bị loại (loại thuộc tính không hỗ trợ, email, URL chứa thông tin đăng nhập, IP nội bộ hoặc giá trị hỏng); theo loại có 292 domain, 149 MD5, 135 IPv4, 91 SHA-256, 87 SHA-1 và 37 URL. Bước gộp nhận 796 bản ghi và tạo 790 Indicator, tỉ lệ 1,008; hai nguồn chưa trùng IOC nào, 6 bản ghi trùng nằm giữa các sự kiện của CERT-FR. Bundle kết quả hợp lệ STIX 2.1 theo stix2-validator ở chế độ kiểm tham chiếu, 0 lỗi. Dữ liệu live chỉ lưu ngoài kho mã.
 
@@ -587,8 +587,8 @@ Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ
 
 | Cổng | Lệnh | Kết quả |
 |---|---|---|
-| Ruff | ruff check .; ruff format --check . | Sạch; 367 tệp đã định dạng |
-| pytest | python -m pytest -q | 1.927 đạt, 3 bỏ qua, 0 lỗi (129 giây, một tiến trình) |
+| Ruff | ruff check .; ruff format --check . | Sạch; 378 tệp đã định dạng |
+| pytest | python -m pytest -q | 2.003 đạt, 3 bỏ qua, 0 lỗi (một tiến trình) |
 | Vitest | npx vitest run --maxWorkers=2 | 461 đạt, 7 bỏ qua, 0 lỗi |
 | TypeScript | npx tsc --noEmit | Không lỗi |
 | ESLint | npx eslint . --max-warnings=0 | Sạch |
@@ -597,7 +597,7 @@ Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ
 
 *Bảng 4.13 — Kết quả cổng kiểm thử trên nhánh chính ngày 19/12/2026; dữ liệu nghiệp vụ trong test là giả lập.*
 
-Ruff và pytest được chạy lại trên chính nhánh chính sau lần gộp cuối. Bốn cổng giao diện lấy từ lần chạy trên nhánh giao diện F06/F03/F07 ngay trước khi gộp; mã trong portal/web của nhánh đó và của nhánh chính giống hệt nhau. Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố 1.930 ca pytest (kể cả 3 ca bỏ qua) theo mô-đun: core 132, extractor 1.104, portal_api 543, connectors 104 (MST 14, VSEC 12, playbook 40, Feodo Tracker 8, CERT-FR 6, bộ lập lịch 24), mcp-server 40 và scripts 7. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
+Ruff và pytest được chạy lại trên chính nhánh chính sau lần gộp cuối. Bốn cổng giao diện lấy từ lần chạy trên nhánh giao diện F06/F03/F07 ngay trước khi gộp; mã trong portal/web của nhánh đó và của nhánh chính giống hệt nhau. Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố 2.006 ca pytest (kể cả 3 ca bỏ qua) theo mô-đun: core 132, extractor 1.104, portal_api 564, connectors 155 (MST 14, VSEC 12, playbook 40, Feodo Tracker 8, CERT-FR 6, IPsum 7, bộ lập lịch 68), mcp-server 40 và scripts 11. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
 
 Các số đo hiệu năng, tài nguyên, độ ổn định và chất lượng trích xuất được trình bày tại mục 4.11. Báo cáo ngày 12/11/2026 ghi bằng chứng giao diện chủ yếu ở độ phân giải 1280×720, viewport 360/1440 chưa kiểm đầy đủ [E16]; cần tái xác nhận ở bản tích hợp cuối. Kết quả kiểm thử chức năng lớn không đồng nghĩa MVP hoàn thành.
 
@@ -718,7 +718,7 @@ Về định tính, bộ kiểm của F07 khẳng định không có IOC thuộc
 
 Kịch bản: bộ lập lịch lấy IOC từ feed, đẩy bundle vào OpenCTI, job đồng bộ ghi ảnh chụp cho F07; IOC được chấm điểm, tra cứu và làm giàu trên portal, hiện trên bảng điều khiển, rồi xuất ra blocklist và TAXII cho thiết bị phòng thủ. Nhánh đối chiếu với log Wazuh đã được chuyển sang hướng phát triển.
 
-Ngày 19/12/2026, phần từ feed tới blocklist và TAXII được chạy một lần trên lab bằng script smoke ở chế độ đầu-cuối, dùng token quản trị của lab, mã tích hợp lab đang chờ gộp vào nhánh chính [E6]. Ngưỡng điểm xuất đặt 20 cho lần chạy này, thấp hơn mặc định 60, vì lý do nêu ở đoạn sau. Kết quả là 12/12 mục đạt, gồm 4 mục đầu-cuối mới và 8 mục smoke cũ (Bảng 4.19).
+Ngày 19/12/2026, phần từ feed tới blocklist và TAXII được chạy một lần trên lab bằng script smoke ở chế độ đầu-cuối, dùng token quản trị của lab [E6]. Ngưỡng điểm xuất đặt 20 cho lần chạy này, thấp hơn mặc định 60, vì lý do nêu ở đoạn sau. Kết quả là 12/12 mục đạt, gồm 4 mục đầu-cuối mới và 8 mục smoke cũ (Bảng 4.19).
 
 | Bước | Kết quả đo được |
 |---|---|
@@ -751,7 +751,7 @@ Kịch bản dự kiến cho 3–5 người có kiến thức an toàn thông ti
 
 | Hạng mục | Trạng thái tại 19/12/2026 | Việc còn lại |
 |---|---|---|
-| F01/F02 — ≥5 feed IOC theo lịch, gộp liên nguồn | Bộ lập lịch, gộp liên nguồn, hai feed IOC Feodo Tracker và CERT-FR trên nhánh chính; IPsum và đẩy vào OpenCTI đã chạy đạt trên lab bằng mã tích hợp chờ gộp | Gộp mã tích hợp lab; thêm feed IOC cần khóa (URLhaus, ThreatFox, OTX) [CHỜ NHÓM] |
+| F01/F02 — ≥5 feed IOC theo lịch, gộp liên nguồn | Bộ lập lịch, gộp liên nguồn, ba feed IOC Feodo Tracker, CERT-FR và IPsum; đẩy vào OpenCTI và đồng bộ ảnh chụp đã chạy đạt trên lab | Thêm feed IOC cần khóa (URLhaus, ThreatFox, OTX) [CHỜ NHÓM]; chạy theo lịch nhiều ngày |
 | F03 — Làm giàu IOC | Năm provider có mã, cache, hạn mức, chặn TLP; khối Làm giàu trên W02 | Chạy với khóa API thật, đếm lượt gọi 7 ngày [CHỜ NHÓM] |
 | F06 — Bảng điều khiển | Màn /bang-dieu-khien và API; chạy trên dữ liệu giả lập | Trường liên kết mã độc, nhóm, kỹ thuật trong ảnh chụp từ OpenCTI; dashboard trong OpenCTI |
 | F07 — Xuất dữ liệu | TXT/CSV, Suricata, Sigma, TAXII 2.1 chỉ đọc, trang /xuat-du-lieu; trên lab xuất được 4.290 IOC từ ảnh chụp thật | Thử service token Cloudflare thật cho firewall/SIEM; suricata -T, sigma check [CHỜ NHÓM] |
@@ -766,7 +766,7 @@ Các mục trên để dành cho kết quả sau khi nhóm thực hiện và lư
 
 ## 4.13. Tiểu kết chương
 
-Đến ngày 19/12/2026, Phong Hỏa đã có nền xử lý IOC với làm giàu và gộp liên nguồn, bộ lập lịch thu thập với hai feed IOC quốc tế đã chạy thật một lần và luồng đầu-cuối từ feed qua OpenCTI tới blocklist, TAXII đã chạy đạt trên lab, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, bảy màn nghiệp vụ gồm bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Bộ kiểm thử trên nhánh chính có 1.927 ca Python và 461 ca giao diện đạt.
+Đến ngày 19/12/2026, Phong Hỏa đã có nền xử lý IOC với làm giàu và gộp liên nguồn, bộ lập lịch thu thập với ba feed IOC quốc tế đã chạy thật và luồng đầu-cuối từ feed qua OpenCTI tới blocklist, TAXII đã chạy đạt trên lab, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, bảy màn nghiệp vụ gồm bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Bộ kiểm thử trên nhánh chính có 2.003 ca Python và 461 ca giao diện đạt.
 
 Về thực nghiệm, đề tài đã có bộ dữ liệu 44 báo cáo thật, bộ nhãn công khai AnnoCTR và bộ máy đánh giá tái lập. Kết quả đầu tiên cho thấy C1 xử lý khoảng 111 báo cáo mỗi giây, trích TTP với precision 0,769 nhưng recall chỉ 0,301 trên tập test của AnnoCTR, vì phần lớn kỹ thuật được mô tả bằng lời chứ không bằng mã; đây là căn cứ để đưa LLM vào C2–C4. Phép đo prompt injection đã lộ ra và giúp vá hai điểm yếu của lớp phòng vệ; lần chạy C1 trên corpus thật lộ ra lỗi cắt IOC của regex, đã được sửa để tỉ lệ IOC không định vị được về 0/1.282. Lần chạy trên lab cho thấy cơ chế suy giảm loại đúng IOC cũ khỏi blocklist.
 
