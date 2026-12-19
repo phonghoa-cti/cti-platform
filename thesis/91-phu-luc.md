@@ -59,7 +59,7 @@ docker compose --env-file .env -f compose.yml config --quiet
 docker compose --env-file .env -f compose.yml -f compose.mitre.yml config --quiet
 ```
 
-Sau khi kiểm cấu hình, khởi động lõi, chờ các dịch vụ ở trạng thái khỏe rồi mới bật connector MITRE theo trình tự nghiệm thu trong `deploy/demo/README.md`. OpenCTI chỉ mở cổng trên địa chỉ loopback. Bộ smoke test tám mục chạy bằng `scripts/smoke_opencti.sh`. Cấu hình connector CISA KEV dùng trên lab được bổ sung vào `deploy/demo` cùng luồng đầu-cuối [CHỜ B42]. [CẦN KIỂM] Cần chạy lại toàn bộ hướng dẫn trên một máy Ubuntu sạch trước khi nộp.
+Sau khi kiểm cấu hình, khởi động lõi, chờ các dịch vụ ở trạng thái khỏe rồi mới bật connector MITRE theo trình tự nghiệm thu trong `deploy/demo/README.md`. OpenCTI chỉ mở cổng trên địa chỉ loopback. Bộ smoke test tám mục chạy bằng `scripts/smoke_opencti.sh`. Cấu hình connector CISA KEV dùng trên lab được bổ sung vào `deploy/demo` cùng mã tích hợp lab đang chờ gộp; hướng dẫn chạy đầu-cuối nằm trong `docs/huong-dan/chay-lab-dau-cuoi.md` của mã này [E6]. [CẦN KIỂM] Cần chạy lại toàn bộ hướng dẫn trên một máy Ubuntu sạch trước khi nộp.
 
 ### A.5. Nạp ảnh chụp CVE thật
 
@@ -101,7 +101,7 @@ Hai prompt hiện mới được kiểm với provider giả lập. Bộ máy đ
 - Tập công khai: AnnoCTR, 120 báo cáo tiếng Anh có nhãn ATT&CK (train 70, dev 16, test 34), giấy phép CC BY-SA 4.0, chuyển sang định dạng nhãn của nhóm bằng `extractor/dataset/annoctr.py`; chỉ dùng chấm TTP.
 - Mẫu prompt injection: 10 mẫu tổng hợp ở `extractor/eval/injection/samples.json`.
 - Dữ liệu smoke tổng hợp: `extractor/dataset/synthetic-smoke/` (văn bản và nhãn giả lập), chỉ dùng để kiểm evaluator, không dùng làm kết quả đánh giá.
-- Gold pilot: đặc tả `docs/specs/X01-gold-pilot-v1.md`; định dạng nhãn chung gold-v2 [CẬP NHẬT SAU B44R1].
+- Gold pilot: đặc tả `docs/specs/X01-gold-pilot-v1.md`; định dạng nhãn chung gold-v2 (manifest, tệp nhãn từng báo cáo, thư mục văn bản gốc không commit) mô tả trong `docs/huong-dan/gan-nhan.md`.
 - Phiếu SUS và script tính điểm: `extractor/eval/sus/sus-form-vi.md`, `extractor/eval/sus.py`.
 
 ## Phụ lục D. Khai báo sử dụng công cụ AI

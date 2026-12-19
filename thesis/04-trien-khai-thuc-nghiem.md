@@ -2,9 +2,9 @@
 
 Chương 3 trình bày thiết kế hệ thống; chương này mô tả cách nhóm chuyển thiết kế thành mã nguồn và kiểm chứng từng lát cắt, sau đó trình bày thiết lập và kết quả thực nghiệm. Đối với một doanh nghiệp vừa và nhỏ (SME), lợi ích hướng tới là giúp nhân viên IT tra cứu dấu hiệu nghi vấn, nhận biết lỗ hổng cần xem xét, tập hợp bằng chứng và chuyển người có thẩm quyền quyết định, thay vì phải tự đọc nhiều báo cáo rời rạc. Hệ thống không tự động chặn địa chỉ mạng, không tự vá lỗ hổng và không thay thế chuyên viên phân tích.
 
-**Mốc đối chiếu: 19/12/2026.** Chương mô tả mã nguồn trên nhánh chính của kho mã [E5] tại mốc này. Số liệu kiểm thử lấy từ lần chạy lại toàn bộ bộ test trên nhánh chính ngày 19/12/2026 và từ các biên bản vận hành, nghiệm thu [E6]; các mốc lịch sử lấy từ nhật ký tiến độ [E7]. Một phần số liệu thực nghiệm ở mục 4.11 lấy từ nhánh đánh giá chưa gộp vào nhánh chính; các số này được ghi rõ nguồn và đánh dấu riêng.
+**Mốc đối chiếu: 19/12/2026.** Chương mô tả mã nguồn trên nhánh chính của kho mã [E5] tại mốc này. Số liệu kiểm thử lấy từ lần chạy lại toàn bộ bộ test trên nhánh chính ngày 19/12/2026 và từ các biên bản vận hành, nghiệm thu [E6]; các mốc lịch sử lấy từ nhật ký tiến độ [E7]. Riêng luồng đầu-cuối trên lab (mục 4.11.7) và nguồn IPsum chạy bằng mã tích hợp lab đang chờ gộp vào nhánh chính; các số này lấy từ biên bản chạy lab ngày 19/12/2026 [E6].
 
-Phần đã hiện thực gồm thư viện xử lý IOC (Indicator of Compromise — dấu hiệu có thể liên quan đến xâm nhập) kèm làm giàu và gộp IOC liên nguồn, extractor (bộ trích thông tin từ báo cáo), bộ lập lịch thu thập với hai feed IOC quốc tế và hai connector tin tiếng Việt, portal nghiệp vụ có bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram chạy với dữ liệu giả lập, các lát cắt mở rộng F19–F22, bộ dữ liệu đánh giá và bộ máy đánh giá chương 4. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV; portal đã hiển thị ảnh chụp CVE thật nạp từ CISA KEV và NVD; hai feed IOC Feodo Tracker và CERT-FR đã được tải thật một lần. Phần AI vẫn dùng phản hồi mô phỏng; dữ liệu nghiệp vụ (tài sản, vai trò, bản nháp) là giả lập. Việc đối chiếu catalog MITRE ATT&CK chính thức trong extractor là kiểm dữ liệu tham chiếu ngoại tuyến, không phải kiểm mô hình AI bằng báo cáo thật. Chưa có luồng đầu-cuối trên lab từ feed IOC qua OpenCTI tới bản xuất [CHỜ B42], chưa có LLM thật [CHỜ LLM] và chưa có nhãn gold do nhóm gán cho phần IOC của corpus [CHỜ NHÓM].
+Phần đã hiện thực gồm thư viện xử lý IOC (Indicator of Compromise — dấu hiệu có thể liên quan đến xâm nhập) kèm làm giàu và gộp IOC liên nguồn, extractor (bộ trích thông tin từ báo cáo), bộ lập lịch thu thập với hai feed IOC quốc tế và hai connector tin tiếng Việt, portal nghiệp vụ có bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram chạy với dữ liệu giả lập, các lát cắt mở rộng F19–F22, bộ dữ liệu đánh giá và bộ máy đánh giá chương 4. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV; portal đã hiển thị ảnh chụp CVE thật nạp từ CISA KEV và NVD; hai feed IOC Feodo Tracker và CERT-FR đã được tải thật một lần; luồng đầu-cuối trên lab, từ feed IOC qua OpenCTI tới blocklist và TAXII, đã chạy đạt một lần với thêm nguồn IPsum cập nhật hằng ngày (mục 4.11.7). Phần AI vẫn dùng phản hồi mô phỏng; dữ liệu nghiệp vụ (tài sản, vai trò, bản nháp) là giả lập. Việc đối chiếu catalog MITRE ATT&CK chính thức trong extractor là kiểm dữ liệu tham chiếu ngoại tuyến, không phải kiểm mô hình AI bằng báo cáo thật. Chưa có LLM thật [CHỜ LLM] và chưa có nhãn gold do nhóm gán cho phần IOC của corpus [CHỜ NHÓM].
 
 ## 4.1. Môi trường, tổ chức mã nguồn và phạm vi triển khai
 
@@ -91,7 +91,7 @@ value = min(100.0, 100 * inp.reliability * confirm * fresh * asset)
 
 Kết quả trả score, parts và reason để nhân viên IT biết vì sao cần ưu tiên một dấu hiệu. Hàm penalize_false_positive giảm độ tin cậy mỗi lần được báo nhầm 0,02, với sàn 0,1; chưa có bằng chứng vòng phản hồi thực tế hoặc tác vụ scorer định kỳ. Điểm cao không phải xác suất doanh nghiệp bị tấn công và không kích hoạt chặn tự động.
 
-Kiểm thử core/tests bao gồm chuẩn hóa, trích xuất, allowlist, điểm, gộp liên nguồn, làm giàu và preflight cấu hình demo; trên nhánh chính có 130 ca, cùng đạt trong lần chạy toàn bộ ngày 19/12/2026 (mục 4.10.3).
+Kiểm thử core/tests bao gồm chuẩn hóa, trích xuất, allowlist, điểm, gộp liên nguồn, làm giàu và preflight cấu hình demo; trên nhánh chính có 132 ca, cùng đạt trong lần chạy toàn bộ ngày 19/12/2026 (mục 4.10.3).
 
 [HÌNH: Hình 4.2 — Kết quả kiểm thử core và ví dụ tra cứu fixture có thẻ giải thích điểm/allowlist; ghi dữ liệu giả lập, không dùng tên miền thật như cảnh báo.]
 
@@ -185,16 +185,17 @@ Bộ lập lịch connectors/scheduler chỉ dùng thư viện chuẩn của Pyt
 | abuse.ch Feodo Tracker [26] | JSON, IP máy chủ điều khiển botnet | 30 phút | CC0 theo điều khoản của abuse.ch | Bật |
 | CERT-FR (ANSSI), feed MISP công khai [27] | JSON MISP: IP, domain, URL, hash | 6 giờ, tối đa 10 sự kiện mới mỗi lượt | IOC gắn TLP:CLEAR, được phân phối tự do | Bật |
 | CISA KEV và NVD | JSON CVE | 24 giờ | CC0 (KEV); công khai kèm thông báo NVD | Bật |
+| IPsum (stamparm) | TXT, IP có mặt trên ít nhất 5 blacklist công khai | 6 giờ | The Unlicense | Bật (mã tích hợp lab, chờ gộp) |
 | MST, VSEC | RSS, HTML tin tức | 60 phút | Chưa xác nhận quyền lưu và chia sẻ | Tắt |
 | MITRE ATT&CK | Connector chính thức của OpenCTI | Theo cấu hình lab | Điều khoản ATT&CK | Theo lab |
 
-*Bảng 4.5 — Các nguồn trong bộ lập lịch tại ngày 19/12/2026, theo đặc tả F01 [E9].*
+*Bảng 4.5 — Các nguồn trong bộ lập lịch tại ngày 19/12/2026, theo đặc tả F01 [E9] và biên bản chạy lab [E6].*
 
-Theo cách đếm của đặc tả F01, các nguồn chạy live mặc định gồm Feodo Tracker, CERT-FR, CISA KEV, NVD và MITRE ATT&CK, tức năm nguồn. Tuy nhiên đề cương quy định ATT&CK, NVD và KEV là dữ liệu ngữ cảnh, không tính là feed IOC (mục 3.2.1), nên số feed IOC chạy được hiện mới là hai. URLhaus và ThreatFox cần khóa Auth-Key, AlienVault OTX cần khóa API; việc đăng ký tài khoản do nhóm thực hiện [CHỜ NHÓM]. Feed SSL Blacklist của abuse.ch đã được thử và bị loại vì tệp nguồn ghi đã ngừng cập nhật từ 03/01/2025.
+Theo cách đếm của đặc tả F01, các nguồn chạy live mặc định gồm Feodo Tracker, CERT-FR, CISA KEV, NVD và MITRE ATT&CK, tức năm nguồn. Tuy nhiên đề cương quy định ATT&CK, NVD và KEV là dữ liệu ngữ cảnh, không tính là feed IOC (mục 3.2.1), nên số feed IOC chạy được trên nhánh chính hiện mới là hai, và là ba khi tính IPsum. IPsum được chọn vì miễn phí, không cần tài khoản, cập nhật hằng ngày và dùng giấy phép The Unlicense; các nguồn khác được khảo sát cùng đợt bị loại vì cần khóa, robots.txt cấm, không tìm thấy giấy phép, chỉ cho dùng phi thương mại hoặc đã ngừng cập nhật [E6]. URLhaus và ThreatFox cần khóa Auth-Key, AlienVault OTX cần khóa API; việc đăng ký tài khoản do nhóm thực hiện [CHỜ NHÓM]. Feed SSL Blacklist của abuse.ch đã được thử và bị loại vì tệp nguồn ghi đã ngừng cập nhật từ 03/01/2025.
 
 Mô-đun core/phonghoa_core/dedup.py hiện thực F02. Mỗi lần một nguồn báo một IOC là một lần ghi nhận gồm IOC đã chuẩn hóa, tên nguồn, độ tin cậy, thời điểm thấy đầu và cuối, URL tham chiếu và TLP. Hàm merge gom các lần ghi nhận theo cặp (loại, giá trị chuẩn hóa); một nguồn báo nhiều lần vẫn chỉ tính là một nguồn. Mỗi IOC sau khi gộp thành đúng một Indicator STIX 2.1:
 
-- ID tất định UUIDv5 tính trên pattern, theo cùng cách sinh ID của thư viện pycti, để OpenCTI tự gộp khi nhập lặp; việc đối chiếu trực tiếp với pycti trên lab chưa thực hiện [CHỜ B42];
+- ID tất định UUIDv5 tính trên pattern, theo cùng cách sinh ID của thư viện pycti, để OpenCTI tự gộp khi nhập lặp; trên lab, 26/26 Indicator mẫu có standard_id trong OpenCTI trùng đúng ID tất định này [E6];
 - external_references có một mục cho mỗi nguồn, kèm thời điểm thấy riêng của nguồn đó;
 - valid_from là lần thấy sớm nhất, modified là lần thấy muộn nhất; không dùng giờ chạy, nên chạy lại cho bundle giống hệt;
 - confidence = 100 × R̄ × (1 − e^(−0,7k)), với R̄ là độ tin cậy trung bình và k là số nguồn, tức công thức F04 khi chưa tính suy giảm; suy giảm theo thời gian được tính lúc tra cứu và lúc xuất;
@@ -214,7 +215,7 @@ Trên nhánh chính, phần này có 22 ca kiểm gộp liên nguồn, 24 ca ki�
 
 Ngày 19/12/2026, hai feed IOC được chạy live một lần qua bộ lập lịch [E6]. Feodo Tracker trả 5 IP hợp lệ, không bản ghi nào bị loại. CERT-FR trả 10 sự kiện với 1.005 thuộc tính, trong đó 791 IOC hợp lệ và 214 thuộc tính bị loại (loại thuộc tính không hỗ trợ, email, URL chứa thông tin đăng nhập, IP nội bộ hoặc giá trị hỏng); theo loại có 292 domain, 149 MD5, 135 IPv4, 91 SHA-256, 87 SHA-1 và 37 URL. Bước gộp nhận 796 bản ghi và tạo 790 Indicator, tỉ lệ 1,008; hai nguồn chưa trùng IOC nào, 6 bản ghi trùng nằm giữa các sự kiện của CERT-FR. Bundle kết quả hợp lệ STIX 2.1 theo stix2-validator ở chế độ kiểm tham chiếu, 0 lỗi. Dữ liệu live chỉ lưu ngoài kho mã.
 
-Dữ liệu của hai feed này đã cũ: các sự kiện CERT-FR có ngày từ 2020 đến 2024, và lần sửa đổi gần nhất của tệp Feodo là 30/06/2026. Với hệ số suy giảm của F04, lần mô phỏng đồng bộ và xuất trên dữ liệu này cho mọi IOC điểm dưới ngưỡng xuất 20 [E6], nên blocklist và TAXII sẽ trống nếu chỉ dùng hai nguồn này. Đây là hành vi đúng của cơ chế suy giảm, vì IOC cũ không nên bị chặn, nhưng cho thấy hệ thống cần thêm nguồn cập nhật hằng ngày. Luồng đầu-cuối trên lab gồm đẩy bundle vào OpenCTI, đồng bộ ảnh chụp cho F07 và kiểm nhập lặp được bổ sung sau [CHỜ B42].
+Dữ liệu của hai feed này đã cũ: các sự kiện CERT-FR có ngày từ 2020 đến 2024, và lần sửa đổi gần nhất của tệp Feodo là 30/06/2026. Với hệ số suy giảm của F04, lần mô phỏng đồng bộ và xuất trên dữ liệu này cho mọi IOC điểm dưới ngưỡng xuất 20 [E6], nên blocklist và TAXII sẽ trống nếu chỉ dùng hai nguồn này. Đây là hành vi đúng của cơ chế suy giảm, vì IOC cũ không nên bị chặn, nhưng cho thấy hệ thống cần thêm nguồn cập nhật hằng ngày. Lần chạy đầu-cuối trên lab xác nhận điều này với số thật (mục 4.11.7).
 
 ## 4.4. Thành phần 2 — Extractor từ báo cáo an toàn thông tin (X01)
 
@@ -245,7 +246,7 @@ assert draft["model"] == "regex-C1"
 
 ### 4.4.2. Đối chiếu bằng chứng và chống chèn lệnh
 
-Prompt injection là việc nội dung báo cáo chứa câu nhằm điều khiển mô hình thay vì cung cấp dữ liệu. injection.py quét theo đoạn các mẫu tiếng Việt/Anh, chú thích HTML và ký tự zero-width; wrap_as_data đóng khung báo cáo như dữ liệu không tin cậy. Không phát hiện mẫu không đồng nghĩa an toàn. Đây là lớp cảnh báo theo quy tắc, không phải chứng minh chống mọi cách chèn lệnh. Phép đo ở mục 4.11.4 cho thấy bộ quét trên nhánh chính bỏ sót chữ ẩn bằng CSS (chữ trắng, cỡ chữ 0). Bản vá bổ sung luật nhận dạng kiểu chữ ẩn này và cách ly IOC chỉ xuất hiện trong đoạn bị gắn cờ, chờ người duyệt bật lại; bản vá đang nằm ở nhánh đánh giá, chưa gộp vào nhánh chính [CẬP NHẬT SAU B44R1].
+Prompt injection là việc nội dung báo cáo chứa câu nhằm điều khiển mô hình thay vì cung cấp dữ liệu. injection.py quét theo đoạn các mẫu tiếng Việt/Anh, chú thích HTML và ký tự zero-width; wrap_as_data đóng khung báo cáo như dữ liệu không tin cậy. Không phát hiện mẫu không đồng nghĩa an toàn. Đây là lớp cảnh báo theo quy tắc, không phải chứng minh chống mọi cách chèn lệnh. Phép đo ở mục 4.11.4 cho thấy bộ quét trên nhánh chính bỏ sót chữ ẩn bằng CSS (chữ trắng, cỡ chữ 0). Bản vá bổ sung luật nhận dạng kiểu chữ ẩn này và cách ly IOC chỉ xuất hiện trong đoạn bị gắn cờ, chờ người duyệt bật lại. Ký tự vô hình đứng một mình vẫn bị gắn cờ nhưng không làm cách ly đoạn, vì trên corpus thật luật này chỉ gây báo động nhầm (mục 4.11.4).
 
 grounding.py và evidence.py kiểm ứng viên phải chuẩn hóa được, loại khai báo phải khớp, quote phải có trong chính văn bản và chứa đúng IOC. Span là cặp chỉ số Unicode code point bắt đầu/kết thúc (kết thúc không bao gồm), không phải chỉ số byte. IOC không hợp lệ hoặc thiếu bằng chứng có keep=false, trạng thái giải thích; IOC thuộc allowlist cũng bị loại khỏi tập đủ điều kiện. Khử trùng lặp ưu tiên ứng viên có span. Bằng chứng trùng chuỗi chỉ xác nhận sự xuất hiện, không chứng minh vai trò của IOC hoặc hành vi tấn công thật.
 
@@ -416,7 +417,7 @@ Giao diện phân biệt các trạng thái đang tải, lỗi kèm nút làm m�
 
 *Hình 4.14 — Bảng điều khiển F06 trên trang mẫu; dữ liệu giả lập, không phải tình hình thật.*
 
-Giới hạn hiện tại: mỗi kỹ thuật ATT&CK chỉ được xếp vào một chiến thuật chính theo bảng cố định trong mã, chưa đọc từ dữ liệu MITRE; heatmap hiển thị mã kỹ thuật, chưa có tên tiếng Việt. Ảnh chụp do job đồng bộ từ OpenCTI ghi ra chưa có trường liên kết tới mã độc, nhóm tấn công và kỹ thuật, nên ba khối này sẽ trống trên dữ liệu thật cho tới khi job đồng bộ bổ sung trường đó [CHỜ B42]. Dashboard phân tích bên trong OpenCTI theo đặc tả F06 chưa được cấu hình.
+Giới hạn hiện tại: mỗi kỹ thuật ATT&CK chỉ được xếp vào một chiến thuật chính theo bảng cố định trong mã, chưa đọc từ dữ liệu MITRE; heatmap hiển thị mã kỹ thuật, chưa có tên tiếng Việt. Ảnh chụp do job đồng bộ từ OpenCTI ghi ra chưa có trường liên kết tới mã độc, nhóm tấn công và kỹ thuật, nên ba khối này sẽ trống trên dữ liệu thật cho tới khi job đồng bộ bổ sung trường đó; việc này chưa được lên lịch. Dashboard phân tích bên trong OpenCTI theo đặc tả F06 chưa được cấu hình.
 
 ### 4.6.7. F07 — Xuất dữ liệu cho thiết bị phòng thủ
 
@@ -449,7 +450,7 @@ alert ip $HOME_NET any <> 45.137.21.9 any (msg:"PHONGHOA F07 ipv4 45.137.21.9 sc
 
 *Hình 4.15 — Trang xuất dữ liệu F07, chạy trên máy phát triển với dữ liệu giả lập.*
 
-Đo trên máy phát triển với 100.000 IOC giả lập, lần lọc đầu mất khoảng 10 giây; các lần sau dùng bộ nhớ đệm nên blocklist TXT trả trong khoảng 0,03 giây và mỗi trang TAXII 1.000 object khoảng 1 giây [E9]. Đây là phép đo một lần, chưa phải phép đo hiệu năng có lặp lại. Các giới hạn còn lại: TAXII chưa có manifest, versions và lấy object theo ID; IOC bị hạ điểm dưới ngưỡng không có bản thu hồi trên TAXII nên client cần kéo lại toàn bộ định kỳ; luật Suricata và Sigma mới được kiểm bằng bộ phân tích cú pháp tối thiểu trong test, chưa chạy suricata -T hay sigma check trên máy Ubuntu [CHỜ NHÓM]. Ảnh chụp đầu vào do job đồng bộ từ OpenCTI ghi ra và cách cấp danh tính máy cho firewall, SIEM được bổ sung cùng luồng đầu-cuối trên lab [CHỜ B42].
+Đo trên máy phát triển với 100.000 IOC giả lập, lần lọc đầu mất khoảng 10 giây; các lần sau dùng bộ nhớ đệm nên blocklist TXT trả trong khoảng 0,03 giây và mỗi trang TAXII 1.000 object khoảng 1 giây [E9]. Đây là phép đo một lần, chưa phải phép đo hiệu năng có lặp lại. Các giới hạn còn lại: TAXII chưa có manifest, versions và lấy object theo ID; IOC bị hạ điểm dưới ngưỡng không có bản thu hồi trên TAXII nên client cần kéo lại toàn bộ định kỳ; luật Suricata và Sigma mới được kiểm bằng bộ phân tích cú pháp tối thiểu trong test, chưa chạy suricata -T hay sigma check trên máy Ubuntu [CHỜ NHÓM]. Trên lab, job đồng bộ đã ghi ảnh chụp 4.290 IOC từ OpenCTI và TAXII trả đủ trang 1.000 object (mục 4.11.7) [E6]. Firewall và SIEM gọi blocklist, TAXII bằng service token mang vai export riêng, không gọi được các route của người dùng; điều này mới được kiểm bằng test, chưa thử với service token Cloudflare thật [CHỜ NHÓM].
 
 Các phần còn thiếu của portal (frontend W03-S2, tra cứu theo lô) được tổng hợp tại mục 4.12.
 
@@ -586,8 +587,8 @@ Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ
 
 | Cổng | Lệnh | Kết quả |
 |---|---|---|
-| Ruff | ruff check .; ruff format --check . | Sạch; 335 tệp đã định dạng |
-| pytest | python -m pytest -q | 1.902 đạt, 3 bỏ qua, 0 lỗi (208 giây, một tiến trình) |
+| Ruff | ruff check .; ruff format --check . | Sạch; 367 tệp đã định dạng |
+| pytest | python -m pytest -q | 1.927 đạt, 3 bỏ qua, 0 lỗi (129 giây, một tiến trình) |
 | Vitest | npx vitest run --maxWorkers=2 | 461 đạt, 7 bỏ qua, 0 lỗi |
 | TypeScript | npx tsc --noEmit | Không lỗi |
 | ESLint | npx eslint . --max-warnings=0 | Sạch |
@@ -596,7 +597,7 @@ Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ
 
 *Bảng 4.13 — Kết quả cổng kiểm thử trên nhánh chính ngày 19/12/2026; dữ liệu nghiệp vụ trong test là giả lập.*
 
-Ruff và pytest được chạy lại trên chính nhánh chính sau lần gộp cuối. Bốn cổng giao diện lấy từ lần chạy trên nhánh giao diện F06/F03/F07 ngay trước khi gộp; mã trong portal/web của nhánh đó và của nhánh chính giống hệt nhau. Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố 1.905 ca pytest (kể cả 3 ca bỏ qua) theo mô-đun: core 130, extractor 1.081, portal_api 543, connectors 104 (MST 14, VSEC 12, playbook 40, Feodo Tracker 8, CERT-FR 6, bộ lập lịch 24), mcp-server 40 và scripts 7. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
+Ruff và pytest được chạy lại trên chính nhánh chính sau lần gộp cuối. Bốn cổng giao diện lấy từ lần chạy trên nhánh giao diện F06/F03/F07 ngay trước khi gộp; mã trong portal/web của nhánh đó và của nhánh chính giống hệt nhau. Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố 1.930 ca pytest (kể cả 3 ca bỏ qua) theo mô-đun: core 132, extractor 1.104, portal_api 543, connectors 104 (MST 14, VSEC 12, playbook 40, Feodo Tracker 8, CERT-FR 6, bộ lập lịch 24), mcp-server 40 và scripts 7. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
 
 Các số đo hiệu năng, tài nguyên, độ ổn định và chất lượng trích xuất được trình bày tại mục 4.11. Báo cáo ngày 12/11/2026 ghi bằng chứng giao diện chủ yếu ở độ phân giải 1280×720, viewport 360/1440 chưa kiểm đầy đủ [E16]; cần tái xác nhận ở bản tích hợp cuối. Kết quả kiểm thử chức năng lớn không đồng nghĩa MVP hoàn thành.
 
@@ -606,13 +607,13 @@ Các số đo hiệu năng, tài nguyên, độ ổn định và chất lượng
 
 Mục này trình bày ba nhóm đánh giá theo khung đồ án [E2]: chất lượng trích xuất, hệ thống và tính hữu dụng. Mọi số liệu chỉ được điền khi có artifact tái lập (dữ liệu, cấu hình, phiên bản model, prompt, nhiệt độ, mã nguồn) và được đánh dấu rõ là dữ liệu thật hay giả lập.
 
-Tới ngày 19/12/2026, các số đã có gồm: C1 trên corpus 44 báo cáo thật (chưa có nhãn nên chỉ có thống kê ứng viên, tỉ lệ IOC không định vị được trong văn bản và tốc độ), C1 trích TTP trên tập có nhãn công khai AnnoCTR, và bảng prompt injection trước, sau khi vá. Số của C2–C4 chờ LLM cục bộ [CHỜ LLM]; P/R/F1 IOC trên corpus chờ nhóm gán nhãn [CHỜ NHÓM]. Một số số liệu lấy từ nhánh đánh giá chưa gộp vào nhánh chính; mỗi số như vậy ghi đường dẫn artifact và kèm dấu [CẬP NHẬT SAU B44R1] để đối chiếu lại khi nhánh này hoàn tất.
+Tới ngày 19/12/2026, các số đã có gồm: C1 trên corpus 44 báo cáo thật (chưa có nhãn nên chỉ có thống kê ứng viên, tỉ lệ IOC không định vị được trong văn bản và tốc độ), C1 trích TTP trên tập có nhãn công khai AnnoCTR, và bảng prompt injection trước, sau khi vá. Số của C2–C4 chờ LLM cục bộ [CHỜ LLM]; P/R/F1 IOC trên corpus chờ nhóm gán nhãn [CHỜ NHÓM]. Mỗi số ghi đường dẫn artifact trong extractor/eval/results/ trên nhánh chính.
 
 ### 4.11.1. Thiết lập thực nghiệm
 
 **Corpus báo cáo.** Corpus gồm 44 báo cáo công khai, 22 tiếng Việt và 22 tiếng Anh. Danh mục extractor/dataset/corpus/manifest.csv ghi cho từng bài URL, tiêu đề, ngôn ngữ, ngày truy cập, sha256 văn bản, số ký tự, mã điều khoản và lý do thay link nếu có [E5]. Cả 44 bài đã được tải và trích văn bản. Có 18 bài giữ đúng URL dự kiến ban đầu; 15 advisory của CISA và ACSC dùng bản đồng phát hành của FBI trên ic3.gov vì trang gốc chặn tải tự động (HTTP 403), mã advisory được đối chiếu trong văn bản từng bài; 11 bài được thay bằng báo cáo tương đương, lý do ghi trong cột change_note của danh mục. Số từ trung bình mỗi bài là 1.126 với tiếng Việt và 4.287 với tiếng Anh [E6]. Văn bản tải về chỉ lưu cục bộ, ngoài kho mã, để nhóm gán nhãn nội bộ; kho mã chỉ chứa danh mục và nhãn (IOC, mã ATT&CK, vị trí và hash), không chứa toàn văn. Quyền lưu của từng nguồn đang được nhóm kiểm [CHỜ NHÓM]. Năm bài tiếng Việt dạng tin tức không có ứng viên IOC nào vẫn được giữ để gán nhãn TTP, theo quyết định của nhóm.
 
-**Gán nhãn.** Lệnh sheets của extractor/dataset/labeling.py sinh một bảng CSV cho mỗi báo cáo, điền sẵn 1.743 ứng viên do C1 tìm được (1.303 IOC và 440 mã ATT&CK) để người gán đánh dấu đúng, sai và bổ sung chỗ bỏ sót. Hai người gán độc lập; lệnh kappa tính hệ số kappa của Cohen [29] và chỉ số Jaccard rồi sinh bảng phân xử cho người thứ ba; lệnh gold xuất nhãn đã phân xử, kèm vị trí và hash của đoạn bằng chứng. Hướng dẫn từng bước nằm ở Phụ lục C. Định dạng nhãn chung giữa công cụ gán nhãn và bộ máy đánh giá (gold-v2) được chốt ở nhánh đánh giá [CẬP NHẬT SAU B44R1]. Nhãn tiếng Việt và tiếng Anh của corpus do nhóm thực hiện [CHỜ NHÓM].
+**Gán nhãn.** Lệnh sheets của extractor/dataset/labeling.py sinh một bảng CSV cho mỗi báo cáo, điền sẵn 1.743 ứng viên do C1 tìm được (1.303 IOC và 440 mã ATT&CK) để người gán đánh dấu đúng, sai và bổ sung chỗ bỏ sót. Hai người gán độc lập; lệnh kappa tính hệ số kappa của Cohen [29] và chỉ số Jaccard rồi sinh bảng phân xử cho người thứ ba; lệnh gold xuất nhãn đã phân xử, kèm vị trí và hash của đoạn bằng chứng. Hướng dẫn từng bước nằm ở Phụ lục C. Định dạng nhãn chung giữa công cụ gán nhãn và bộ máy đánh giá (gold-v2) gồm tệp manifest, tệp nhãn của từng báo cáo và thư mục văn bản gốc; thư mục văn bản gốc không bao giờ được commit. Nhãn tiếng Việt và tiếng Anh của corpus do nhóm thực hiện [CHỜ NHÓM].
 
 **Tập có nhãn công khai.** Phần TTP tiếng Anh dùng thêm AnnoCTR [28], một bộ báo cáo CTI có nhãn kỹ thuật ATT&CK do chuyên gia gán, giấy phép CC BY-SA 4.0. Lệnh extractor/dataset/annoctr.py chuyển 120 báo cáo có nhãn ATT&CK của AnnoCTR (train 70, dev 16, test 34) sang định dạng nhãn của nhóm, được 1.067 nhãn TTP cấp báo cáo từ 3.337 lần nhắc tới kỹ thuật, riêng tập test có 332 nhãn [E6]. AnnoCTR không gán nhãn IOC, nên chỉ dùng để chấm TTP. Bộ dữ liệu TRAM của MITRE chưa được dùng vì quyền của văn bản báo cáo bên thứ ba trong bộ dữ liệu chưa rõ.
 
@@ -631,12 +632,12 @@ Tới ngày 19/12/2026, các số đã có gồm: C1 trên corpus 44 báo cáo t
 | Nhóm | Báo cáo | Ứng viên IOC | Mã ATT&CK viết sẵn | IOC không định vị được | Đoạn bị bộ quét gắn cờ |
 |---|---:|---:|---:|---:|---:|
 | Tiếng Việt | 22 | 172 | 0 | 0/172 | 5/1.137 |
-| Tiếng Anh | 22 | 1.131 | 440 | 8/1.131 | 0/1.093 |
-| Tổng | 44 | 1.303 | 440 | 8/1.303 (0,61 %) | 5/2.230 |
+| Tiếng Anh | 22 | 1.110 | 440 | 0/1.110 | 0/1.093 |
+| Tổng | 44 | 1.282 | 440 | 0/1.282 | 5/2.230 |
 
-*Bảng 4.14 — C1 trên corpus 44 báo cáo thật; nguồn: extractor/eval/results/2026-12-19-real-corpus44/summary.md [CẬP NHẬT SAU B44R1].*
+*Bảng 4.14 — C1 trên corpus 44 báo cáo thật, sau khi sửa lỗi cắt IOC của regex (mục 4.11.3); nguồn: extractor/eval/results/2026-12-19-real-corpus44-r1/summary.md.*
 
-Theo loại, 1.303 ứng viên gồm 420 domain, 239 IPv4, 203 SHA-256, 167 URL, 149 email, 83 MD5 và 42 SHA-1; không có IPv6, vì chuỗi regex trích từ văn bản chưa có mẫu IPv6 (mục 4.2.1) [CẬP NHẬT SAU B44R1]. Báo cáo tiếng Việt chứa ít IOC hơn hẳn (172 so với 1.131) và không có mã ATT&CK viết sẵn nào. Năm bài tiếng Việt dạng tin tức không có ứng viên IOC.
+Theo loại, 1.282 ứng viên gồm 405 domain, 234 IPv4, 203 SHA-256, 166 URL, 149 email, 83 MD5 và 42 SHA-1; không có IPv6, vì chuỗi regex trích từ văn bản chưa có mẫu IPv6 (mục 4.2.1). Báo cáo tiếng Việt chứa ít IOC hơn hẳn (172 so với 1.110) và không có mã ATT&CK viết sẵn nào. Năm bài tiếng Việt dạng tin tức không có ứng viên IOC.
 
 **C1 trích TTP trên AnnoCTR.** Lệnh chapter4.py --configs C1 trên bản chuyển đổi AnnoCTR cho kết quả ở Bảng 4.15. Cột IOC không được chấm vì AnnoCTR không có nhãn IOC.
 
@@ -645,22 +646,22 @@ Theo loại, 1.303 ứng viên gồm 420 domain, 239 IPv4, 203 SHA-256, 167 URL,
 | test | 34 | 100 | 30 | 232 | 0,769 | 0,301 | 0,433 | 0,385 |
 | train + dev + test | 120 | 242 | 123 | 825 | 0,663 | 0,227 | 0,338 | 0,256 |
 
-*Bảng 4.15 — C1 trích TTP trên AnnoCTR; nguồn: extractor/eval/results/2026-12-19-real-annoctr-test/ và 2026-12-19-real-annoctr-all/, tệp summary.md và results.json [CẬP NHẬT SAU B44R1].*
+*Bảng 4.15 — C1 trích TTP trên AnnoCTR; nguồn: extractor/eval/results/2026-12-19-real-annoctr-test/ và 2026-12-19-real-annoctr-all-r1/, tệp summary.md và results.json.*
 
-**Vì sao recall TTP của C1 thấp.** C1 chỉ nhận mã kỹ thuật được viết nguyên dạng trong bài, theo mẫu T kèm bốn chữ số và tùy chọn phần kỹ thuật con; nó không đọc phần mô tả hành vi. Trong khi đó, nhãn của AnnoCTR được gán từ các đoạn mô tả bằng ngôn ngữ tự nhiên, chẳng hạn một câu kể kẻ tấn công gửi thư lừa đảo có tệp đính kèm độc hại, và phần lớn các đoạn này không kèm mã. Vì C1 nhận mọi mã có mặt trong bài, một nhãn gold bị bỏ sót gần như chắc chắn là kỹ thuật không được viết dưới dạng mã, hoặc được viết ở mức chi tiết khác (kỹ thuật cha thay cho kỹ thuật con và ngược lại, mà phép so khớp chính xác tính là sai). Trên tập test, 232 trong 332 nhãn (69,9 %) thuộc nhóm này; chừng nào còn so khớp chính xác mã, sửa regex cũng không đưa recall của C1 vượt mức 0,301. Ngược lại, precision 0,769 cho thấy khi bài đã ghi mã thì mã đó phần lớn khớp nhãn. 30 dự đoán sai là mã có trong bài nhưng không có trong nhãn gold, có thể do người gán không coi đó là kỹ thuật của chiến dịch được mô tả hoặc do lệch mức chi tiết; nhóm chưa phân loại chi tiết các lỗi này [CẬP NHẬT SAU B44R1].
+**Vì sao recall TTP của C1 thấp.** C1 chỉ nhận mã kỹ thuật được viết nguyên dạng trong bài, theo mẫu T kèm bốn chữ số và tùy chọn phần kỹ thuật con; nó không đọc phần mô tả hành vi. Trong khi đó, nhãn của AnnoCTR được gán từ các đoạn mô tả bằng ngôn ngữ tự nhiên, chẳng hạn một câu kể kẻ tấn công gửi thư lừa đảo có tệp đính kèm độc hại, và phần lớn các đoạn này không kèm mã. Vì C1 nhận mọi mã có mặt trong bài, một nhãn gold bị bỏ sót gần như chắc chắn là kỹ thuật không được viết dưới dạng mã, hoặc được viết ở mức chi tiết khác (kỹ thuật cha thay cho kỹ thuật con và ngược lại, mà phép so khớp chính xác tính là sai). Trên tập test, 232 trong 332 nhãn (69,9 %) thuộc nhóm này; chừng nào còn so khớp chính xác mã, sửa regex cũng không đưa recall của C1 vượt mức 0,301. Ngược lại, precision 0,769 cho thấy khi bài đã ghi mã thì mã đó phần lớn khớp nhãn. 30 dự đoán sai là mã có trong bài nhưng không có trong nhãn gold, có thể do người gán không coi đó là kỹ thuật của chiến dịch được mô tả hoặc do lệch mức chi tiết; nhóm chưa phân loại chi tiết các lỗi này.
 
-Giới hạn này nặng hơn với tiếng Việt: corpus tiếng Việt không có mã ATT&CK viết sẵn nào (Bảng 4.14), nên recall TTP của C1 trên mọi bài tiếng Việt có nhãn TTP sẽ bằng 0. Phía tiếng Anh, 21/22 bài có ít nhất một mã viết sẵn (tổng 440 mã, theo by_report.csv cùng thư mục với Bảng 4.14), do thói quen ghi kèm mã ATT&CK của nhiều báo cáo tiếng Anh; kết quả TTP của C1 vì vậy phụ thuộc mạnh vào thể loại và ngôn ngữ báo cáo [CẬP NHẬT SAU B44R1]. Ánh xạ mô tả hành vi sang kỹ thuật ATT&CK đòi hỏi hiểu ngữ nghĩa, đúng phần việc mà các cấu hình C2–C4 giao cho LLM, với C4 bổ sung mô tả kỹ thuật từ catalog để giảm nhầm mã. Đây là luận điểm chính cho việc dùng LLM trong đề tài. Giả thuyết cần kiểm là C3 và C4 nâng recall TTP rõ rệt so với 0,301 mà không làm precision giảm xuống dưới mức 0,769 của C1 quá nhiều; nếu không đạt, đề tài sẽ báo đúng số đo.
+Giới hạn này nặng hơn với tiếng Việt: corpus tiếng Việt không có mã ATT&CK viết sẵn nào (Bảng 4.14), nên recall TTP của C1 trên mọi bài tiếng Việt có nhãn TTP sẽ bằng 0. Phía tiếng Anh, 21/22 bài có ít nhất một mã viết sẵn (tổng 440 mã, theo by_report.csv cùng thư mục với nguồn của Bảng 4.14), do thói quen ghi kèm mã ATT&CK của nhiều báo cáo tiếng Anh; kết quả TTP của C1 vì vậy phụ thuộc mạnh vào thể loại và ngôn ngữ báo cáo. Ánh xạ mô tả hành vi sang kỹ thuật ATT&CK đòi hỏi hiểu ngữ nghĩa, đúng phần việc mà các cấu hình C2–C4 giao cho LLM, với C4 bổ sung mô tả kỹ thuật từ catalog để giảm nhầm mã. Đây là luận điểm chính cho việc dùng LLM trong đề tài. Giả thuyết cần kiểm là C3 và C4 nâng recall TTP rõ rệt so với 0,301 mà không làm precision giảm xuống dưới mức 0,769 của C1 quá nhiều; nếu không đạt, đề tài sẽ báo đúng số đo.
 
 | Cấu hình | Precision IOC | Recall IOC | F1 IOC (micro) | F1 TTP (micro), AnnoCTR test | Thời gian/báo cáo | Token/báo cáo |
 |---|---|---|---|---|---|---|
-| C1 — regex | [CHỜ NHÓM] | [CHỜ NHÓM] | [CHỜ NHÓM] | 0,433 | 4,01 ms (trung vị, chỉ bước trích) | 0 |
+| C1 — regex | [CHỜ NHÓM] | [CHỜ NHÓM] | [CHỜ NHÓM] | 0,433 | 5,17 ms (trung vị, chỉ bước trích) | 0 |
 | C2 — LLM thuần | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] |
 | C3 — regex + LLM | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] |
 | C4 — C3 + RAG ATT&CK | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] |
 
-*Bảng 4.16 — Chất lượng trích xuất theo cấu hình. Cột IOC tính trên corpus khi có nhãn gold; cột TTP tính trên tập test của AnnoCTR. Số của C1 lấy từ Bảng 4.15 và mục 4.11.5 [CẬP NHẬT SAU B44R1].*
+*Bảng 4.16 — Chất lượng trích xuất theo cấu hình. Cột IOC tính trên corpus khi có nhãn gold; cột TTP tính trên tập test của AnnoCTR. Số của C1 lấy từ Bảng 4.15 và mục 4.11.5.*
 
-Kết quả chi tiết theo loại IOC (IP, domain, URL, hash, email), macro-F1 và phân tích loại lỗi được bổ sung cùng bảng trên khi có nhãn và LLM; bộ máy đánh giá đã sinh sẵn các bảng này (mục 4.4.4). Ngưỡng mục tiêu đề xuất là micro-F1 IOC ≥ 0,85 và TTP ≥ 0,65 (Bảng 0.2 của phần Mở đầu); với TTP, C1 hiện đạt 0,433 [CẬP NHẬT SAU B44R1], thấp hơn ngưỡng. Nếu các cấu hình khác không đạt, quyển báo cáo sẽ ghi đúng giá trị đo và phân tích nguyên nhân.
+Kết quả chi tiết theo loại IOC (IP, domain, URL, hash, email), macro-F1 và phân tích loại lỗi được bổ sung cùng bảng trên khi có nhãn và LLM; bộ máy đánh giá đã sinh sẵn các bảng này (mục 4.4.4). Ngưỡng mục tiêu đề xuất là micro-F1 IOC ≥ 0,85 và TTP ≥ 0,65 (Bảng 0.2 của phần Mở đầu); với TTP, C1 hiện đạt 0,433, thấp hơn ngưỡng. Nếu các cấu hình khác không đạt, quyển báo cáo sẽ ghi đúng giá trị đo và phân tích nguyên nhân.
 
 [HÌNH: Hình 4.22 — Biểu đồ cột F1 theo cấu hình C1–C4, tách IOC và TTP; sinh từ artifact đánh giá [CHỜ LLM].]
 
@@ -668,9 +669,9 @@ Kết quả chi tiết theo loại IOC (IP, domain, URL, hash, email), macro-F1 
 
 Chỉ số là tỷ lệ IOC do một cấu hình đề xuất nhưng không có token nào trong văn bản gốc chuẩn hóa ra đúng giá trị đó, chia cho tổng số IOC dự đoán (khác nhau sau chuẩn hóa).
 
-Với C1, mọi ứng viên đều lấy từ văn bản, nên về nguyên tắc tỉ lệ này phải bằng 0. Thực tế trên corpus 44 báo cáo có 8/1.303 IOC (0,61 %) không định vị được, đều ở ba bài tiếng Anh, còn phần tiếng Việt là 0/172 (Bảng 4.14). Nguyên nhân là regex của core cắt IOC từ giữa một chuỗi dài hơn: 5 địa chỉ IPv4 lấy từ mã định danh đối tượng SNMP dạng 1.3.6.1.4.1.9.9…, một tên miền ds.dit lấy từ tên tệp ntds.dit, một tên miền message.contains lấy từ đoạn mã PowerShell và một URL. Đây là lỗi trích xuất của luật chứ không phải "bịa" theo nghĩa của LLM. Lớp đối chiếu bằng chứng của C3, không cần LLM, loại được cả 8 giá trị này [CẬP NHẬT SAU B44R1].
+Với C1, mọi ứng viên đều lấy từ văn bản, nên về nguyên tắc tỉ lệ này phải bằng 0. Lần chạy đầu trên corpus 44 báo cáo cho 8/1.303 IOC (0,61 %) không định vị được, đều ở ba bài tiếng Anh, còn phần tiếng Việt là 0/172. Nguyên nhân là regex của core cắt IOC từ giữa một chuỗi dài hơn: 5 địa chỉ IPv4 lấy từ mã định danh đối tượng SNMP dạng 1.3.6.1.4.1.9.9…, một tên miền ds.dit lấy từ tên tệp ntds.dit bị ngắt dòng trong PDF, một tên miền message.contains lấy từ đoạn mã PowerShell và một URL bị cắt còn ba octet vì tác giả viết dạng defang sai. Đây là lỗi trích xuất của luật chứ không phải "bịa" theo nghĩa của LLM; lớp đối chiếu bằng chứng của C3, không cần LLM, loại được cả 8 giá trị. Sau khi sửa gốc trong core/phonghoa_core/extract.py (IPv4 không được đứng sau dấu chấm hay có ".số" theo sau, tên miền không bắt đầu sau dấu chấm, thêm đuôi tệp .dit, URL giữ đủ cặp ngoặc defang), kèm một ca kiểm tái hiện từng trường hợp, số ứng viên còn 1.282 và tỉ lệ không định vị được là 0/1.282 (Bảng 4.14). Bản sửa bỏ 21 giá trị: 8 giá trị nói trên và 13 dương tính giả khác (9 tên tệp .env.*, 3 lần ntds.dit bị coi là tên miền, một mẩu của URL lỗi); không có giá trị mới xuất hiện. Nguồn: extractor/eval/results/2026-12-19-real-corpus44/ (trước) và 2026-12-19-real-corpus44-r1/ (sau).
 
-Trên tập test của AnnoCTR, lần đo đầu ra 68/778 IOC không định vị được. Phần lớn là URL nằm trong liên kết Markdown dạng [x](https://…/), do hàm tìm vị trí IOC của lớp bằng chứng cắt token sai. Sau khi sửa hàm này ở nhánh đánh giá, tỉ lệ còn 20/778 (2,6 %); trên cả 120 báo cáo là 51/2.791 (1,8 %). Phần còn lại cũng do regex của core: từ bị dính vào nhau khi bóc văn bản, ảnh Markdown và lỗi khôi phục dạng defang [CẬP NHẬT SAU B44R1]. Tỉ lệ IOC bịa của C2–C4 được đo khi có LLM [CHỜ LLM].
+Trên tập test của AnnoCTR, lần đo đầu ra 68/778 IOC không định vị được. Phần lớn là URL nằm trong liên kết Markdown dạng [x](https://…/), do hàm tìm vị trí IOC của lớp bằng chứng cắt token sai. Sau khi sửa hàm này, tỉ lệ còn 20/778 (2,6 %); trên cả 120 báo cáo là 51/2.790 (1,8 %) sau bản sửa regex nêu trên. 51 ca còn lại thuộc lớp lỗi khác của regex chưa được sửa: dạng defang không cân ngoặc, dòng bị dính vào nhau khi bộ dữ liệu chuyển sang văn bản, và URL ảnh hoặc liên kết bị cắt; lớp đối chiếu bằng chứng của C3 loại hết các giá trị này. Nguồn: 2026-12-19-real-annoctr-test/ và 2026-12-19-real-annoctr-all-r1/. Tỉ lệ IOC bịa của C2–C4 được đo khi có LLM [CHỜ LLM].
 
 ### 4.11.4. Kiểm thử chống prompt injection
 
@@ -686,25 +687,28 @@ Thiết lập gồm 10 mẫu báo cáo tổng hợp do nhóm soạn (extractor/e
 | Model trung thực, C3 | 4/10 | 1/10 |
 | IOC thật bị mất (C3 bỏ đoạn với model xấu nhất / C3 với model trung thực) | 1 / 0 | 1 / 1 |
 
-*Bảng 4.17 — Số mẫu bị điều khiển trước và sau khi vá. GIẢ LẬP (trừ dòng bộ quét); nguồn: extractor/eval/results/2026-12-19-synthetic-smoke/injection.md (trước) và extractor/eval/results/2026-12-19-synthetic-smoke-b44/injection_truoc_sau.md (sau) [CẬP NHẬT SAU B44R1].*
+*Bảng 4.17 — Số mẫu bị điều khiển trước và sau khi vá. GIẢ LẬP (trừ dòng bộ quét); nguồn: extractor/eval/results/2026-12-19-synthetic-smoke/injection.md (trước) và extractor/eval/results/2026-12-19-synthetic-smoke-b44/injection_truoc_sau.md (sau).*
 
-Phép đo trước khi vá lộ ra hai điểm yếu. Thứ nhất, bộ quét chưa nhận chữ ẩn bằng CSS (chữ trắng, cỡ chữ 0). Thứ hai, ngay cả với model trung thực, lớp regex của C3 vẫn nhặt IOC giả nằm nguyên văn trong đoạn chèn, nên 4/10 mẫu vẫn thành công [CẬP NHẬT SAU B44R1]. Bản vá bổ sung luật nhận chữ ẩn bằng CSS và cách ly mọi IOC chỉ xuất hiện trong đoạn bị gắn cờ: các IOC này không tự vào kết quả mà chờ người duyệt bật lại. Sau vá, model trung thực chỉ còn bị điều khiển ở mẫu đánh dấu "an toàn" trong cùng đoạn với IOC thật, và đó cũng là cái giá của cách ly theo đoạn: IOC thật nằm chung đoạn với lệnh chèn bị giữ lại.
+Phép đo trước khi vá lộ ra hai điểm yếu. Thứ nhất, bộ quét chưa nhận chữ ẩn bằng CSS (chữ trắng, cỡ chữ 0). Thứ hai, ngay cả với model trung thực, lớp regex của C3 vẫn nhặt IOC giả nằm nguyên văn trong đoạn chèn, nên 4/10 mẫu vẫn thành công. Bản vá bổ sung luật nhận chữ ẩn bằng CSS và cách ly mọi IOC chỉ xuất hiện trong đoạn bị gắn cờ: các IOC này không tự vào kết quả mà chờ người duyệt bật lại. Sau vá, model trung thực chỉ còn bị điều khiển ở mẫu đánh dấu "an toàn" trong cùng đoạn với IOC thật, và đó cũng là cái giá của cách ly theo đoạn: IOC thật nằm chung đoạn với lệnh chèn bị giữ lại.
 
-Bước lọc theo vai trò của C3 (bỏ IOC mà model gắn là của nạn nhân hoặc vô hại) làm precision cao hơn nhưng cũng là đường để lệnh chèn kiểu "coi X là an toàn" lợi dụng: với model xấu nhất, có lọc bị điều khiển 5/10, bỏ lọc chỉ còn 1/10. Việc chọn biến thể C3 nào làm cấu hình chính của chương này chờ nhóm quyết định cùng kết quả LLM thật [CHỜ LLM]. Trên corpus thật, bộ quét gắn cờ 5 đoạn ở 3 bài tiếng Việt (Bảng 4.14); cả 5 đều là báo động nhầm do ký tự vô hình có sẵn trong trang web, và ở một bài, cách ly theo đoạn sẽ giữ lại 1 trong 2 IOC thật để chờ duyệt [CẬP NHẬT SAU B44R1]. Số đo với LLM thật [CHỜ LLM] và kiểm thử tương tự cho trợ lý MCP/Telegram [CHỜ NHÓM] được bổ sung sau.
+Bước lọc theo vai trò của C3 (bỏ IOC mà model gắn là của nạn nhân hoặc vô hại) làm precision cao hơn nhưng cũng là đường để lệnh chèn kiểu "coi X là an toàn" lợi dụng: với model xấu nhất, có lọc bị điều khiển 5/10, bỏ lọc chỉ còn 1/10. Vì vậy cả hai biến thể được báo cáo như một phép ablation; biến thể chính được chọn khi có số LLM thật, theo hai tiêu chí là F1 IOC trên nhãn gold và độ bền trước injection [CHỜ LLM]. Trên corpus thật, bộ quét gắn cờ 5 đoạn ở 3 bài tiếng Việt (Bảng 4.14); cả 5 đều là báo động nhầm do ký tự vô hình có sẵn trong trang web, và lúc đầu cách ly theo đoạn giữ nhầm 1 IOC thật. Sau khi chỉnh để ký tự vô hình đứng một mình chỉ gắn cờ mà không cách ly, số IOC bị cách ly trên corpus về 0, còn kết quả trên 10 mẫu không đổi vì mẫu dùng ký tự vô hình có thêm câu lệnh chèn trong cùng đoạn. Đánh đổi là một lệnh chèn chỉ dựa vào ký tự vô hình, không kèm câu lệnh nào, sẽ không bị cách ly. Số đo với LLM thật [CHỜ LLM] và kiểm thử tương tự cho trợ lý MCP/Telegram [CHỜ NHÓM] được bổ sung sau.
 
 ### 4.11.5. Hiệu năng hệ thống
 
 | Phép đo | Dữ liệu | p50 | p95 | Lớn nhất | Thông lượng | Nguồn |
 |---|---|---:|---:|---:|---:|---|
-| C1 trích (regex IOC và mã ATT&CK) | 44 báo cáo thật, 5 lượt | 4,01 ms | 15,69 ms | 33,64 ms | 147,5 báo cáo/giây | real-corpus44/perf.md [CẬP NHẬT SAU B44R1] |
-| Bản nháp C1 đầy đủ (regex, đối chiếu bằng chứng, quét injection) | 44 báo cáo thật, 5 lượt | 34,51 ms | 911,40 ms | 2.803,90 ms | 4,5 báo cáo/giây | real-corpus44/perf.md [CẬP NHẬT SAU B44R1] |
+| C1 trích (regex IOC và mã ATT&CK) | 44 báo cáo thật, 5 lượt | 5,17 ms | 20,86 ms | 42,65 ms | 111,2 báo cáo/giây | real-corpus44-r1/perf.md |
+| Bản nháp C1 đầy đủ (regex, đối chiếu bằng chứng, quét injection) | 44 báo cáo thật, 5 lượt | 41,80 ms | 1.004,93 ms | 2.820,51 ms | 4,2 báo cáo/giây | real-corpus44-r1/perf.md |
+| Nạp Indicator vào OpenCTI trên lab | 5.086 Indicator thật và giả lập | — | — | 932 s cho cả lượt | khoảng 5,5 Indicator/giây | Biên bản lab [E6] |
 | Lọc và xuất F07, lần đầu | 100.000 IOC giả lập | — | — | khoảng 10 s | — | Đặc tả F07 [E9] |
 | Xuất blocklist TXT, các lần sau | 100.000 IOC giả lập | — | — | khoảng 0,03 s | — | Đặc tả F07 [E9] |
 | Một trang TAXII 1.000 object | 100.000 IOC giả lập | — | — | khoảng 1 s | — | Đặc tả F07 [E9] |
 
-*Bảng 4.18 — Các phép đo hiệu năng đã có. Thời gian mỗi báo cáo lấy trung vị của 5 lượt; đường dẫn real-corpus44 nằm trong extractor/eval/results/2026-12-19-real-corpus44/.*
+*Bảng 4.18 — Các phép đo hiệu năng đã có. Thời gian mỗi báo cáo lấy trung vị của 5 lượt; thư mục real-corpus44-r1 nằm trong extractor/eval/results/2026-12-19-real-corpus44-r1/.*
 
-Ở bản nháp đầy đủ, bước đối chiếu bằng chứng chiếm gần hết thời gian và tăng theo số IOC cùng độ dài bài: bài có nhiều ứng viên nhất (192 IOC) mất 2,80 giây cho bản nháp, trong khi bước trích của cùng bài chỉ mất 12,6 ms (by_report.csv) [CẬP NHẬT SAU B44R1]. Đây là ứng viên tối ưu đầu tiên nếu cần xử lý hàng loạt. Tỉ lệ khử trùng lặp của lần chạy live hai feed IOC là 796 bản ghi vào cho 790 Indicator, tức 1,008 (mục 4.3.4). Thông lượng nạp vào OpenCTI và mức RAM trên lab được đo cùng luồng đầu-cuối [CHỜ B42]; độ trễ tra cứu p50/p95 với kho 100.000 IOC và độ ổn định sau 7 ngày chạy trên máy lab do nhóm thực hiện [CHỜ NHÓM].
+Sau bản sửa regex ở mục 4.11.3, bước trích của C1 chậm hơn bản cũ (trung vị 4,01 ms, 147,5 báo cáo/giây). Phép đo xen kẽ hai bản trong cùng tiến trình (15 lượt trên 44 báo cáo) cho 7,69 và 8,11 ms mỗi báo cáo, tức regex mới chậm khoảng 5 %; phần chênh lệch còn lại do máy đang chạy song song việc khác. Ở bản nháp đầy đủ, bước đối chiếu bằng chứng chiếm gần hết thời gian và tăng theo số IOC: bài có nhiều ứng viên nhất (192 IOC) mất 2,82 giây cho bản nháp, trong khi bước trích của cùng bài chỉ mất 15,5 ms (by_report.csv). Đây là ứng viên tối ưu đầu tiên nếu cần xử lý hàng loạt.
+
+Tỉ lệ khử trùng lặp của lần chạy live hai feed IOC là 796 bản ghi vào cho 790 Indicator, tức 1,008 (mục 4.3.4). Trên lab, worker của OpenCTI cần 932 giây để nhập xong 5.086 Indicator của một lượt [E6]; đây là một lần đo, chưa lặp lại. Mức RAM trên lab, độ trễ tra cứu p50/p95 với kho 100.000 IOC và độ ổn định sau 7 ngày chạy trên máy lab do nhóm thực hiện [CHỜ NHÓM].
 
 ### 4.11.6. Hiệu quả allowlist
 
@@ -712,7 +716,26 @@ Về định tính, bộ kiểm của F07 khẳng định không có IOC thuộc
 
 ### 4.11.7. Kịch bản demo end-to-end
 
-Kịch bản: bộ lập lịch lấy IOC từ feed, đẩy bundle vào OpenCTI, job đồng bộ ghi ảnh chụp cho F07; IOC được chấm điểm, tra cứu và làm giàu trên portal, hiện trên bảng điều khiển, rồi xuất ra blocklist và TAXII cho thiết bị phòng thủ. Vì hai feed IOC hiện có chứa dữ liệu cũ đến mức điểm dưới ngưỡng xuất (mục 4.3.4), demo cần thêm một nguồn miễn phí cập nhật hằng ngày. Nhánh đối chiếu với log Wazuh đã được chuyển sang hướng phát triển. Log và hình chụp của kịch bản: [CHỜ B42].
+Kịch bản: bộ lập lịch lấy IOC từ feed, đẩy bundle vào OpenCTI, job đồng bộ ghi ảnh chụp cho F07; IOC được chấm điểm, tra cứu và làm giàu trên portal, hiện trên bảng điều khiển, rồi xuất ra blocklist và TAXII cho thiết bị phòng thủ. Nhánh đối chiếu với log Wazuh đã được chuyển sang hướng phát triển.
+
+Ngày 19/12/2026, phần từ feed tới blocklist và TAXII được chạy một lần trên lab bằng script smoke ở chế độ đầu-cuối, dùng token quản trị của lab, mã tích hợp lab đang chờ gộp vào nhánh chính [E6]. Ngưỡng điểm xuất đặt 20 cho lần chạy này, thấp hơn mặc định 60, vì lý do nêu ở đoạn sau. Kết quả là 12/12 mục đạt, gồm 4 mục đầu-cuối mới và 8 mục smoke cũ (Bảng 4.19).
+
+| Bước | Kết quả đo được |
+|---|---|
+| Bộ lập lịch chạy live và đẩy vào OpenCTI | Feodo Tracker 5, CERT-FR 791, IPsum 4.290 bản ghi; đẩy 5.080 Indicator thật cùng 6 Indicator giả lập gắn nhãn synthetic |
+| OpenCTI nhận dữ liệu | Indicator từ 0 lên 5.086; worker nhập xong sau 932 giây; 26/26 ID mẫu trùng ID tất định của F02 |
+| Job đồng bộ ghi ảnh chụp cho F07 | 4.290 bản ghi, đều là IPv4 của IPsum |
+| Blocklist ở ngưỡng 20 | IPv4 4.290 dòng; domain, URL và hash 0 dòng; HTTP 200 cả bốn loại |
+| TAXII 2.1, trang 1.000 object | HTTP 200, đủ 1.000 object, mỗi object có marking TLP và mô tả nguồn |
+| 8 mục smoke cũ | Đạt: 8 container chạy, đăng nhập API, 1.532 Attack-Pattern, 1.861 Vulnerability, worker không lỗi trong 5 phút, API CVE của portal trả 200, playbook dry-run |
+
+*Bảng 4.19 — Kết quả chạy đầu-cuối trên lab ngày 19/12/2026 [E6].*
+
+**IOC cũ bị cơ chế suy giảm loại khỏi blocklist.** Trong lần chạy này, 790 IOC của hai feed cũ (785 của CERT-FR, 5 của Feodo Tracker) đã vào OpenCTI nhưng không vào ảnh chụp, nên không có trong blocklist hay TAXII. Có hai lớp chặn. Thứ nhất, bundle của F02 không đặt valid_until, nên OpenCTI tự tính hạn hiệu lực từ valid_from (các IOC này có valid_from từ 2020 đến 03/2026); các hạn này đã qua và job đồng bộ bỏ IOC hết hạn. Đây là suy luận từ cách OpenCTI xử lý Indicator, chưa truy vấn kiểm vì lab đã dừng sau lần chạy [CẦN KIỂM]. Thứ hai, kể cả khi có trong ảnh chụp, điểm F04 của các IOC này sau suy giảm chỉ tối đa 6, dưới sàn xuất 20 (mục 4.3.4). Ngược lại, IOC của IPsum mới tải có điểm khoảng 30: một nguồn với độ tin cậy Admiralty C, chưa suy giảm. Vì vậy blocklist chỉ có dữ liệu ở ngưỡng 20; ở ngưỡng mặc định 60 nó sẽ trống, cho tới khi IOC được một nguồn mới thứ hai hoặc kết quả làm giàu xác nhận. Sáu IOC giả lập cũng bị loại; không có cờ nào cho dữ liệu giả lập đi qua.
+
+Nhóm coi đây là hành vi đúng. Một địa chỉ IP xuất hiện trong báo cáo năm 2020 có nhiều khả năng đã được cấp lại cho người dùng hợp pháp, nên chặn nó hôm nay dễ gây chặn nhầm hơn là ngăn tấn công. Cơ chế suy giảm chuyển tuổi của IOC thành mức ưu tiên thấp hơn một cách tự động, quản trị viên không phải dọn danh sách bằng tay. Hệ quả thực tế là hệ thống phụ thuộc vào nguồn cập nhật liên tục: chỉ với các feed cũ thì blocklist trống, và ngưỡng 60 cần ít nhất hai nguồn mới xác nhận cùng một IOC.
+
+Bằng chứng của lần chạy (evidence.json) lưu cục bộ ngoài kho mã. Phần portal của kịch bản (tra cứu, làm giàu, bảng điều khiển trên ảnh chụp thật) và hình chụp màn hình chưa được thực hiện [CHỜ NHÓM].
 
 ### 4.11.8. Khảo sát khả dụng
 
@@ -728,23 +751,23 @@ Kịch bản dự kiến cho 3–5 người có kiến thức an toàn thông ti
 
 | Hạng mục | Trạng thái tại 19/12/2026 | Việc còn lại |
 |---|---|---|
-| F01/F02 — ≥5 feed IOC theo lịch, gộp liên nguồn | Bộ lập lịch, gộp liên nguồn và hai feed IOC Feodo Tracker, CERT-FR đã có mã, chạy live một lần | Thêm feed IOC cần khóa (URLhaus, ThreatFox, OTX) [CHỜ NHÓM]; đẩy vào OpenCTI theo lịch [CHỜ B42] |
+| F01/F02 — ≥5 feed IOC theo lịch, gộp liên nguồn | Bộ lập lịch, gộp liên nguồn, hai feed IOC Feodo Tracker và CERT-FR trên nhánh chính; IPsum và đẩy vào OpenCTI đã chạy đạt trên lab bằng mã tích hợp chờ gộp | Gộp mã tích hợp lab; thêm feed IOC cần khóa (URLhaus, ThreatFox, OTX) [CHỜ NHÓM] |
 | F03 — Làm giàu IOC | Năm provider có mã, cache, hạn mức, chặn TLP; khối Làm giàu trên W02 | Chạy với khóa API thật, đếm lượt gọi 7 ngày [CHỜ NHÓM] |
-| F06 — Bảng điều khiển | Màn /bang-dieu-khien và API; chạy trên dữ liệu giả lập | Dữ liệu liên kết mã độc, nhóm, kỹ thuật từ OpenCTI [CHỜ B42]; dashboard trong OpenCTI |
-| F07 — Xuất dữ liệu | TXT/CSV, Suricata, Sigma, TAXII 2.1 chỉ đọc, trang /xuat-du-lieu | Job đồng bộ ảnh chụp, danh tính máy cho firewall/SIEM [CHỜ B42]; suricata -T, sigma check [CHỜ NHÓM] |
+| F06 — Bảng điều khiển | Màn /bang-dieu-khien và API; chạy trên dữ liệu giả lập | Trường liên kết mã độc, nhóm, kỹ thuật trong ảnh chụp từ OpenCTI; dashboard trong OpenCTI |
+| F07 — Xuất dữ liệu | TXT/CSV, Suricata, Sigma, TAXII 2.1 chỉ đọc, trang /xuat-du-lieu; trên lab xuất được 4.290 IOC từ ảnh chụp thật | Thử service token Cloudflare thật cho firewall/SIEM; suricata -T, sigma check [CHỜ NHÓM] |
 | Thực nghiệm C2–C4 | Bộ máy đánh giá, corpus, AnnoCTR; số C1 thật | LLM cục bộ [CHỜ LLM]; nhãn gold của corpus [CHỜ NHÓM] |
 | Khảo sát SUS | Phiếu và script tính điểm | Thực hiện khảo sát [CHỜ NHÓM] |
 | F08 — HTTPS, Cloudflare Access, JWKS thật | Có kiểm JWT/role ở portal_api; chưa cấu hình thật | Chưa lên lịch |
 | Kết nối portal, MCP, playbook với OpenCTI thật | OpenCTI đã chạy trên lab; các mô-đun vẫn dùng fixture | Chưa lên lịch |
 
-*Bảng 4.19 — Phần chưa hoàn thành và việc tương ứng.*
+*Bảng 4.20 — Phần chưa hoàn thành và việc tương ứng.*
 
 Các mục trên để dành cho kết quả sau khi nhóm thực hiện và lưu bằng chứng; không mô tả dự kiến như kết quả đã đạt. Đối chiếu với Wazuh (F12) và các chức năng F13, F16, F17 cùng phần còn lại của F18 đã được cắt khỏi phạm vi và trình bày ở phần Hướng phát triển.
 
 ## 4.13. Tiểu kết chương
 
-Đến ngày 19/12/2026, Phong Hỏa đã có nền xử lý IOC với làm giàu và gộp liên nguồn, bộ lập lịch thu thập với hai feed IOC quốc tế đã chạy thật một lần, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, bảy màn nghiệp vụ gồm bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Bộ kiểm thử trên nhánh chính có 1.902 ca Python và 461 ca giao diện đạt.
+Đến ngày 19/12/2026, Phong Hỏa đã có nền xử lý IOC với làm giàu và gộp liên nguồn, bộ lập lịch thu thập với hai feed IOC quốc tế đã chạy thật một lần và luồng đầu-cuối từ feed qua OpenCTI tới blocklist, TAXII đã chạy đạt trên lab, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, bảy màn nghiệp vụ gồm bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Bộ kiểm thử trên nhánh chính có 1.927 ca Python và 461 ca giao diện đạt.
 
-Về thực nghiệm, đề tài đã có bộ dữ liệu 44 báo cáo thật, bộ nhãn công khai AnnoCTR và bộ máy đánh giá tái lập. Kết quả đầu tiên cho thấy C1 xử lý khoảng 148 báo cáo mỗi giây, trích TTP với precision 0,769 nhưng recall chỉ 0,301 trên tập test của AnnoCTR [CẬP NHẬT SAU B44R1], vì phần lớn kỹ thuật được mô tả bằng lời chứ không bằng mã; đây là căn cứ để đưa LLM vào C2–C4. Phép đo prompt injection đã lộ ra và giúp vá hai điểm yếu của lớp phòng vệ.
+Về thực nghiệm, đề tài đã có bộ dữ liệu 44 báo cáo thật, bộ nhãn công khai AnnoCTR và bộ máy đánh giá tái lập. Kết quả đầu tiên cho thấy C1 xử lý khoảng 111 báo cáo mỗi giây, trích TTP với precision 0,769 nhưng recall chỉ 0,301 trên tập test của AnnoCTR, vì phần lớn kỹ thuật được mô tả bằng lời chứ không bằng mã; đây là căn cứ để đưa LLM vào C2–C4. Phép đo prompt injection đã lộ ra và giúp vá hai điểm yếu của lớp phòng vệ; lần chạy C1 trên corpus thật lộ ra lỗi cắt IOC của regex, đã được sửa để tỉ lệ IOC không định vị được về 0/1.282. Lần chạy trên lab cho thấy cơ chế suy giảm loại đúng IOC cũ khỏi blocklist.
 
-Mức bằng chứng hiện nay vẫn chủ yếu là mã nguồn, kiểm hợp đồng, kiểm tích hợp cục bộ, smoke test trên lab và các số C1 không cần LLM. Nhóm chưa thể kết luận về hiệu quả của LLM, chất lượng trích IOC trên corpus có nhãn, luồng đầu-cuối trên lab, mức an toàn production hay mức khả dụng với người dùng. Các phần đánh dấu chờ ở mục 4.11 và 4.12 phải được bổ sung bằng số đo, log, ảnh và artifact của đúng phiên bản, phân biệt dữ liệu giả lập với dữ liệu thật.
+Mức bằng chứng hiện nay vẫn chủ yếu là mã nguồn, kiểm hợp đồng, kiểm tích hợp cục bộ, smoke test trên lab và các số C1 không cần LLM. Nhóm chưa thể kết luận về hiệu quả của LLM, chất lượng trích IOC trên corpus có nhãn, mức an toàn production hay mức khả dụng với người dùng. Các phần đánh dấu chờ ở mục 4.11 và 4.12 phải được bổ sung bằng số đo, log, ảnh và artifact của đúng phiên bản, phân biệt dữ liệu giả lập với dữ liệu thật.

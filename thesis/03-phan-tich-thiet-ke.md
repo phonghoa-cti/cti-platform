@@ -544,11 +544,12 @@ DESIGN.md [E15] định hướng màn hình gọn, rõ trạng thái loading/emp
 
 | Mã màn | Route dự kiến | Nội dung và ranh giới |
 |---|---|---|
-| W01 | /tong-quan | Mức đe dọa, bốn KPI, việc cần chú ý, xu hướng và top ATT&CK/mối đe dọa; tình trạng nguồn. |
+| W01 | /tong-quan, /bang-dieu-khien | Mức đe dọa, bốn KPI, việc cần chú ý, tình trạng nguồn; bảng điều khiển F06 với xu hướng IOC, heatmap ATT&CK, mã độc và nhóm tấn công. |
 | W02 | /tra-cuu | Tra đơn/lô IOC, điểm, lý do, nguồn, thời điểm, enrichment, tài sản, đề xuất chờ duyệt. |
 | W03 | /lo-hong | Danh sách ứng viên CVE, mức ưu tiên, nguồn, trạng thái xử lý; lãnh đạo xem tóm tắt. |
 | W04 | /tai-san | Hồ sơ domain, CIDR, công nghệ; keyword/CSV theo phạm vi mở rộng. |
 | W05 | /duyet | Nháp AI, evidence, lựa chọn, quyết định; tab đề xuất hành động là mục tiêu tích hợp. |
+| F07 | /xuat-du-lieu | Ngưỡng điểm, tải blocklist TXT/CSV, luật Suricata/Sigma, địa chỉ TAXII 2.1; chỉ dữ liệu TLP:CLEAR/GREEN đã qua allowlist. |
 | W00 | /cai-dat | Cấu hình quyền/ngôn ngữ/API key/allowlist theo vai trò, không cung cấp quyền vô hạn. |
 
 *Bảng 3.11 — Các màn hình nghiệp vụ theo W00–W05.*
@@ -867,13 +868,13 @@ ADR trùng số 0006/0008/0017 được gọi theo nhánh chức năng. Phân bi
 
 | Hạng mục | Minh chứng hiện có đến 19/12/2026 | Phần cần hoàn thành/kiểm chứng |
 |---|---|---|
-| Lõi CTI | Thư viện normalize, extract, scoring/allowlist, gộp liên nguồn và làm giàu IOC; OpenCTI 7.261124.0 chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV. | Đẩy bundle feed vào OpenCTI theo lịch và đồng bộ ảnh chụp cho portal [CHỜ B42], GraphQL từ portal, làm giàu với khóa API thật. |
-| Feed/connector | Bộ lập lịch; feed IOC Feodo Tracker và CERT-FR đã chạy live một lần; connector MST và VSEC ở mức mã, fixture và validator STIX. | Thêm feed IOC cần khóa để đủ ≥5 feed IOC, nguồn Việt Nam chạy live sau khi xác nhận quyền. |
+| Lõi CTI | Thư viện normalize, extract, scoring/allowlist, gộp liên nguồn và làm giàu IOC; OpenCTI 7.261124.0 chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV. | Gộp mã tích hợp lab (đẩy bundle vào OpenCTI, đồng bộ ảnh chụp cho F07) đã chạy đạt trên lab; GraphQL từ portal, làm giàu với khóa API thật. |
+| Feed/connector | Bộ lập lịch; feed IOC Feodo Tracker và CERT-FR đã chạy live; IPsum cập nhật hằng ngày chạy trên lab; connector MST và VSEC ở mức mã, fixture và validator STIX. | Thêm feed IOC cần khóa để đủ ≥5 feed IOC, nguồn Việt Nam chạy live sau khi xác nhận quyền. |
 | Extractor | TXT/PDF, C1, adapter fake_offline C2–C4, catalog pin/audit/retrieval, evaluator, bộ máy đánh giá chương 4, corpus 44 báo cáo, AnnoCTR; số C1 thật đầu tiên. | LLM thật, nhãn gold của corpus, semantic TTP, P/R/F1 của C2–C4 và injection với LLM thật. |
 | Portal | Next.js/FastAPI cục bộ; W01 tổng quan, bảng điều khiển F06, W02 có khối làm giàu, W04 có xuất CSV, W03 với ảnh chụp CVE thật, status/history, W05, trang xuất dữ liệu F07, audit, các hợp đồng JWT/SQLite và harness tổng hợp. | Kết nối OpenCTI thật, frontend W03-S2, HTTPS thật. |
 | STIX và xuất | Xuất bundle offline IOC đã duyệt; Indicator gộp liên nguồn; TAXII 2.1 chỉ đọc, blocklist TXT/CSV, luật Suricata/Sigma; validator theo profile có giới hạn. | Mapping TTP đầy đủ, OpenCTI import, danh tính máy cho firewall/SIEM, kiểm luật bằng Suricata và pySigma thật. |
 | Hermes | Máy chủ MCP tám công cụ đọc; bot Telegram với đề xuất cục bộ chờ duyệt; dữ liệu fixture. | Chạy với OpenCTI/portal và Telegram thật, lịch bản tin, nối W05, kiểm thử hành động nhạy cảm. |
-| Kiểm thử | Nhánh chính ngày 19/12/2026: 1.902 test Python đạt (3 bỏ qua), 461 test giao diện đạt (7 bỏ qua); smoke test OpenCTI trên lab 8/8; dữ liệu nghiệp vụ fixture/tổng hợp. | Luồng đầu-cuối trên lab [CHỜ B42]; hiệu năng 100.000 IOC, ổn định 7 ngày và khảo sát người dùng [CHỜ NHÓM]. |
+| Kiểm thử | Nhánh chính ngày 19/12/2026: 1.927 test Python đạt (3 bỏ qua), 461 test giao diện đạt (7 bỏ qua); smoke đầu-cuối trên lab 12/12; dữ liệu nghiệp vụ fixture/tổng hợp. | Phần portal của kịch bản đầu-cuối, hiệu năng 100.000 IOC, ổn định 7 ngày và khảo sát người dùng [CHỜ NHÓM]. |
 | Mở rộng F18–F22 | Đặc tả chờ duyệt; MVP ngoại tuyến F19–F22. | Giao diện, sender Telegram, nối API/MCP, chạy trên dữ liệu thật; phần còn lại của F18 chuyển sang hướng phát triển. |
 
 *Bảng 3.21 — Phân loại minh chứng hiện trạng và công việc còn lại.*

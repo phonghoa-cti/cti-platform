@@ -29,9 +29,7 @@ Bản thảo theo chương cũ (`chuong-*.md`) vẫn nằm ngoài git ở thư m
 | Marker | Ý nghĩa | Ai xử lý |
 |---|---|---|
 | `[CẦN KIỂM]` | Nội dung chưa đối chiếu được với nguồn hoặc với mã, môi trường thật | Người phụ trách mục kiểm rồi xóa marker |
-| `[CHỜ B42]` | Chờ luồng đầu-cuối trên lab: feed IOC → OpenCTI → ảnh chụp → tra cứu, bảng điều khiển, xuất; RAM và thông lượng trên lab | Điền khi bài kiểm đầu-cuối trên lab nghiệm thu |
 | `[CHỜ LLM]` | Chờ chạy C2–C4, IOC bịa và prompt injection với LLM cục bộ | Điền từ artifact đánh giá, không ước lượng |
-| `[CẬP NHẬT SAU B44R1]` | Số lấy từ nhánh đánh giá chưa gộp vào nhánh chính | Đối chiếu lại khi vòng sửa của nhánh đánh giá xong, rồi xóa marker |
 | `[CHỜ NHÓM]` | Việc nhóm phải tự làm: gán nhãn corpus, đăng ký khóa API, chạy OpenCTI/Telegram thật, khảo sát SUS, kiểm quyền lưu văn bản | Nhóm |
 | `[NHÓM ĐIỀN]` | Thông tin chỉ nhóm có (khai báo AI, thông tin cá nhân) | Nhóm |
 | `[HÌNH: …]` | Chỗ đặt hình; mô tả nội dung cần vẽ hoặc chụp | Nhóm |
