@@ -56,6 +56,7 @@ from portal_api.cves_status_view import (
     parse_cve_status_query,
 )
 from portal_api.dissemination import DisseminationStore
+from portal_api.export_api import register_export_routes
 from portal_api.governance_api import is_governance_path, register_governance_routes
 from portal_api.ioc_lookup import (
     InvalidIoc,
@@ -975,6 +976,7 @@ def create_app(
     register_governance_routes(
         app, settings=settings, verifier=jwt_verifier, audit_log=audit_log, pir_store=pir_store
     )
+    register_export_routes(app, verifier=jwt_verifier, audit_log=audit_log, asset_store=asset_store)
 
     default_openapi = app.openapi
 
