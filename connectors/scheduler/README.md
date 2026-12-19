@@ -62,4 +62,19 @@ Docker Compose: chạy một service với `--loop`. Tiến trình tự ngủ t�
 2. Thêm một `Job` vào `JOBS` trong `jobs.py`. Đặt `merges=True` nếu nguồn trả về Sighting IOC.
 3. Thêm mục `[sources.<nguồn>]` vào `sources.toml`. Chỉ đặt `terms_confirmed = true` sau khi đã kiểm điều khoản.
 
-Chưa làm: chưa tự gửi bundle vào OpenCTI. Hiện analyst nhập tệp trong `bundles/` qua connector ImportFileStix hoặc `publish_bundle`.
+## Đẩy vào OpenCTI và đồng bộ ảnh chụp F07
+```powershell
+$env:OPENCTI_URL = "http://127.0.0.1:8080"   # OpenCTI của lab
+$env:OPENCTI_TOKEN = "<token tài khoản connector>"  # nhập tay, không ghi vào tệp trong repo
+python -m connectors.scheduler.run --live --publish --sync-snapshot data/f07-snapshot.json --state-dir data/scheduler
+python -m connectors.scheduler.run --live --publish --dry-run --state-dir data/scheduler   # chỉ in sẽ đẩy gì
+```
+- `--publish`: đẩy `bundles/merged-iocs.json` qua mutation `stixBundlePush` dưới tên connector "Phong Hoa Scheduler"
+  (ID cố định, đổi bằng `PHONGHOA_CONNECTOR_ID`). Chỉ đẩy khi nội dung đổi (so SHA-256 lưu trong `state.json`);
+  OpenCTI gộp theo ID tất định nên đẩy lại không tạo bản trùng. Worker nhập bất đồng bộ, vài phút mới thấy đủ.
+- `--sync-snapshot <tệp>`: đọc mọi Indicator từ OpenCTI, ghi ảnh chụp cho F07 (`F07_EXPORT_SNAPSHOT_PATH`) theo kiểu
+  ghi tệp tạm rồi đổi tên. Chạy khi vừa đẩy xong hoặc tệp cũ hơn 1 giờ. Chỉ giữ TLP:CLEAR/GREEN, bỏ Indicator
+  thu hồi/hết hạn/nhãn `synthetic`. Quy tắc chi tiết ở đầu `opencti_sync.py`.
+- Lỗi OpenCTI làm lệnh thoát mã 1 và chỉ ghi tên lỗi, không ghi URL hay token.
+
+Hướng dẫn chạy cả vòng trên lab: `docs/huong-dan/chay-lab-dau-cuoi.md`.

@@ -201,6 +201,7 @@ def test_cli_fixture_mode_is_offline_and_idempotent(tmp_path, monkeypatch, capsy
     assert results == {
         "feodo": "ok",
         "certfr": "ok",
+        "ipsum": "ok",
         "mst": "ok",
         "vsec": "ok",
         "cve_feed": "skipped_live_only",

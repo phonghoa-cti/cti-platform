@@ -8,10 +8,18 @@ from pathlib import Path
 from typing import Any
 
 from connectors.certfr.src.fetch import Fetcher as CertfrFetcher
+from connectors.certfr.src.parse import RELIABILITY as CERTFR_RELIABILITY
+from connectors.certfr.src.parse import SOURCE as CERTFR_SOURCE
 from connectors.certfr.src.parse import parse_feed as parse_certfr
 from connectors.common.fetch import NotModified
 from connectors.feodo.src.fetch import Fetcher as FeodoFetcher
+from connectors.feodo.src.parse import RELIABILITY as FEODO_RELIABILITY
+from connectors.feodo.src.parse import SOURCE as FEODO_SOURCE
 from connectors.feodo.src.parse import parse_feed as parse_feodo
+from connectors.ipsum.src.fetch import Fetcher as IpsumFetcher
+from connectors.ipsum.src.parse import RELIABILITY as IPSUM_RELIABILITY
+from connectors.ipsum.src.parse import SOURCE as IPSUM_SOURCE
+from connectors.ipsum.src.parse import parse_feed as parse_ipsum
 from connectors.mst.src.fetch import Fetcher as MstFetcher
 from connectors.mst.src.parse import parse_feed as parse_mst
 from connectors.mst.src.to_stix import build_bundle as mst_bundle
@@ -85,7 +93,15 @@ def _cve_parse(raw: bytes, _synthetic: bool) -> Parsed:
 JOBS: dict[str, Job] = {
     "feodo": Job(_http(FeodoFetcher), _iocs(parse_feodo), merges=True),
     "certfr": Job(_http(CertfrFetcher), _iocs(parse_certfr), merges=True),
+    "ipsum": Job(_http(IpsumFetcher), _iocs(parse_ipsum), merges=True),
     "mst": Job(_http(MstFetcher), _articles(parse_mst, mst_bundle)),
     "vsec": Job(_http(VsecFetcher), _articles(parse_vsec, vsec_bundle)),
     "cve_feed": Job(_cve_fetch, _cve_parse),
+}
+
+# Độ tin cậy (Admiralty) của nguồn góp IOC, theo tên nguồn ghi trong external_references của bundle F02.
+SOURCE_RELIABILITY: dict[str, float] = {
+    FEODO_SOURCE: FEODO_RELIABILITY,
+    CERTFR_SOURCE: CERTFR_RELIABILITY,
+    IPSUM_SOURCE: IPSUM_RELIABILITY,
 }

@@ -1,0 +1,22 @@
+# Connector CISA KEV, khớp container đang chạy trên lab (trước đây chỉ có ở tệp cục bộ compose.feeds.local.yml).
+# cisa.gov trả 403 từ mạng lab nên đọc catalog từ bản sao chính thức của CISA trên GitHub (cisagov/kev-data).
+services:
+  connector-cisa-kev:
+    image: ghcr.io/opencti-platform/opencti/connector-cisa-known-exploited-vulnerabilities:7.261124.0@sha256:29efc43459ba0adb8ffabbb98a80397132799c9403ccf59c2c03e4adbe59c9fa
+    platform: linux/amd64
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      OPENCTI_URL: http://opencti:8080
+      OPENCTI_TOKEN: ${CONNECTOR_CISA_KEV_TOKEN:?CONNECTOR_CISA_KEV_TOKEN is required}
+      CONNECTOR_ID: ${CONNECTOR_CISA_KEV_ID:?CONNECTOR_CISA_KEV_ID is required}
+      CONNECTOR_NAME: CISA Known Exploited Vulnerabilities
+      CONNECTOR_SCOPE: cisa
+      CONNECTOR_LOG_LEVEL: info
+      CONNECTOR_DURATION_PERIOD: P1D
+      CISA_CATALOG_URL: https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json
+      CISA_CREATE_INFRASTRUCTURES: "false"
+      CISA_TLP: TLP:CLEAR
+    depends_on:
+      opencti:
+        condition: service_healthy

@@ -10,3 +10,4 @@ Mỗi hướng dẫn theo khung: Mục tiêu → Vì sao → Phương án → C�
 | 03 | [Việc 3 — Giảm tải OpenCTI, bật connector đầu tiên](03-viec-3-connector-dau-tien.md) | Hạ tầng & Dữ liệu | Tuần 2 |
 | 04 | [Dựng lab tấn công/phòng thủ trên laptop](04-lab-tan-cong-phong-thu.md) | Web & Red team | Tuần 2–4 |
 | 05 | [Research bằng Gemini và NotebookLM](05-research-notebooklm-gemini.md) | AI & Agent | Tuần 1–2 |
+| 06 | [Chạy đầu-cuối trên lab: nguồn → OpenCTI → F07](chay-lab-dau-cuoi.md) | Hạ tầng & Dữ liệu | Khi nghiệm thu lab |

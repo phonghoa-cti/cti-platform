@@ -16,6 +16,13 @@ interval_minutes = 360
 terms_confirmed = true
 fixture = "connectors/certfr/tests/fixtures/certfr_synthetic.json"
 
+[sources.ipsum]
+# IPsum mức 5 (IP có trên >= 5 blacklist công khai), The Unlicense; nguồn cập nhật mỗi 24 giờ.
+# Chạy 6 giờ một lần; GitHub trả ETag nên lần chưa đổi chỉ tốn một phản hồi 304.
+interval_minutes = 360
+terms_confirmed = true
+fixture = "connectors/ipsum/tests/fixtures/ipsum_synthetic.txt"
+
 [sources.mst]
 # RSS Bộ KH&CN; [CẦN KIỂM] điều khoản lưu/chia sẻ (xem connectors/mst/SOURCE.md).
 interval_minutes = 60
