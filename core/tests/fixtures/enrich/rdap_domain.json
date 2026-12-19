@@ -1,0 +1,20 @@
+{
+  "_note": "GIẢ LẬP: phản hồi mẫu tự viết theo định dạng công khai của API, KHÔNG phải dữ liệu thật",
+  "objectClassName": "domain",
+  "ldhName": "evil.example",
+  "status": ["client transfer prohibited"],
+  "events": [
+    {"eventAction": "registration", "eventDate": "2026-12-01T03:15:00Z"},
+    {"eventAction": "expiration", "eventDate": "2027-12-01T03:15:00Z"},
+    {"eventAction": "last changed", "eventDate": "2026-12-02T10:00:00Z"}
+  ],
+  "entities": [
+    {
+      "objectClassName": "entity",
+      "handle": "9999",
+      "roles": ["registrar"],
+      "vcardArray": ["vcard", [["version", {}, "text", "4.0"], ["fn", {}, "text", "Synthetic Registrar Ltd"]]]
+    },
+    {"objectClassName": "entity", "handle": "REDACTED", "roles": ["registrant"]}
+  ]
+}

@@ -9,7 +9,8 @@ from typing import Protocol
 
 from pydantic import ValidationError
 
-from phonghoa_core import Allowlist, Ioc, ScoreInput, normalize, score
+from phonghoa_core import Allowlist, Ioc, ScoreInput, ScoreResult, normalize, score
+from phonghoa_core.enrich import EnrichmentReport, score_with_enrichment
 from portal_api.schemas import (
     AssetMatchView,
     IocLookupResponse,
@@ -91,6 +92,19 @@ class AssetStorePort(Protocol):
     def snapshot(self) -> AssetSnapshotPort: ...
 
 
+class EnricherPort(Protocol):
+    def enrich(self, ioc: Ioc, tlp: str) -> EnrichmentReport: ...
+
+
+@dataclass(frozen=True)
+class EnrichedLookup:
+    """Kết quả tra cứu (giữ nguyên) kèm làm giàu F03 và điểm F04 đã tính thêm xác nhận ngoài."""
+
+    response: IocLookupResponse
+    enrichment: EnrichmentReport | None
+    enriched_score: ScoreResult | None
+
+
 class LookupService:
     """Chuẩn hóa, kiểm tra TLP và tính score chỉ từ facts visible."""
 
@@ -100,10 +114,12 @@ class LookupService:
         *,
         allowlist: Allowlist | None = None,
         asset_store: AssetStorePort | None = None,
+        enricher: EnricherPort | None = None,
     ) -> None:
         self._lookup_port = lookup_port
         self._allowlist = allowlist or Allowlist.default()
         self._asset_store = asset_store
+        self._enricher = enricher
 
     def lookup(self, raw: str, roles: frozenset[str]) -> IocLookupResponse:
         ioc = self._normalize(raw)
@@ -130,6 +146,28 @@ class LookupService:
             raise
         except (TypeError, ValueError, ValidationError, OverflowError) as exc:
             raise LookupUnavailable("lookup record is invalid") from exc
+
+    def lookup_enriched(self, raw: str, roles: frozenset[str]) -> EnrichedLookup:
+        """Tra cứu như lookup() rồi làm giàu F03 (tùy chọn); không có enricher thì chỉ là lookup().
+
+        Mức TLP dùng để chặn gửi ra ngoài lấy từ TOÀN BỘ bản ghi (mọi TLP), không theo vai trò người
+        hỏi: IOC mang AMBER/RED trong kho thì không gửi đi, kể cả khi người hỏi không được thấy nó.
+        """
+        response = self.lookup(raw, roles)
+        if self._enricher is None or response.state == "allowlisted":
+            return EnrichedLookup(response, None, None)
+        ioc = self._normalize(raw)
+        try:
+            record = self._lookup_port.lookup(ioc, ALL_TLPS) if self._lookup_port else None
+            tlp = _sensitivity_tlp(record)
+        except Exception:
+            record, tlp = None, "TLP:RED"  # không biết chắc mức TLP thì không gửi ra ngoài
+        report = self._enricher.enrich(ioc, tlp)
+        enriched = None
+        if response.state == "found" and record is not None:
+            inp = _visible_score_input(ioc, record, _allowed_tlps(roles), response.asset_match.matched)
+            enriched = None if inp is None else score_with_enrichment(inp, report)
+        return EnrichedLookup(response, report, enriched)
 
     @staticmethod
     def _normalize(raw: str) -> Ioc:
@@ -269,6 +307,32 @@ def _response(
         related=RelatedView(techniques=[], malware=[], actors=[]),
         asset_match=AssetMatchView(matched=bool(asset_names), assets=list(asset_names)),
         tlp=tlp,
+    )
+
+
+def _sensitivity_tlp(record: LookupRecord | None) -> str:
+    if record is None:
+        return "TLP:CLEAR"  # kho chưa có IOC này: chỉ là giá trị người dùng tự gõ
+    marks = [record.record_tlp, *(item.tlp for item in record.sources)]
+    return max(marks, key=lambda tlp: TLP_ORDER.get(tlp, TLP_ORDER["TLP:RED"]))
+
+
+def _visible_score_input(
+    ioc: Ioc, record: LookupRecord, allowed_tlps: frozenset[str], asset_match: bool
+) -> ScoreInput | None:
+    """Dựng lại ScoreInput chỉ từ nguồn người hỏi được thấy, cùng cách tính với _from_record."""
+    if record.record_tlp not in allowed_tlps:
+        return None
+    sources = _dedupe_sources(tuple(item for item in record.sources if item.tlp in allowed_tlps))
+    if not sources:
+        return None
+    latest = max(item.last_seen for item in sources)
+    return ScoreInput(
+        ioc_type=ioc.type,
+        reliability=sum(float(item.reliability) for item in sources) / len(sources),
+        confirmations=len(sources),
+        days_since_last_seen=(record.as_of - latest).total_seconds() / 86_400,
+        asset_match=asset_match,
     )
 
 

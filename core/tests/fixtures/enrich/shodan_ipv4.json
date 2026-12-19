@@ -1,0 +1,10 @@
+{
+  "_note": "GIẢ LẬP: phản hồi mẫu tự viết theo định dạng công khai của API, KHÔNG phải dữ liệu thật",
+  "ip_str": "45.137.21.9",
+  "ports": [8080, 22, 443],
+  "hostnames": ["vps-21-9.synthetic-hosting.example"],
+  "org": "Synthetic Hosting B.V.",
+  "os": null,
+  "vulns": ["CVE-2023-48795"],
+  "last_update": "2026-12-17T05:42:11.000000"
+}
