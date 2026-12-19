@@ -1,0 +1,30 @@
+{
+  "schema_version": "real-run-log/1.0",
+  "started_at": "2026-12-19T09:39:49+00:00",
+  "finished_at": "2026-12-19T09:40:55+00:00",
+  "command": [
+    "python",
+    "extractor/eval/real_run.py",
+    "--text-dir",
+    "../data-corpus/text",
+    "--manifest",
+    "extractor/dataset/corpus/manifest.csv",
+    "--out",
+    "extractor/eval/results/2026-12-19-real-corpus44",
+    "--rounds",
+    "5"
+  ],
+  "git": {
+    "commit": "4448ab7b00fc0a2e47c8ac961fe224b30203bbc6",
+    "dirty": false
+  },
+  "python": "3.15.0",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "cpu_count": 12,
+  "corpus": {
+    "documents": 44,
+    "sha256": "6243896d0a2e417097fd3715677f14ccb31a6ce744b14a4401327519b9452091"
+  },
+  "rounds": 5,
+  "note": "Máy đo chạy song song việc khác; thời gian chỉ để so thứ bậc, không phải benchmark chuẩn."
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="330" font-family="sans-serif" font-size="12">
+<text x="10" y="20" font-size="14">F1 (micro) theo cấu hình — THẬT</text>
+<line x1="50" x2="250" y1="250.0" y2="250.0" stroke="#ccc"/>
+<text x="15" y="254.0">0.0</text>
+<line x1="50" x2="250" y1="150.0" y2="150.0" stroke="#ccc"/>
+<text x="15" y="154.0">0.5</text>
+<line x1="50" x2="250" y1="50.0" y2="50.0" stroke="#ccc"/>
+<text x="15" y="54.0">1.0</text>
+<text x="100" y="270">C1</text>
+<text x="80" y="245" fill="#888">n/a</text>
+<rect x="120" y="163.41991341991343" width="40" height="86.58008658008657" fill="#dd6b20"/>
+<text x="124" y="159.41991341991343">0.43</text>
+<rect x="60" y="300" width="12" height="12" fill="#2b6cb0"/><text x="78" y="311">IOC</text>
+<rect x="130" y="300" width="12" height="12" fill="#dd6b20"/><text x="148" y="311">TTP</text>
+</svg>
