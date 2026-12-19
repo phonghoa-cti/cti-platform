@@ -1,6 +1,10 @@
 """Đọc dữ liệu gold cho đánh giá chương 4.
 
-Nhận hai định dạng:
+Nhận ba định dạng:
+- ``gold-v2`` (định dạng chốt cho bộ dev/test, xem docs/specs/X01-eval-chapter4.md): ``manifest.json``
+  (``ioc_annotated``, ``attack_version``, danh sách tài liệu kèm language/split/tlp), ``raw/<id>.txt``,
+  ``annotations/<id>.gold.json`` (một tệp nhãn đã phân xử cho mỗi tài liệu, ``annotator_id = "gold"``).
+  ``ioc_annotated = false`` (AnnoCTR) thì không có nhãn IOC và bộ máy không chấm IOC.
 - ``gold-pilot-v1`` (định dạng chuẩn trong ``gold_pilot.py``): ``manifest.json``, ``records/<id>.meta.json``,
   ``raw/<id>.txt``, ``annotations/<id>.<người gán>.json``. Kiểm bằng chính các hàm của ``gold_pilot.py``.
   Nới hai điểm để chấm corpus lớn: không ép đúng 5 record, và ``split`` nhận ``pilot``/``dev``/``test``.
@@ -15,12 +19,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
 from phonghoa_core.ioc import normalize
 from phonghoa_extractor import gold_pilot as gp
-from phonghoa_extractor.attack_catalog import AttackCatalog
+from phonghoa_extractor.attack_catalog import AttackCatalog, validate_technique
 
 ADJUDICATED = "adjudicated"
 SPLITS = {"pilot", "dev", "test"}
@@ -36,6 +41,31 @@ RECORD_KEYS = {
     "attack",
 }
 MANIFEST_KEYS = {"schema_version", "dataset_id", "purpose", "provenance", "document_count"}
+GOLD_V2 = "gold-v2"
+GOLD_ANNOTATOR = "gold"
+V2_SPLITS = {"train", "dev", "test"}
+V2_PROVENANCE = {"human-supplied", "public-dataset", "synthetic-fixture"}
+V2_MANIFEST_KEYS = {
+    "schema_version",
+    "dataset_id",
+    "provenance",
+    "ioc_annotated",
+    "attack_version",
+    "documents",
+}
+V2_MANIFEST_OPTIONAL = {"source", "license", "stats"}
+V2_DOCUMENT_KEYS = {"id", "language", "split", "tlp"}
+V2_ANNOTATION_KEYS = {
+    "schema_version",
+    "id",
+    "annotator_id",
+    "annotated_at",
+    "attack_version",
+    "raw_sha256",
+    "iocs",
+    "ttps",
+}
+TECHNIQUE_ID = re.compile(r"T\d{4}(?:\.\d{3})?", re.ASCII)
 
 
 class GoldError(ValueError):
@@ -60,11 +90,21 @@ class GoldDataset:
     sha256: str
     documents: tuple[GoldDocument, ...]
     skipped: tuple[dict, ...] = ()
+    ioc_annotated: bool = True
 
 
 def load_gold(root: Path, *, catalog: AttackCatalog | None = None, split: str | None = None) -> GoldDataset:
-    if split is not None and split not in SPLITS:
+    if split is not None and split not in SPLITS | V2_SPLITS:
         raise GoldError("split không hợp lệ")
+    if (root / "manifest.json").is_file() and _read_json(root / "manifest.json").get(
+        "schema_version"
+    ) == GOLD_V2:
+        if split is not None and split not in V2_SPLITS:
+            raise GoldError("gold-v2 chỉ có split train/dev/test")
+        try:
+            return _load_gold_v2(root, catalog, split)
+        except gp.GoldPilotError as exc:
+            raise GoldError(f"gold-v2 không hợp lệ: {exc.code}") from exc
     if (root / "manifest.json").is_file():
         if catalog is None:
             raise GoldError("gold-pilot-v1 cần --attack-snapshot và --attack-pin")
@@ -158,6 +198,116 @@ def _parse_record(root: Path, path: Path, catalog: AttackCatalog) -> gp._Record:
     if hashlib.sha256(text.encode()).hexdigest() != expected:
         gp.fail("invalid_raw")
     return gp._Record(value, text, raw_path)
+
+
+def _load_gold_v2(root: Path, catalog: AttackCatalog | None, split: str | None) -> GoldDataset:
+    manifest, _ = gp.load_json(root / "manifest.json", 4 * 1024 * 1024, "invalid_manifest")
+    gp.exact(manifest, V2_MANIFEST_KEYS, "invalid_manifest", V2_MANIFEST_OPTIONAL)
+    gp.identifier(manifest["dataset_id"], gp.ID64, "invalid_manifest")
+    provenance = gp.choice(manifest["provenance"], V2_PROVENANCE, "invalid_manifest")
+    attack_version = gp.text(manifest["attack_version"], "invalid_manifest", maximum=64)
+    ioc_annotated = manifest["ioc_annotated"]
+    if (
+        type(ioc_annotated) is not bool
+        or type(manifest["documents"]) is not list
+        or not manifest["documents"]
+    ):
+        gp.fail("invalid_manifest")
+    entries = [_v2_entry(item) for item in manifest["documents"]]
+    ids = [entry["id"] for entry in entries]
+    expected = {f"{doc_id}.{GOLD_ANNOTATOR}.json" for doc_id in ids}
+    if len(set(ids)) != len(ids) or {p.name for p in (root / "annotations").glob("*.json")} != expected:
+        gp.fail("invalid_inventory")  # thiếu nhãn, trùng id, hoặc còn tệp nhãn khác (chưa phân xử) lẫn vào
+    # Chỉ kiểm mã còn hiệu lực khi catalog đúng phiên bản gold đã gán; còn lại chỉ kiểm dạng Txxxx(.yyy).
+    check_catalog = catalog if catalog is not None and catalog.pin.version == attack_version else None
+    used, documents = [root / "manifest.json"], []
+    for entry in entries:
+        raw_path = root / "raw" / f"{entry['id']}.txt"
+        annotation_path = root / "annotations" / f"{entry['id']}.{GOLD_ANNOTATOR}.json"
+        used += [raw_path, annotation_path]
+        text = _v2_raw(raw_path)
+        annotation = _v2_annotation(annotation_path, entry["id"], text, attack_version, ioc_annotated)
+        _v2_items(annotation, text, check_catalog)
+        if split is None or entry["split"] == split:
+            documents.append(
+                GoldDocument(
+                    id=entry["id"],
+                    language=entry["language"],
+                    tlp=entry["tlp"],
+                    text=text,
+                    iocs=tuple({k: i[k] for k in ("type", "value", "role")} for i in annotation["iocs"]),
+                    ttps=tuple(t["attack_id"] for t in annotation["ttps"]),
+                    split=entry["split"],
+                )
+            )
+    synthetic = provenance == "synthetic-fixture"
+    sha = _files_sha256(root, used)
+    return GoldDataset(GOLD_V2, synthetic, sha, tuple(documents), (), ioc_annotated)
+
+
+def _v2_entry(value: object) -> dict:
+    entry = gp.exact(value, V2_DOCUMENT_KEYS, "invalid_manifest")
+    gp.identifier(entry["id"], gp.ID64, "invalid_manifest")
+    gp.choice(entry["language"], {"vi", "en"}, "invalid_manifest")
+    gp.choice(entry["split"], V2_SPLITS, "invalid_manifest")
+    gp.choice(entry["tlp"], {"TLP:CLEAR", "TLP:GREEN"}, "invalid_manifest")
+    return entry
+
+
+def _v2_raw(path: Path) -> str:
+    try:
+        text = gp.read(path, 4 * 1024 * 1024, "invalid_raw").decode("utf-8")
+    except UnicodeError:
+        gp.fail("invalid_raw")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _v2_annotation(path: Path, doc_id: str, text: str, attack_version: str, ioc_annotated: bool) -> dict:
+    value, _ = gp.load_json(path, 16 * 1024 * 1024, "invalid_annotation")
+    gp.exact(value, V2_ANNOTATION_KEYS, "invalid_annotation", {"no_findings"})
+    gp.day(value["annotated_at"], "invalid_annotation")
+    iocs, ttps = value["iocs"], value["ttps"]
+    if (
+        value["schema_version"] != GOLD_V2
+        or value["id"] != doc_id
+        or value["annotator_id"] != GOLD_ANNOTATOR
+        or value["attack_version"] != attack_version
+        or gp.digest(value["raw_sha256"], "invalid_annotation") != hashlib.sha256(text.encode()).hexdigest()
+        or type(iocs) is not list
+        or type(ttps) is not list
+        or (iocs and not ioc_annotated)
+    ):
+        gp.fail("invalid_annotation")
+    empty = not iocs and not ttps
+    if value.get("no_findings", empty) is not empty or (empty and "no_findings" not in value):
+        gp.fail("invalid_annotation")
+    return value
+
+
+def _v2_items(annotation: dict, text: str, catalog: AttackCatalog | None) -> None:
+    seen: set[tuple[str, str]] = set()
+    for item in annotation["iocs"]:
+        ioc = gp.exact(item, {"type", "value", "role", "evidence"}, "invalid_annotation")
+        gp.choice(ioc["role"], {"attacker", "victim", "benign"}, "invalid_annotation")
+        try:
+            normalized = normalize(gp.text(ioc["value"], "invalid_annotation"))
+        except (TypeError, ValueError):
+            gp.fail("invalid_annotation")
+        key = (normalized.type.value, normalized.value)
+        if (ioc["type"], ioc["value"]) != key or key in seen:
+            gp.fail("invalid_annotation")
+        seen.add(key)
+        gp.evidence_list(ioc["evidence"], text, normalized)
+    techniques: set[str] = set()
+    for item in annotation["ttps"]:
+        ttp = gp.exact(item, {"attack_id", "evidence"}, "invalid_annotation")
+        attack_id = gp.text(ttp["attack_id"], "invalid_annotation", maximum=16)
+        if TECHNIQUE_ID.fullmatch(attack_id) is None or attack_id in techniques:
+            gp.fail("invalid_annotation")
+        if catalog is not None and validate_technique(catalog, attack_id).catalog_status != "active":
+            gp.fail("invalid_technique")
+        techniques.add(attack_id)
+        gp.evidence_list(ttp["evidence"], text)
 
 
 def _choose_annotation(annotations: list[dict]) -> tuple[dict | None, str]:

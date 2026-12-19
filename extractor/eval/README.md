@@ -9,18 +9,30 @@ Lệnh dưới đây tạo đủ bảng số, CSV, biểu đồ F1 và nhật k�
 python extractor/eval/chapter4.py --dataset extractor/dataset/synthetic-smoke `
   --out extractor/eval/results/2026-12-19-synthetic-smoke
 
-# 2. Corpus gold thật của nhóm (định dạng gold-pilot-v1, cần snapshot + pin ATT&CK đã ghim)
+# 2. Corpus gold thật của nhóm (gold-v2 do labeling.py gold xuất; catalog ATT&CK chỉ bắt buộc cho C4)
 python extractor/eval/chapter4.py --dataset ..\data-corpus\gold --split test `
   --attack-snapshot <enterprise-attack-20.1.json> --attack-pin extractor/tests/fixtures/attack_official/official-pin.json `
   --out extractor/eval/results/<ngày>-gold-test --sus-responses extractor/eval/sus/responses.csv
+
+# 3. TTP trên AnnoCTR (gold-v2, ioc_annotated=false → cột IOC "không chấm")
+python extractor/dataset/annoctr.py --annoctr ..\data-corpus\cong-khai\annoctr --out ..\data-corpus\cong-khai\annoctr-gold-v2
+python extractor/eval/chapter4.py --dataset ..\data-corpus\cong-khai\annoctr-gold-v2 --split test --configs C1 `
+  --out extractor/eval/results/<ngày>-real-annoctr-test
+
+# 4. Số thật không cần gold/LLM trên 44 báo cáo: ứng viên C1, IOC không định vị, cờ injection, hiệu năng
+python extractor/eval/real_run.py --text-dir ..\data-corpus\text --manifest extractor/dataset/corpus/manifest.csv `
+  --out extractor/eval/results/<ngày>-real-corpus44
 ```
 
-- **Bật LLM thật (C2–C4):** trước lệnh, đặt `$env:PHONGHOA_AI_BASE_URL="http://127.0.0.1:11434/v1"` và
+- **Bật LLM thật (C2–C4):** từng bước cài và một lệnh chạy ở `CHAY_LLM.md`. Tóm tắt: trước lệnh, đặt `$env:PHONGHOA_AI_BASE_URL="http://127.0.0.1:11434/v1"` và
   `$env:PHONGHOA_AI_MODEL="qwen2.5:7b"` (Ollama chạy trên máy). Không đặt thì C2–C4 ghi "không khả dụng", không
   có số giả. Dữ liệu TLP:AMBER/RED bị chặn nếu endpoint không phải máy cục bộ.
 - **C4** cần thêm `--attack-snapshot` và `--attack-pin` (catalog ATT&CK đã ghim SHA-256).
-- **Gold:** mỗi record dùng annotation `adjudicated` nếu có, không thì annotation duy nhất; record có hai người
-  gán mà chưa phân xử bị bỏ qua và ghi tên trong `report.md`.
+- **Gold:** định dạng chốt là `gold-v2` (`manifest.json` + `annotations/<id>.gold.json` + `raw/`), đặc tả ở
+  `docs/specs/X01-eval-chapter4.md`. Vẫn đọc `gold-pilot-v1` (annotation `adjudicated` nếu có, không thì
+  annotation duy nhất) và `labels-v0`.
+- **C3-NOFILTER:** biến thể C3 tắt cờ lọc vai trò victim/benign; dùng chung lần gọi model với C2/C3. C3 và
+  C3-NOFILTER là ablation: biến thể chính chọn khi có số LLM thật, theo F1 và độ bền trước injection.
 - **SUS:** phát phiếu `sus/sus-form-vi.md`, nhập vào CSV theo `sus/responses-template.csv`, rồi thêm
   `--sus-responses`. Tính riêng: `python extractor/eval/sus.py --responses <csv>`.
 - **Đầu ra** (thư mục `--out`, phải trống hoặc thêm `--overwrite`): `report.md` (đọc trước), `summary.*`,
@@ -28,7 +40,9 @@ python extractor/eval/chapter4.py --dataset ..\data-corpus\gold --split test `
   `run_log.json` (commit, lệnh, sha256 dữ liệu, prompt, model, nhiệt độ, seed).
 - **Đọc nhãn:** cột "nguồn số liệu" = GIẢ LẬP khi dữ liệu tổng hợp hoặc model giả lập. Chỉ đưa số THẬT vào kết
   luận chương 4. Định nghĩa metric ở cuối `report.md` và trong `docs/specs/X01-eval-chapter4.md`.
-- **Lỗi thường gặp:** `gold-pilot-v1 không hợp lệ: invalid_raw` = raw bị sửa sau khi gán nhãn (sha256 lệch);
+- **Lỗi thường gặp:** `gold-v2 không hợp lệ: invalid_inventory` = thiếu `<id>.gold.json` hoặc còn tệp nhãn từng
+  người lẫn trong `annotations/`; `invalid_annotation` = raw bị sửa sau khi gán (sha256 lệch) hoặc nhãn sai dạng;
+  `gold-pilot-v1 không hợp lệ: invalid_raw` = raw bị sửa sau khi gán nhãn (sha256 lệch);
   `cần --attack-snapshot` = dataset gold-pilot mà thiếu catalog; thư mục `--out` đã có dữ liệu.
 
 ## Các runner cũ (artifact hợp đồng X01)

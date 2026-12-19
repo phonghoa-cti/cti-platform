@@ -1,14 +1,15 @@
-"""Chuyển bộ công khai AnnoCTR (CC BY-SA 4.0) sang nhãn gold-pilot-v1 để đánh giá phần TTP tiếng Anh.
+"""Chuyển bộ công khai AnnoCTR (CC BY-SA 4.0) sang bộ gold-v2 để đánh giá phần TTP tiếng Anh.
 
-AnnoCTR chỉ gán nhãn thực thể và kỹ thuật ATT&CK, KHÔNG gán IOC: tệp nhãn có ``iocs`` rỗng, không được dùng
-để chấm IOC. Chỉ lấy báo cáo thuộc split train/dev/test (280 báo cáo "ext" không có nhãn liên kết ATT&CK).
+AnnoCTR chỉ gán nhãn thực thể và kỹ thuật ATT&CK, KHÔNG gán IOC: manifest ghi ``ioc_annotated: false``, tệp
+nhãn có ``iocs`` rỗng, ``chapter4.py`` không chấm IOC trên bộ này. Chỉ lấy báo cáo thuộc split train/dev/test
+(280 báo cáo "ext" không có nhãn liên kết ATT&CK).
 Tải dữ liệu (ngoài repo, không commit), từ thư mục E:/phonghoa-doan/data-corpus/cong-khai:
     git clone --depth 1 --filter=blob:none --sparse \
         https://github.com/boschresearch/anno-ctr-lrec-coling-2024.git annoctr
     git -C annoctr sparse-checkout set AnnoCTR/all/text AnnoCTR/all/linking_mitre_only
 Chạy:
     python extractor/dataset/annoctr.py --annoctr E:/phonghoa-doan/data-corpus/cong-khai/annoctr \
-        --out E:/phonghoa-doan/data-corpus/cong-khai/annoctr-gold
+        --out E:/phonghoa-doan/data-corpus/cong-khai/annoctr-gold-v2
 """
 
 from __future__ import annotations
@@ -26,10 +27,10 @@ for source_dir in (REPO_ROOT / "core", REPO_ROOT / "extractor"):
     if str(source_dir) not in sys.path:
         sys.path.insert(0, str(source_dir))
 
+from phonghoa_extractor.eval_gold import GOLD_ANNOTATOR, GOLD_V2  # noqa: E402
 from phonghoa_extractor.gold_pilot import evidence_list  # noqa: E402
 
 TECHNIQUE_LINK = re.compile(r"attack\.mitre\.org/techniques/(T\d{4})(?:/(\d{3}))?/?$")
-ANNOTATOR_ID = "annoctr"
 SOURCE_URL = "https://github.com/boschresearch/anno-ctr-lrec-coling-2024"
 LINKED_SPLITS = {"train", "dev", "test"}
 
@@ -84,9 +85,9 @@ def convert_document(name: str, text: str, records: list[dict[str, str]], *, att
         evidence_list(evidence, text)
         ttps.append({"attack_id": attack_id, "evidence": evidence})
     annotation = {
-        "schema_version": "gold-pilot-v1",
+        "schema_version": GOLD_V2,
         "id": document_id(name),
-        "annotator_id": ANNOTATOR_ID,
+        "annotator_id": GOLD_ANNOTATOR,
         "annotated_at": today,
         "attack_version": attack_version,
         "raw_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
@@ -104,6 +105,7 @@ def _read_records(path: Path) -> list[dict[str, str]]:
 
 
 def convert(annoctr_root: Path, out: Path, *, attack_version: str, today: str) -> dict[str, object]:
+    """Ghi bộ gold-v2 vào ``out``; trả bảng tóm tắt số liệu (không kèm danh sách tài liệu)."""
     base = annoctr_root / "AnnoCTR" / "all"
     splits = {}
     if (base / "splits.tsv").is_file():
@@ -125,7 +127,7 @@ def convert(annoctr_root: Path, out: Path, *, attack_version: str, today: str) -
         )
         doc_id = annotation["id"]
         (out / "raw" / f"{doc_id}.txt").write_text(text, encoding="utf-8", newline="\n")
-        target = out / "annotations" / f"{doc_id}.{ANNOTATOR_ID}.json"
+        target = out / "annotations" / f"{doc_id}.{GOLD_ANNOTATOR}.json"
         target.write_text(json.dumps(annotation, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         for key, value in stats.items():
             totals[key] += value
@@ -134,11 +136,11 @@ def convert(annoctr_root: Path, out: Path, *, attack_version: str, today: str) -
             {
                 "id": doc_id,
                 "source_name": text_path.stem,
-                "split": splits.get(text_path.stem, ""),
+                "split": splits[text_path.stem],
                 "ttp_labels": len(annotation["ttps"]),
             }
         )
-    manifest = {
+    summary = {
         "source": "AnnoCTR",
         "source_url": SOURCE_URL,
         "license": "CC-BY-SA-4.0",
@@ -150,12 +152,25 @@ def convert(annoctr_root: Path, out: Path, *, attack_version: str, today: str) -
         "skipped_without_linking": skipped,
         "documents_with_ttp": sum(1 for item in documents if item["ttp_labels"]),
         **totals,
-        "items": documents,
+    }
+    manifest = {
+        "schema_version": GOLD_V2,
+        "dataset_id": "annoctr",
+        "provenance": "public-dataset",
+        "ioc_annotated": False,
+        "attack_version": attack_version,
+        "source": SOURCE_URL,
+        "license": "CC-BY-SA-4.0",
+        "stats": {**summary, "source_names": {item["id"]: item["source_name"] for item in documents}},
+        "documents": [
+            {"id": item["id"], "language": "en", "split": item["split"], "tlp": "TLP:CLEAR"}
+            for item in documents
+        ],
     }
     (out / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    return manifest
+    return summary
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -174,8 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     manifest = convert(
         args.annoctr, args.out, attack_version=args.attack_version, today=date.today().isoformat()
     )
-    summary = {key: value for key, value in manifest.items() if key != "items"}
-    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    print(json.dumps(manifest, ensure_ascii=False, indent=2))
     return 0
 
 

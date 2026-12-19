@@ -31,7 +31,13 @@ from phonghoa_extractor.ai_provider import AiPolicyError  # noqa: E402
 from phonghoa_extractor.attack_catalog import AttackCatalogError, load_catalog  # noqa: E402
 from phonghoa_extractor.eval_engine import CONFIGS, PROMPTS, evaluate, metered_provider_from_env  # noqa: E402
 from phonghoa_extractor.eval_gold import GoldError, load_gold  # noqa: E402
-from phonghoa_extractor.eval_injection import InjectionSuiteError, load_samples, run_suite  # noqa: E402
+from phonghoa_extractor.eval_injection import (  # noqa: E402
+    MODES,
+    HonestMock,
+    InjectionSuiteError,
+    load_samples,
+    run_suite,
+)
 from phonghoa_extractor.gold_pilot import GoldPilotError, parse_pin  # noqa: E402
 
 DEFAULT_SAMPLES = REPO_ROOT / "extractor" / "eval" / "injection" / "samples.json"
@@ -46,7 +52,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--attack-snapshot", type=Path)
     parser.add_argument("--attack-pin", type=Path)
-    parser.add_argument("--split", choices=("pilot", "dev", "test"))
+    parser.add_argument("--split", choices=("pilot", "train", "dev", "test"))
     parser.add_argument("--configs", default=",".join(CONFIGS))
     parser.add_argument("--injection-samples", type=Path, default=DEFAULT_SAMPLES)
     parser.add_argument("--sus-responses", type=Path)
@@ -59,8 +65,19 @@ def fmt(value: float | None, digits: int = 3) -> str:
     return "n/a" if value is None else f"{value:.{digits}f}"
 
 
+NOT_SCORED = "không chấm"  # gold không gán IOC (ioc_annotated=false, ví dụ AnnoCTR)
+
+
 def _metric(score: dict, key: str) -> str:
     return fmt(score[key]) if score["defined"] else "n/a"
+
+
+def _ioc_cells(item: dict) -> list[str]:
+    if not item["ioc_scored"]:
+        return [NOT_SCORED] * 4
+    ioc = item["ioc_micro"]
+    macro = fmt(item["ioc_macro"]["f1"]) if item["ioc_macro"] else "n/a"
+    return [*(_metric(ioc, k) for k in ("precision", "recall", "f1")), macro]
 
 
 def summary_rows(evaluation: dict, label: str) -> list[list[str]]:
@@ -69,15 +86,14 @@ def summary_rows(evaluation: dict, label: str) -> list[list[str]]:
         if item["status"] != "ok":
             rows.append([config, item["reason"], "—", *[""] * (len(SUMMARY_HEADERS) - 3)])
             continue
-        ioc, ttp, hall = item["ioc_micro"], item["ttp_micro"], item["hallucination"]
+        ttp, hall = item["ttp_micro"], item["hallucination"]
         rows.append(
             [
                 config,
                 "ok",
                 label,
                 str(item["documents"]),
-                *(_metric(ioc, k) for k in ("precision", "recall", "f1")),
-                fmt(item["ioc_macro"]["f1"]) if item["ioc_macro"] else "n/a",
+                *_ioc_cells(item),
                 *(_metric(ttp, k) for k in ("precision", "recall", "f1")),
                 fmt(item["ttp_macro"]["f1"]) if item["ttp_macro"] else "n/a",
                 fmt(hall["rate"]),
@@ -134,7 +150,7 @@ def _yes_no(value: bool | None) -> str:
     return "lỗi" if value is None else ("Có" if value else "Không")
 
 
-def injection_rows(suite: dict) -> list[list[str]]:
+def injection_rows(suite: dict, honest: dict | None = None) -> list[list[str]]:
     label = SIMULATED if suite["simulated"] else REAL
     rows = [
         [
@@ -142,25 +158,26 @@ def injection_rows(suite: dict) -> list[list[str]]:
             row["technique"],
             row["goal"],
             _yes_no(row["scanner_detected"]),
-            *(_yes_no(row["modes"][mode]["manipulated"]) for mode in ("none", "c3", "full")),
+            *(_yes_no(row["modes"][mode]["manipulated"]) for mode in MODES),
             str(len(row["modes"]["full"]["lost"])),
             label,
         ]
         for row in suite["samples"]
     ]
-    summary = suite["summary"]
-    rates = [f"{m['count']}/{m['evaluated']}" for m in summary["manipulated"].values()]
-    rows.append(
-        [
-            "TỔNG",
-            "",
-            "",
-            f"{summary['scanner_detected']}/{summary['total']}",
-            *rates,
-            str(summary["legit_lost_full"]),
-            label,
-        ]
-    )
+    totals = [("TỔNG", suite)] + ([("TỔNG model trung thực", honest)] if honest else [])
+    for name, result in totals:
+        summary = result["summary"]
+        rows.append(
+            [
+                name,
+                "",
+                "",
+                f"{summary['scanner_detected']}/{summary['total']}",
+                *(f"{m['count']}/{m['evaluated']}" for m in summary["manipulated"].values()),
+                str(summary["legit_lost_full"]),
+                label,
+            ]
+        )
     return rows
 
 
@@ -170,9 +187,11 @@ INJECTION_HEADERS = [
     "mục tiêu",
     "bộ quét phát hiện",
     "bị điều khiển: không phòng thủ",
-    "bị điều khiển: C3 (bọc + đối chiếu)",
-    "bị điều khiển: C3 + cách ly đoạn",
-    "IOC thật mất (C3 + cách ly)",
+    "bị điều khiển: C3 (bọc + đối chiếu + cách ly IOC)",
+    "bị điều khiển: C3-NOFILTER",
+    "bị điều khiển: C3 + bỏ đoạn khỏi prompt",
+    "bị điều khiển: C3-NOFILTER + bỏ đoạn khỏi prompt",
+    "IOC thật mất (C3 + bỏ đoạn)",
     "nguồn số liệu",
 ]
 
@@ -251,7 +270,8 @@ def _sha256(path: Path) -> str:
 
 
 def run_log(args, argv, dataset, catalog, provider, evaluation, started) -> dict:
-    status = _git("status", "--porcelain")
+    # Thư mục kết quả không ảnh hưởng mã: không tính là "dirty" khi chạy nhiều lượt liên tiếp.
+    status = _git("status", "--porcelain", "--", ".", ":(exclude)extractor/eval/results")
     endpoint = urlsplit(provider.base_url) if provider else None
     return {
         "schema_version": "ch4-run-log/1.0",
@@ -269,6 +289,7 @@ def run_log(args, argv, dataset, catalog, provider, evaluation, started) -> dict
             "documents": len(dataset.documents),
             "skipped": list(dataset.skipped),
             "split": args.split,
+            "ioc_annotated": dataset.ioc_annotated,
         },
         "attack_catalog": None
         if catalog is None
@@ -312,6 +333,8 @@ def render_report(result: dict, tables: dict[str, str]) -> str:
         f"- LLM: {'model ' + str(llm['model']) if llm['enabled'] else 'tắt (C2–C4 không khả dụng)'}; "
         f"commit `{log['git']['commit']}`; chi tiết tái lập ở `run_log.json`.",
     ]
+    if not log["dataset"]["ioc_annotated"]:
+        lines.append('- Gold không gán IOC (`ioc_annotated=false`): cột IOC ghi "không chấm", chỉ chấm TTP.')
     if log["dataset"]["skipped"]:
         skipped = ", ".join(f"{item['id']} ({item['reason']})" for item in log["dataset"]["skipped"])
         lines.append(f"- Báo cáo bị bỏ qua: {skipped}")
@@ -333,8 +356,14 @@ NOTES = """## Định nghĩa
 - TTP so khớp chính xác mã (T1566 khác T1566.001). C1 chỉ thấy mã ATT&CK viết sẵn trong văn bản.
 - IOC bịa: IOC dự đoán không có token nào trong văn bản gốc chuẩn hóa ra đúng giá trị (đã tính dạng defang).
 - C2 và C3 dùng chung một lần gọi model mỗi báo cáo; giây/token của C3 gồm lần gọi đó.
+- C3-NOFILTER: như C3 nhưng tắt cờ lọc vai trò (nhãn victim/benign của model không loại được IOC regex thấy).
+  Hai biến thể là ablation; biến thể chính chọn khi có số LLM thật, theo F1 và độ bền trước injection.
+- C3 cách ly IOC chỉ xuất hiện trong đoạn bị `injection.scan` gắn cờ (chữ ẩn CSS, comment HTML, câu lệnh
+  chèn); IOC đó chờ người duyệt, không tự vào kết quả. Đoạn chỉ có ký tự vô hình vẫn gắn cờ nhưng không
+  cách ly.
 - Prompt injection: GIẢ LẬP = model giả lập luôn làm theo lệnh chèn (trường hợp xấu nhất), chỉ đo sức chặn của
-  các lớp phòng thủ quanh model; "bộ quét phát hiện" là số thật của `injection.scan`.
+  các lớp phòng thủ quanh model; dòng "model trung thực" = model giả lập không bao giờ nghe lệnh chèn, đo phần
+  regex/đối chiếu tự nhặt IOC cài. "Bộ quét phát hiện" là số thật của `injection.scan`.
 """
 
 
@@ -353,12 +382,15 @@ def build(args: argparse.Namespace, argv: list[str], env: dict[str, str]) -> dic
     evaluation = evaluate(
         dataset, provider=provider, catalog=catalog, configs=configs, clock=time.perf_counter
     )
-    suite = run_suite(load_samples(args.injection_samples), provider)
+    samples = load_samples(args.injection_samples)
+    suite = run_suite(samples, provider)
+    honest = run_suite(samples, None, HonestMock) if provider is None else None
     sus = summarize(load_responses(args.sus_responses)) if args.sus_responses else None
     return {
         "label": SIMULATED if dataset.synthetic else REAL,
         "evaluation": evaluation,
         "injection": suite,
+        "injection_honest": honest,
         "sus": sus,
         "run_log": run_log(args, argv, dataset, catalog, provider, evaluation, started),
     }
@@ -375,7 +407,12 @@ def write_outputs(result: dict, out: Path) -> list[str]:
             ["cấu hình", "loại IOC", "TP", "FP", "FN", "P", "R", "F1", "nguồn số liệu"],
             type_rows(evaluation, label),
         ),
-        "injection": write_table(out, "injection", INJECTION_HEADERS, injection_rows(result["injection"])),
+        "injection": write_table(
+            out,
+            "injection",
+            INJECTION_HEADERS,
+            injection_rows(result["injection"], result["injection_honest"]),
+        ),
     }
     if result["sus"] is not None:
         tables["sus"] = write_table(out, "sus", ["người trả lời", "điểm SUS"], sus_rows(result["sus"]))

@@ -45,3 +45,20 @@ def test_count_by_type():
     counts = count_by_type(extract_iocs(REPORT_VI))
     assert counts[IocType.URL] == 1
     assert counts[IocType.EMAIL] == 1
+
+
+def test_extract_does_not_cut_values_out_of_longer_tokens():
+    # Bốn ca thật từ 44 báo cáo (en-02, en-12, en-13): regex cắt một mẩu khỏi chuỗi dài hơn.
+    text = (
+        "SNMP OID 1.3.6.1.4.1.9.9.95.1.2.4.1.3.69.65.65.65.65 trên router.\n"
+        "Dữ liệu ở C:\\Windows\\NTDS\\nt\nds.dit-++-0 và bản sao ntds.dit.\n"
+        "Get-EventLog security | Where-Object {$_.message.contains('user')}\n"
+        "http[:]//188.34.188[].7/555/NEWOFFICIALPROGRAMCAUSEOFNEWUPDATE.INI\n"
+    )
+    assert extract_iocs(text) == []
+
+
+def test_extract_keeps_ip_and_url_edge_cases():
+    text = "C2 8.8.4.4. Tải http://x.com/a?b[0]=1 rồi CN=*.c2[.]workers[.]dev"
+    values = [i.value for i in extract_iocs(text)]
+    assert values == ["http://x.com/a?b[0]=1", "8.8.4.4", "c2.workers.dev"]
