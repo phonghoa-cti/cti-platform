@@ -8,6 +8,8 @@ Chạy thật (chỉ nguồn có terms_confirmed = true trong sources.toml):
 Mỗi lần gọi: nguồn nào tới hạn thì chạy, chưa tới hạn thì bỏ qua. Vì vậy cron/Task Scheduler chỉ cần
 gọi lệnh này mỗi 5 phút, hoặc dùng --loop để tự lặp (cho service Docker Compose).
 Kết quả nằm trong <state-dir>/bundles/: merged-iocs.json (Indicator gộp) và bundle riêng từng nguồn.
+Thêm --publish để đẩy merged-iocs.json vào OpenCTI, --sync-snapshot <tệp> để ghi ảnh chụp F07 từ OpenCTI
+(cần OPENCTI_URL, OPENCTI_TOKEN; --dry-run chỉ in sẽ làm gì, không gọi OpenCTI).
 """
 
 import argparse
@@ -16,14 +18,15 @@ import logging
 import os
 import time
 import tomllib
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from connectors.scheduler.jobs import JOBS, Job
+from connectors.scheduler import opencti
+from connectors.scheduler.jobs import JOBS, SOURCE_RELIABILITY, Job
 from phonghoa_core import Allowlist
 from phonghoa_core.dedup import build_bundle, merge
 
@@ -191,8 +194,12 @@ def run_once(
     now: datetime,
     jobs: dict[str, Job] = JOBS,
     only: Sequence[str] = (),
+    after: Callable[[Path, dict, datetime], dict[str, str]] | None = None,
 ) -> dict[str, str] | None:
-    """Chạy các nguồn tới hạn; trả về trạng thái từng nguồn, hoặc None nếu lần chạy khác đang giữ khóa."""
+    """Chạy các nguồn tới hạn; trả về trạng thái từng nguồn, hoặc None nếu lần chạy khác đang giữ khóa.
+
+    `after` (bước OpenCTI) chạy trong cùng khóa, sau khi gộp, trước khi lưu state.
+    """
     state_dir.mkdir(parents=True, exist_ok=True)
     with _lock(state_dir / "scheduler.lock") as acquired:
         if not acquired:
@@ -209,6 +216,8 @@ def run_once(
             )
         if {"ok", "not_modified"} & set(results.values()) or not (state_dir / "bundles").exists():
             _write_merged(sources, jobs, state_dir, live)
+        if after is not None:
+            results.update(after(state_dir, state, now))
         _atomic_write(state_dir / "state.json", _dump(state))
         return results
 
@@ -228,7 +237,36 @@ def _arguments(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--live", action="store_true", help="gọi nguồn thật (mặc định đọc fixture)")
     parser.add_argument("--only", action="append", default=[], help="chỉ chạy nguồn này (lặp lại được)")
     parser.add_argument("--loop", action="store_true", help="chạy mãi, ngủ tới nguồn tới hạn kế tiếp")
+    parser.add_argument("--publish", action="store_true", help="đẩy merged-iocs.json vào OpenCTI")
+    parser.add_argument(
+        "--sync-snapshot", type=Path, help="ghi ảnh chụp F07 từ Indicator OpenCTI vào tệp này"
+    )
+    parser.add_argument("--dry-run", action="store_true", help="chỉ in sẽ đẩy gì, không gọi OpenCTI")
     return parser.parse_args(argv)
+
+
+def _opencti_step(args: argparse.Namespace) -> Callable[[Path, dict, datetime], dict[str, str]] | None:
+    if not (args.publish or args.sync_snapshot):
+        if args.dry_run:
+            raise ValueError("--dry-run chỉ dùng cùng --publish hoặc --sync-snapshot")
+        return None
+    client = None if args.dry_run else opencti.OpenCti.from_env()
+    connector_id = os.environ.get("PHONGHOA_CONNECTOR_ID", "").strip() or opencti.DEFAULT_CONNECTOR_ID
+
+    def step(state_dir: Path, state: dict, now: datetime) -> dict[str, str]:
+        return opencti.run_step(
+            state_dir,
+            state,
+            now,
+            client=client,
+            publish_bundle=args.publish,
+            dry_run=args.dry_run,
+            snapshot=args.sync_snapshot,
+            connector_id=connector_id,
+            reliability_by_source=SOURCE_RELIABILITY,
+        )
+
+    return step
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -238,8 +276,10 @@ def main(argv: list[str] | None = None) -> int:
         unknown = set(args.only) - {s.name for s in sources}
         if unknown:
             raise ValueError(f"Nguồn không có trong cấu hình: {sorted(unknown)}")
+        after = _opencti_step(args)
         while True:
-            results = run_once(sources, args.state_dir, live=args.live, now=datetime.now(UTC), only=args.only)
+            now = datetime.now(UTC)
+            results = run_once(sources, args.state_dir, live=args.live, now=now, only=args.only, after=after)
             if not args.loop:
                 break
             time.sleep(_sleep_seconds(args.state_dir, datetime.now(UTC)))

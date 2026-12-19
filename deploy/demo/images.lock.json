@@ -54,6 +54,16 @@
       "license_reference": "https://github.com/OpenCTI-Platform/connectors/blob/1216584e7d1d7fe4b627601515add271798be2eb/LICENSE"
     },
     {
+      "service": "connector-cisa-kev",
+      "image": "ghcr.io/opencti-platform/opencti/connector-cisa-known-exploited-vulnerabilities",
+      "tag": "7.261124.0",
+      "index_digest": "sha256:29efc43459ba0adb8ffabbb98a80397132799c9403ccf59c2c03e4adbe59c9fa",
+      "linux_amd64_digest": "sha256:a483cbfe6d80f4783e59bdd1e389912c94f6dc91ed91f22f52dee37ecdea9c77",
+      "source": "https://github.com/OpenCTI-Platform/connectors/releases/tag/7.261124.0",
+      "license": "Apache-2.0",
+      "license_reference": "https://github.com/OpenCTI-Platform/connectors/blob/1216584e7d1d7fe4b627601515add271798be2eb/LICENSE"
+    },
+    {
       "service": "redis",
       "image": "docker.io/library/redis",
       "tag": "8.10.1",

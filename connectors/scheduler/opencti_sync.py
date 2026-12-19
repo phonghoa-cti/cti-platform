@@ -1,0 +1,206 @@
+"""Đồng bộ Indicator OpenCTI -> ảnh chụp JSON cho F07 (đọc bởi `portal_api.export.JsonSnapshotPort`).
+
+Quy tắc:
+- Chỉ Indicator có pattern STIX một phép so sánh `[<đối tượng>:<trường> = '<giá trị>']`; pattern khác bị bỏ.
+- Bỏ Indicator đã thu hồi, hết hạn (`valid_until` đã qua) hoặc gắn nhãn "synthetic" (dữ liệu giả lập không
+  bao giờ được ra firewall khách hàng).
+- TLP lấy từ marking TLP chặt nhất; không có marking TLP thì coi là TLP:RED. Chỉ ghi dòng TLP:CLEAR/GREEN
+  vì F07 không bao giờ xuất AMBER/RED.
+- Nguồn: mỗi external reference do F02 ghi ("first_seen=...; last_seen=...") là một nguồn. Indicator không
+  có dạng này lấy `createdBy` làm nguồn duy nhất. Độ tin cậy: bảng của scheduler, sau đó mức Admiralty
+  `x_opencti_reliability` của createdBy, cuối cùng là F (0,5 = chưa đánh giá được).
+- Ghi tệp tạm rồi đổi tên (atomic), nên portal không bao giờ đọc tệp dở.
+"""
+
+import json
+import os
+import re
+from collections import Counter
+from collections.abc import Callable, Mapping
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from phonghoa_core import IocType, normalize
+from phonghoa_core.scoring import ADMIRALTY_RELIABILITY
+
+PAGE_SIZE = 500
+MAX_PAGES = 1000  # 500.000 Indicator; vượt thì dừng thay vì chạy mãi
+QUERY = """
+query Indicators($first: Int!, $after: ID) {
+  indicators(first: $first, after: $after, orderBy: created_at, orderMode: asc) {
+    pageInfo { endCursor hasNextPage }
+    edges { node {
+      pattern pattern_type revoked valid_from valid_until modified
+      objectLabel { value }
+      objectMarking { definition_type definition }
+      createdBy { name x_opencti_reliability }
+      externalReferences(first: 50) { edges { node { source_name description } } }
+    } }
+  }
+}
+"""
+PATTERN = re.compile(r"\[\s*([a-z0-9-]+:[A-Za-z0-9_.'-]+)\s*=\s*'((?:[^'\\]|\\.)*)'\s*\]")
+PATH_TYPES = {
+    "ipv4-addr:value": {IocType.IPV4},
+    "ipv6-addr:value": {IocType.IPV6},
+    "domain-name:value": {IocType.DOMAIN},
+    "url:value": {IocType.URL},
+    "email-addr:value": {IocType.EMAIL},
+    "file:hashes.MD5": {IocType.MD5},
+    "file:hashes.'MD5'": {IocType.MD5},
+    "file:hashes.'SHA-1'": {IocType.SHA1},
+    "file:hashes.'SHA-256'": {IocType.SHA256},
+}
+SEEN = re.compile(r"first_seen=(\S+); last_seen=(\S+)")
+SHAREABLE = {"TLP:CLEAR": 0, "TLP:WHITE": 0, "TLP:GREEN": 1}
+FALLBACK_RELIABILITY = ADMIRALTY_RELIABILITY["F"]
+
+Query = Callable[[str, dict[str, Any]], dict[str, Any]]
+
+
+def _time(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        raise ValueError("thời điểm thiếu múi giờ")
+    return parsed.astimezone(UTC)
+
+
+def _stamp(value: datetime) -> str:
+    return value.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def parse_pattern(pattern: str) -> tuple[set[IocType], str] | None:
+    """`[ipv4-addr:value = '1.2.3.4']` -> ({IPV4}, '1.2.3.4'); pattern phức tạp -> None."""
+    match = PATTERN.fullmatch(pattern.strip())
+    if match is None or match.group(1) not in PATH_TYPES:
+        return None
+    value = re.sub(r"\\(.)", r"\1", match.group(2))
+    return PATH_TYPES[match.group(1)], value
+
+
+def marking_tlp(markings: list[dict[str, Any]] | None) -> str:
+    """TLP chặt nhất; thiếu marking TLP hoặc TLP lạ -> TLP:RED (fail-closed)."""
+    tlps = [
+        str(m.get("definition", "")).upper()
+        for m in markings or ()
+        if str(m.get("definition_type", "")).upper() == "TLP"
+    ]
+    if not tlps or any(tlp not in SHAREABLE for tlp in tlps):
+        return "TLP:RED"
+    worst = max(tlps, key=SHAREABLE.__getitem__)
+    return "TLP:CLEAR" if worst == "TLP:WHITE" else worst
+
+
+def _reliability(name: str, created_by: dict | None, table: Mapping[str, float]) -> float:
+    if name in table:
+        return table[name]
+    letter = str((created_by or {}).get("x_opencti_reliability") or "").strip()[:1].upper()
+    return ADMIRALTY_RELIABILITY.get(letter, FALLBACK_RELIABILITY)
+
+
+def _sources(node: dict[str, Any], tlp: str, table: Mapping[str, float]) -> list[dict[str, Any]]:
+    created_by = node.get("createdBy")
+    sources: dict[str, dict[str, Any]] = {}
+    for edge in (node.get("externalReferences") or {}).get("edges") or ():
+        ref = edge["node"]
+        seen = SEEN.fullmatch(str(ref.get("description") or ""))
+        name = str(ref.get("source_name") or "").strip()
+        if seen and name and name not in sources:
+            first, last = _time(seen.group(1)), _time(seen.group(2))
+            sources[name] = _source(name, first, last, tlp, _reliability(name, created_by, table))
+    if not sources:
+        name = str((created_by or {}).get("name") or "OpenCTI")
+        first = _time(node["valid_from"])
+        last = max(first, _time(node.get("modified") or node["valid_from"]))
+        sources[name] = _source(name, first, last, tlp, _reliability(name, created_by, table))
+    return list(sources.values())
+
+
+def _source(name: str, first: datetime, last: datetime, tlp: str, reliability: float) -> dict[str, Any]:
+    return {
+        "id": name,
+        "name": name,
+        "reliability": reliability,
+        "first_seen": _stamp(first),
+        "last_seen": _stamp(max(first, last)),
+        "tlp": tlp,
+    }
+
+
+def snapshot_row(node: dict[str, Any], table: Mapping[str, float], now: datetime) -> tuple[dict | None, str]:
+    """Một Indicator OpenCTI -> (dòng ảnh chụp, "ok") hoặc (None, lý do bỏ)."""
+    if node.get("pattern_type") != "stix":
+        return None, "pattern"
+    if node.get("revoked"):
+        return None, "revoked"
+    if node.get("valid_until") and _time(node["valid_until"]) <= now:
+        return None, "expired"
+    if any(label.get("value") == "synthetic" for label in node.get("objectLabel") or ()):
+        return None, "synthetic"
+    parsed = parse_pattern(str(node.get("pattern") or ""))
+    if parsed is None:
+        return None, "pattern"
+    try:
+        ioc = normalize(parsed[1])
+    except ValueError:
+        return None, "invalid"
+    if ioc.type not in parsed[0]:
+        return None, "invalid"
+    tlp = marking_tlp(node.get("objectMarking"))
+    if tlp not in SHAREABLE:
+        return None, "tlp"
+    return {"value": ioc.value, "tlp": tlp, "sources": _sources(node, tlp, table)}, "ok"
+
+
+def _merge(rows: dict[str, dict], row: dict) -> None:
+    """Hai Indicator cùng IOC (pattern viết khác nhau) gộp thành một dòng."""
+    current = rows.setdefault(row["value"], row)
+    if current is row:
+        return
+    names = {source["name"] for source in current["sources"]}
+    current["sources"] += [source for source in row["sources"] if source["name"] not in names]
+    current["tlp"] = max(current["tlp"], row["tlp"], key=SHAREABLE.__getitem__)
+    for source in current["sources"]:
+        source["tlp"] = current["tlp"]
+
+
+def build_snapshot(
+    query: Query, *, reliability_by_source: Mapping[str, float], now: datetime
+) -> tuple[dict[str, Any], dict[str, int]]:
+    rows: dict[str, dict] = {}
+    stats: Counter[str] = Counter()
+    after = None
+    for _ in range(MAX_PAGES):
+        page = query(QUERY, {"first": PAGE_SIZE, "after": after})["indicators"]
+        for edge in page["edges"] or ():
+            try:
+                row, reason = snapshot_row(edge["node"], reliability_by_source, now)
+            except (KeyError, TypeError, ValueError):
+                row, reason = None, "invalid"
+            stats[reason] += 1
+            if row is not None:
+                _merge(rows, row)
+        if not page["pageInfo"]["hasNextPage"]:
+            break
+        after = page["pageInfo"]["endCursor"]
+    else:
+        raise ValueError(f"OpenCTI có hơn {MAX_PAGES * PAGE_SIZE} Indicator; tăng MAX_PAGES")
+    stats["rows"] = len(rows)
+    iocs = sorted(rows.values(), key=lambda row: row["value"])
+    return {"generated_at": _stamp(now), "iocs": iocs}, dict(stats)
+
+
+def write_snapshot(path: Path, snapshot: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(snapshot, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def sync_snapshot(
+    query: Query, path: Path, *, reliability_by_source: Mapping[str, float], now: datetime
+) -> dict[str, int]:
+    snapshot, stats = build_snapshot(query, reliability_by_source=reliability_by_source, now=now)
+    write_snapshot(path, snapshot)
+    return stats

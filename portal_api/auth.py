@@ -10,6 +10,12 @@ import jwt
 
 from portal_api.settings import Settings
 
+# Vai duy nhất của service token Cloudflare Access (firewall/SIEM kéo dữ liệu F07). Route người dùng không
+# nhận vai này nên token máy không có quyền it/analyst/admin; route xuất F07 phải có vai này trong
+# EXPORT_ROLES thì máy mới kéo được.
+SERVICE_ROLE = "export"
+SERVICE_SUBJECT_PREFIX = "service:"
+
 
 class AuthenticationError(ValueError):
     """Token không hợp lệ; luôn trả lỗi đã làm sạch."""
@@ -97,6 +103,21 @@ class AccessJwtVerifier:
             raise AuthenticationError("invalid token") from exc
         subject = claims.get("sub")
         if not isinstance(subject, str) or not subject.strip():
-            raise AuthenticationError("invalid subject")
+            return self._service_principal(claims)
         roles = self._settings.roles_by_subject.get(subject, frozenset())
         return Principal(subject=subject, roles=roles)
+
+    def _service_principal(self, claims: dict[str, Any]) -> Principal:
+        """Service token: Cloudflare Access ghi `sub` rỗng và `common_name` = Client ID (CF-Access-Client-Id).
+
+        Chỉ Client ID trong allowlist `CF_ACCESS_SERVICE_CLIENT_IDS` được nhận, và chỉ được vai SERVICE_ROLE.
+        """
+        client_id = claims.get("common_name")
+        if (
+            claims.get("sub") != ""
+            or claims.get("type") != "app"
+            or not isinstance(client_id, str)
+            or client_id not in self._settings.service_client_ids
+        ):
+            raise AuthenticationError("invalid subject")
+        return Principal(subject=SERVICE_SUBJECT_PREFIX + client_id, roles=frozenset({SERVICE_ROLE}))

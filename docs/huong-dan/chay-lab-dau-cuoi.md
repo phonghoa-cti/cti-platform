@@ -1,0 +1,101 @@
+# Hướng dẫn 06 — Chạy đầu-cuối trên lab: nguồn → OpenCTI → ảnh chụp F07 → blocklist/TAXII
+
+**Mục tiêu:** dữ liệu thật đi hết một vòng: scheduler tải IOC (Feodo, CERT-FR), đẩy vào OpenCTI, đồng bộ
+ra ảnh chụp F07, rồi firewall/SIEM lấy được blocklist và TAXII có IOC thật.
+
+**Vì sao:** từng phần (scheduler B38, xuất F07 B36) đã có test trên dữ liệu giả lập. Chỉ chạy cả vòng trên lab
+mới biết các phần nói chuyện được với nhau.
+
+## Phương án
+- **Khuyến nghị:** chạy `make smoke-e2e` (một lệnh, có PASS/FAIL từng bước, số liệu lưu vào `evidence.json`).
+- Tự chạy từng lệnh ở mục 4–6 khi cần tìm lỗi ở một bước.
+
+Lưu ý: smoke đầu-cuối **ghi dữ liệu** vào OpenCTI (IOC thật và vài IOC giả lập có nhãn `synthetic`). Chỉ chạy
+trên lab, không chạy trên máy chủ thật của khách hàng.
+
+## Các bước (Ubuntu/WSL, đứng ở thư mục gốc repo)
+
+### 1. Kiểm cấu hình trước khi bật
+```bash
+cp deploy/demo/.env.example deploy/demo/.env   # chỉ lần đầu; điền secret bằng tay, KHÔNG commit .env
+make config                                    # render compose lõi + MITRE + KEV; báo lỗi nếu thiếu biến
+```
+`make config` chỉ kiểm cú pháp và biến bắt buộc, không bật container.
+
+### 2. Bật stack và chờ khỏe
+```bash
+make up                                        # bật lõi OpenCTI + connector MITRE + connector CISA KEV
+docker ps --format '{{.Names}} {{.Status}}'    # mọi container phải "Up ... (healthy)" hoặc "Up"
+```
+OpenCTI cần 2–5 phút mới "healthy". Không dùng `make down -v` hay `docker volume rm`: mất toàn bộ dữ liệu.
+
+### 3. Tạo môi trường Python (một lần)
+```bash
+python3.12 -m venv .venv                       # môi trường Python riêng của repo
+.venv/bin/pip install -r requirements-api.lock -r requirements-stix-test.lock \
+  -r extractor/requirements-local-ingest.lock -r mcp-server/requirements.lock   # đúng như CI
+```
+
+### 4. Chạy smoke đầu-cuối
+```bash
+DEMO_DIR=$PWD/deploy/demo PYTHON=.venv/bin/python make smoke-e2e
+```
+Lệnh đọc token trong `.env` ngay trong tiến trình (không in ra), rồi:
+1. chạy scheduler ở chế độ fixture và live (Feodo, CERT-FR) với `--publish` → đẩy bundle vào OpenCTI;
+2. chờ worker nhập xong (số Indicator đứng yên 30 giây), kiểm mẫu ID đã có trong OpenCTI;
+3. đồng bộ OpenCTI → `data/smoke-e2e/f07-snapshot.json`;
+4. gọi route F07 thật của portal_api: blocklist 4 loại và TAXII `objects`;
+5. chạy tiếp 8 mục smoke cũ (stack, HTTP, đăng nhập, ATT&CK, KEV, worker, portal_api, playbook).
+
+Kết quả: các dòng `PASS ...`/`FAIL ...`, dòng cuối `SMOKE PASS`. Số liệu chi tiết (Indicator trước/sau, số IOC
+trong ảnh chụp, 5 dòng blocklist đầu, 1 object TAXII) ở `data/smoke-e2e/evidence.json`.
+
+### 5. Chạy scheduler định kỳ (sau khi smoke đạt)
+Nên tạo **tài khoản connector riêng** trong OpenCTI (nhóm có quyền "Connectors"/CONNECTORAPI) và dùng token của
+tài khoản đó, không dùng token admin [CẦN KIỂM: đường dẫn menu tạo tài khoản trên OpenCTI 7.261124.0].
+```bash
+export OPENCTI_URL=http://127.0.0.1:8080       # OpenCTI chỉ mở ở loopback
+read -rs OPENCTI_TOKEN && export OPENCTI_TOKEN # dán token, không hiện ra màn hình, không lưu vào lịch sử lệnh
+PYTHONPATH=core .venv/bin/python -m connectors.scheduler.run --live --publish --dry-run --state-dir data/scheduler
+PYTHONPATH=core .venv/bin/python -m connectors.scheduler.run --live --publish \
+  --sync-snapshot data/f07-snapshot.json --state-dir data/scheduler
+```
+- Lệnh `--dry-run` chỉ in sẽ đẩy bao nhiêu Indicator, không gọi OpenCTI. Chạy nó trước để chắc chắn.
+- Lệnh thứ hai đẩy thật và ghi ảnh chụp F07. Đặt vào cron 5 phút một lần như `connectors/scheduler/README.md`
+  (biến `OPENCTI_URL`, `OPENCTI_TOKEN` đặt trong crontab hoặc tệp môi trường có quyền 600).
+
+### 6. Bật xuất F07 cho portal_api
+Thêm vào môi trường của portal_api (xem `deploy/.env.example`):
+```bash
+F07_EXPORT_SNAPSHOT_PATH=/duong/dan/data/f07-snapshot.json   # cùng tệp scheduler ghi
+F07_EXPORT_MIN_SCORE=60        # 20–100; 1 nguồn Admiralty B chỉ đạt tối đa 40 điểm, lab có thể hạ về 20
+CF_ACCESS_SERVICE_CLIENT_IDS=<client-id>.access   # service token Cloudflare Access của firewall/SIEM
+```
+Firewall kéo blocklist qua Cloudflare Access bằng service token:
+```bash
+curl -fsS -H "CF-Access-Client-Id: $CF_ID" -H "CF-Access-Client-Secret: $CF_SECRET" \
+  "https://<portal>/api/export/blocklist.txt?type=ipv4"   # Cloudflare đổi cặp khóa thành JWT cho portal
+```
+Service token chỉ nhận vai `export`, không bao giờ có quyền của người dùng it/analyst/admin. **Chưa xong:**
+route xuất F07 hiện chỉ nhận vai it/analyst/admin, cần thêm `export` vào `EXPORT_ROLES` trong
+`portal_api/export_api.py` thì máy mới kéo được (chờ chủ duyệt).
+
+## Kiểm tra
+- `make smoke-e2e` kết thúc bằng `SMOKE PASS`.
+- `docker ps` sau khi chạy: các container vẫn "healthy".
+- Mở OpenCTI → Observations → Indicators: thấy Indicator do "Phong Hỏa" tạo, mỗi cái có external reference
+  ghi nguồn (Feodo Tracker, CERT-FR) và marking TLP.
+
+## Gỡ lỗi nhanh
+| Triệu chứng | Nguyên nhân hay gặp | Cách xử lý |
+|---|---|---|
+| `FAIL scheduler --publish ... lỗi: ['feodo']` | mạng không tới nguồn | chạy lại sau; scheduler tự chờ 5→10→20 phút |
+| Indicator không tăng, mẫu ID thiếu | worker chưa nhập xong hoặc lỗi | `docker logs --since 10m phonghoa-f01-demo-worker-1` |
+| `sync: ảnh chụp F07 có 0 IOC` | IOC đều cũ (điểm giảm theo thời gian) hoặc không phải TLP:CLEAR/GREEN | xem `evidence.json`, kiểm marking trong OpenCTI |
+| `blocklist: {...0...}` dù ảnh chụp có IOC | điểm dưới ngưỡng | hạ `min_score` (tối thiểu 20) |
+
+## Học thêm
+- **Bundle STIX:** một tệp JSON gom nhiều object (Indicator, nguồn, marking) để gửi một lần.
+- **Idempotent:** chạy lại bao nhiêu lần kết quả vẫn như chạy một lần; ở đây nhờ ID tất định và so SHA-256.
+- **Ghi atomic:** ghi ra tệp tạm rồi đổi tên, nên người đọc không bao giờ thấy tệp ghi dở.
+- **Service token:** cặp Client ID/Secret cho máy (firewall) đăng nhập qua Cloudflare Access thay cho người dùng.

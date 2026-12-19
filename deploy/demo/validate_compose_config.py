@@ -26,7 +26,7 @@ REQUIRED_ENV = {
     ),
     "worker": ("OPENCTI_URL", "OPENCTI_TOKEN"),
 }
-CONNECTOR_SERVICES = ("connector-mitre", "connector-import-file-stix")
+CONNECTOR_SERVICES = ("connector-mitre", "connector-import-file-stix", "connector-cisa-kev")
 
 
 def is_nonempty_text(value: Any) -> bool:

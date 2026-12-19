@@ -8,9 +8,13 @@ from pathlib import Path
 from typing import Any
 
 from connectors.certfr.src.fetch import Fetcher as CertfrFetcher
+from connectors.certfr.src.parse import RELIABILITY as CERTFR_RELIABILITY
+from connectors.certfr.src.parse import SOURCE as CERTFR_SOURCE
 from connectors.certfr.src.parse import parse_feed as parse_certfr
 from connectors.common.fetch import NotModified
 from connectors.feodo.src.fetch import Fetcher as FeodoFetcher
+from connectors.feodo.src.parse import RELIABILITY as FEODO_RELIABILITY
+from connectors.feodo.src.parse import SOURCE as FEODO_SOURCE
 from connectors.feodo.src.parse import parse_feed as parse_feodo
 from connectors.mst.src.fetch import Fetcher as MstFetcher
 from connectors.mst.src.parse import parse_feed as parse_mst
@@ -89,3 +93,6 @@ JOBS: dict[str, Job] = {
     "vsec": Job(_http(VsecFetcher), _articles(parse_vsec, vsec_bundle)),
     "cve_feed": Job(_cve_fetch, _cve_parse),
 }
+
+# Độ tin cậy (Admiralty) của nguồn góp IOC, theo tên nguồn ghi trong external_references của bundle F02.
+SOURCE_RELIABILITY: dict[str, float] = {FEODO_SOURCE: FEODO_RELIABILITY, CERTFR_SOURCE: CERTFR_RELIABILITY}

@@ -39,6 +39,19 @@ fi
 code=$(curl --noproxy '*' -s -o /dev/null -m 15 -w '%{http_code}' "http://127.0.0.1:$port/")
 [ "$code" = 200 ] && result PASS "HTTP 127.0.0.1:$port -> 200" || result FAIL "HTTP 127.0.0.1:$port -> $code"
 
+# E2E (chỉ khi SMOKE_E2E=1, xem docs/huong-dan/chay-lab-dau-cuoi.md): GHI dữ liệu vào OpenCTI lab rồi kiểm
+# scheduler -> OpenCTI -> ảnh chụp F07 -> blocklist/TAXII. Chạy trước mục 3-8 để mục worker soi cả lượt nhập.
+if [ "${SMOKE_E2E:-0}" = 1 ]; then
+  e2e_out=$("$PYTHON" scripts/smoke_e2e.py "$DEMO_DIR/.env" "$port" 2>/dev/null)
+  if [ -z "$e2e_out" ]; then
+    result FAIL "e2e: không có kết quả"
+  else
+    while read -r line; do
+      [ -n "$line" ] && result "${line%% *}" "${line#* }"
+    done <<< "$e2e_out"
+  fi
+fi
+
 # 3-4. Đăng nhập admin, me, số Attack-Pattern / Vulnerability.
 kev_running=$(docker ps --filter "label=com.docker.compose.project=$PROJECT" \
   --filter "label=com.docker.compose.service=connector-cisa-kev" -q | head -1)

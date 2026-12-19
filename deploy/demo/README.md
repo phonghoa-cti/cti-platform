@@ -8,6 +8,8 @@ OpenCTI boot được trên lab, chưa nhập dữ liệu và chưa đạt #10 (
 - `compose.yml`: lõi OpenCTI, một worker, Redis, Elasticsearch, kho S3 và RabbitMQ.
 - `compose.mitre.yml`: connector MITRE bật riêng sau khi lõi khỏe.
 - `compose.import.yml`: connector ImportFileStix bật riêng để analyst tải bundle đã duyệt.
+- `compose.kev.yml`: connector CISA KEV (Vulnerability), khớp container đang chạy trên lab; `make up` ghép
+  lõi + MITRE + KEV. Chạy đầu-cuối scheduler → OpenCTI → F07: `docs/huong-dan/chay-lab-dau-cuoi.md`.
 - `images.lock.json`: tag, digest index và manifest `linux/amd64` của mọi image được dùng.
 - `fixtures/`: dữ liệu STIX 2.1 tổng hợp, không phải báo cáo tấn công thật.
 
