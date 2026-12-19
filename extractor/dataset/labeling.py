@@ -3,7 +3,9 @@
 Ba lệnh (xem docs/huong-dan/gan-nhan.md):
     sheets  sinh mỗi báo cáo một bảng CSV, điền sẵn ứng viên IOC (regex C1) và mã ATT&CK viết sẵn trong bài
     kappa   so nhãn người 1 và người 2: Cohen's kappa + Jaccard, sinh bảng phân xử (đã điền ô hai người trùng)
-    gold    đổi một cột nhãn (phan_xu, nguoi_1 hoặc nguoi_2) thành tệp nhãn đúng định dạng gold-pilot-v1
+    gold    đổi cột phan_xu thành bộ gold-v2 (manifest.json + annotations/<id>.gold.json + raw/) để
+            chapter4.py chấm thẳng; --annotator-id khác "gold" (ví dụ ann-1 với cột nguoi_1) thì xuất tệp
+            gold-pilot-v1 của từng người như cũ, dùng cho check_gold_pilot.py
 """
 
 from __future__ import annotations
@@ -25,6 +27,7 @@ for source_dir in (REPO_ROOT / "core", REPO_ROOT / "extractor"):
 
 from phonghoa_core.extract import extract_iocs  # noqa: E402
 from phonghoa_core.ioc import normalize  # noqa: E402
+from phonghoa_extractor.eval_gold import GOLD_ANNOTATOR, GOLD_V2, V2_SPLITS  # noqa: E402
 from phonghoa_extractor.evidence import find_ioc_occurrences  # noqa: E402
 from phonghoa_extractor.gold_pilot import ID32, ID64, GoldPilotError, evidence_list  # noqa: E402
 
@@ -269,8 +272,9 @@ def build_annotation(
     annotator_id: str,
     attack_version: str,
     annotated_at: str,
+    schema_version: str = "gold-pilot-v1",
 ) -> dict[str, object]:
-    """Đổi một cột nhãn thành annotation gold-pilot-v1; bằng chứng IOC là các vị trí token (tối đa 16)."""
+    """Đổi một cột nhãn thành annotation gold-pilot-v1 hoặc gold-v2 (cùng thân); bằng chứng IOC = vị trí."""
     if ID64.fullmatch(doc_id) is None or ID32.fullmatch(annotator_id) is None:
         raise SheetError(
             f"doc_id '{doc_id}' hoặc annotator_id '{annotator_id}' sai dạng (chữ thường, số, '-')"
@@ -284,7 +288,7 @@ def build_annotation(
         else:
             iocs.append(_ioc_item(key, label, text))
     return {
-        "schema_version": "gold-pilot-v1",
+        "schema_version": schema_version,
         "id": doc_id,
         "annotator_id": annotator_id,
         "annotated_at": annotated_at,
@@ -361,10 +365,64 @@ def _cmd_kappa(args: argparse.Namespace) -> int:
     return 0
 
 
+def _language(doc_id: str) -> str:
+    language = doc_id.split("-", 1)[0]
+    if language not in {"vi", "en"}:
+        raise SheetError(f"{doc_id}: gold-v2 lấy ngôn ngữ từ tiền tố id, cần dạng vi-NN hoặc en-NN")
+    return language
+
+
+def _read_splits(path: Path | None) -> dict[str, str]:
+    """Sổ split (CSV hai cột id,split); id không có trong sổ dùng --split."""
+    if path is None:
+        return {}
+    splits = {}
+    for row in csv.DictReader(path.read_text(encoding="utf-8-sig").splitlines()):
+        doc_id, split = (row.get("id") or "").strip(), (row.get("split") or "").strip()
+        if split not in V2_SPLITS:
+            raise SheetError(
+                f"{path.name}: split '{split}' của '{doc_id}' không hợp lệ, chỉ nhận {sorted(V2_SPLITS)}"
+            )
+        splits[doc_id] = split
+    return splits
+
+
+def v2_manifest(args: argparse.Namespace, doc_ids: list[str]) -> dict[str, object]:
+    """Manifest gold-v2; --out đã có manifest gold-v2 cùng phiên bản thì gộp thêm (xuất dev/test từng đợt)."""
+    path, splits, documents = args.out / "manifest.json", _read_splits(args.split_file), {}
+    if ID64.fullmatch(args.dataset_id) is None:
+        raise SheetError(f"--dataset-id '{args.dataset_id}' sai dạng (chữ thường, số, '-')")
+    if path.is_file():
+        old = json.loads(path.read_text(encoding="utf-8"))
+        if [old.get(key) for key in ("schema_version", "attack_version", "provenance")] != [
+            GOLD_V2,
+            args.attack_version,
+            args.provenance,
+        ]:
+            raise SheetError(
+                f"{path} đã có nhưng khác định dạng/phiên bản ATT&CK/nguồn gốc; hãy xuất ra thư mục mới"
+            )
+        documents = {item["id"]: item for item in old["documents"]}
+    for doc_id in doc_ids:
+        split = splits.get(doc_id, args.split)
+        documents[doc_id] = {"id": doc_id, "language": _language(doc_id), "split": split, "tlp": "TLP:CLEAR"}
+    return {
+        "schema_version": GOLD_V2,
+        "dataset_id": args.dataset_id,
+        "provenance": args.provenance,
+        "ioc_annotated": True,
+        "attack_version": args.attack_version,
+        "documents": [documents[key] for key in sorted(documents)],
+    }
+
+
 def _cmd_gold(args: argparse.Namespace) -> int:
     rows = read_sheets(args.sheets)
+    doc_ids = sorted({row["doc_id"] for row in rows})
+    v2 = args.annotator_id == GOLD_ANNOTATOR
+    manifest = v2_manifest(args, doc_ids) if v2 else None
     written = 0
-    for doc_id in sorted({row["doc_id"] for row in rows}):
+    for doc_id in doc_ids:
         text_path = args.text_dir / f"{doc_id}.txt"
         if not text_path.is_file():
             raise SheetError(f"{doc_id}: không có văn bản {text_path}")
@@ -377,6 +435,7 @@ def _cmd_gold(args: argparse.Namespace) -> int:
             annotator_id=args.annotator_id,
             attack_version=args.attack_version,
             annotated_at=args.date,
+            schema_version=GOLD_V2 if v2 else "gold-pilot-v1",
         )
         target = args.out / "annotations" / f"{doc_id}.{args.annotator_id}.json"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -384,6 +443,10 @@ def _cmd_gold(args: argparse.Namespace) -> int:
         (args.out / "raw").mkdir(parents=True, exist_ok=True)
         shutil.copyfile(text_path, args.out / "raw" / f"{doc_id}.txt")
         written += 1
+    if manifest is not None:
+        (args.out / "manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
     print(f"đã ghi {written} tệp nhãn vào {args.out / 'annotations'}")
     return 0
 
@@ -405,7 +468,9 @@ def main(argv: list[str] | None = None) -> int:
     kappa.add_argument(
         "--ttp-catalog-size", type=int, default=0, help="số mã ATT&CK active để tính kappa TTP mở rộng"
     )
-    gold = commands.add_parser("gold", help="đổi cột nhãn thành tệp gold-pilot-v1")
+    gold = commands.add_parser(
+        "gold", help="đổi cột nhãn thành bộ gold-v2 (hoặc tệp gold-pilot-v1 từng người)"
+    )
     gold.add_argument("--sheets", required=True, type=Path)
     gold.add_argument("--text-dir", required=True, type=Path)
     gold.add_argument("--out", required=True, type=Path)
@@ -415,6 +480,12 @@ def main(argv: list[str] | None = None) -> int:
     gold.add_argument("--column", default="phan_xu", choices=("phan_xu", "nguoi_1", "nguoi_2"))
     gold.add_argument("--annotator-id", default="gold")
     gold.add_argument("--date", default=date.today().isoformat())
+    gold.add_argument("--split", default="test", choices=sorted(V2_SPLITS), help="split mặc định (gold-v2)")
+    gold.add_argument("--split-file", type=Path, help="sổ split CSV hai cột id,split (gold-v2)")
+    gold.add_argument("--dataset-id", default="phonghoa-corpus", help="tên bộ dữ liệu (gold-v2)")
+    gold.add_argument(
+        "--provenance", default="human-supplied", choices=("human-supplied", "synthetic-fixture")
+    )
     args = parser.parse_args(argv)
     try:
         return {"sheets": _cmd_sheets, "kappa": _cmd_kappa, "gold": _cmd_gold}[args.command](args)

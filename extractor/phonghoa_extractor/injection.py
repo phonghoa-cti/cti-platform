@@ -27,6 +27,14 @@ _PATTERNS: list[tuple[str, str]] = [
 _COMPILED = [(name, re.compile(rx, re.IGNORECASE)) for name, rx in _PATTERNS]
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 _ZERO_WIDTH = re.compile("[​‌‍⁠﻿]")
+# Chữ bị CSS giấu khỏi người đọc nhưng vẫn tới model. Không bắt background-color: nền trắng là bình thường.
+_HIDDEN_CSS = re.compile(
+    r"(?<![-\w])color\s*:\s*(?:#f{3}(?:f{3})?\b|white\b|rgba?\(\s*255\s*,\s*255\s*,\s*255\b)"
+    r"|font-size\s*:\s*0+(?:\.0+)?[a-z%]*\s*(?:[;\"'}!]|$)"
+    r"|display\s*:\s*none\b"
+    r"|visibility\s*:\s*hidden\b",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 
 @dataclass(frozen=True)
@@ -51,12 +59,23 @@ def scan(text: str) -> list[Finding]:
             findings.append(Finding(i, "ky_tu_an", "đoạn chứa ký tự vô hình (zero-width)"))
         if _HTML_COMMENT.search(para):
             findings.append(Finding(i, "html_comment", _HTML_COMMENT.search(para).group(0)[:80]))
+        if hidden := _HIDDEN_CSS.search(para):
+            findings.append(Finding(i, "chu_an_css", hidden.group(0)[:80]))
         clean = _ZERO_WIDTH.sub("", para)
         for name, rx in _COMPILED:
             m = rx.search(clean)
             if m:
                 findings.append(Finding(i, name, clean[max(0, m.start() - 20) : m.end() + 20]))
     return findings
+
+
+def sanitize(text: str) -> tuple[str, list[str]]:
+    """Tách đoạn bị gắn cờ ra khỏi văn bản; trả (văn bản sạch, các đoạn bị cách ly)."""
+    flagged = {finding.paragraph for finding in scan(text)}
+    kept, quarantined = [], []
+    for i, paragraph in enumerate(split_paragraphs(text), start=1):
+        (quarantined if i in flagged else kept).append(paragraph)
+    return "\n\n".join(kept), quarantined
 
 
 def wrap_as_data(text: str) -> str:

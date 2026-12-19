@@ -12,7 +12,7 @@ from phonghoa_core.extract import extract_iocs
 from phonghoa_extractor.attack_catalog import AttackCatalog
 from phonghoa_extractor.attack_retrieval import RetrievalResult, retrieve_techniques
 from phonghoa_extractor.evidence import quote_for_ioc
-from phonghoa_extractor.grounding import Item, ground_iocs
+from phonghoa_extractor.grounding import Item, ground_iocs, quarantine_flagged
 
 SCHEMA_VERSION = "x01-extraction-response/1.0"
 PROMPT_VERSION = "extractor-v1"
@@ -366,7 +366,7 @@ def _grounded_iocs(text: str, model_items: list[dict[str, str]], *, include_rege
     raw_items = list(model_items)
     if include_regex:
         raw_items.extend(_regex_items(text))
-    return [_serialize_item(item) for item in ground_iocs(raw_items, text)]
+    return [_serialize_item(item) for item in quarantine_flagged(ground_iocs(raw_items, text), text)]
 
 
 def _regex_items(text: str) -> list[dict[str, str]]:

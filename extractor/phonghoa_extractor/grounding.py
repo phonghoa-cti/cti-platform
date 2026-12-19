@@ -10,7 +10,8 @@ from dataclasses import dataclass, field
 
 from phonghoa_core.allowlist import Allowlist
 from phonghoa_core.ioc import normalize
-from phonghoa_extractor.evidence import find_evidence_span
+from phonghoa_extractor.evidence import find_evidence_span, find_ioc_occurrences
+from phonghoa_extractor.injection import sanitize
 
 _TECHNIQUE_ID = re.compile(r"^T\d{4}(\.\d{3})?$")
 
@@ -63,6 +64,24 @@ def ground_iocs(raw_items: list[dict], source_text: str, allowlist: Allowlist | 
             item.keep, item.status, item.note = False, "allowlist", "hạ tầng hợp pháp, mặc định bỏ chọn"
         out.append(item)
     return _dedupe(out)
+
+
+def quarantine_flagged(items: list[Item], source_text: str) -> list[Item]:
+    """Bỏ chọn IOC chỉ xuất hiện trong đoạn bị ``injection.scan`` gắn cờ; IOC còn ở đoạn sạch thì giữ.
+
+    IOC bị cách ly vẫn nằm trong danh sách (keep=False) để người duyệt xem lại, không tự vào kết quả.
+    """
+    clean, quarantined = sanitize(source_text)
+    if not quarantined:
+        return items
+    for item in items:
+        if item.keep and item.kind == "ioc" and not find_ioc_occurrences(clean, normalize(item.value)):
+            item.keep, item.status, item.note = (
+                False,
+                "cach_ly",
+                "chỉ có trong đoạn nghi chèn lệnh, chờ duyệt",
+            )
+    return items
 
 
 def ground_techniques(raw_items: list[dict], known_ids: set[str]) -> list[Item]:

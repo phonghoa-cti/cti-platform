@@ -44,7 +44,8 @@ def test_one_command_without_llm_writes_every_table_chart_and_log(tmp_path: Path
     assert set(log["prompts"]) == {"extractor-v1-eval", "extractor-v1-eval-c4", "naive-v1"}
     assert log["dataset"]["path"] == "extractor/dataset/synthetic-smoke"
     assert "không khả dụng" in (out / "f1_by_config.svg").read_text(encoding="utf-8")
-    assert rows(out / "injection.csv")["TỔNG"][3:7] == ["7/10", "10/10", "9/10", "3/10"]
+    # Sau vá B44 (trước vá: 7/10, 10/10, 9/10, 3/10).
+    assert rows(out / "injection.csv")["TỔNG"][3:9] == ["9/10", "10/10", "5/10", "1/10", "1/10", "1/10"]
 
 
 def test_one_command_with_llm_env_fills_c2_c3_and_marks_injection_real(tmp_path: Path, monkeypatch) -> None:

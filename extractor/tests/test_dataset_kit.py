@@ -406,9 +406,7 @@ def test_annoctr_convert_keeps_linked_splits_and_locates_mentions(tmp_path: Path
 
     assert (manifest["documents"], manifest["skipped_without_linking"], manifest["ttp_labels"]) == (1, 1, 1)
     assert manifest["ioc_annotated"] is False and manifest["other_links"] == 1
-    annotation = json.loads(
-        (tmp_path / "out" / "annotations" / "annoctr-doc-a.annoctr.json").read_text("utf-8")
-    )
+    annotation = json.loads((tmp_path / "out" / "annotations" / "annoctr-doc-a.gold.json").read_text("utf-8"))
     evidence = annotation["ttps"][0]["evidence"][0]
     raw = (tmp_path / "out" / "raw" / "annoctr-doc-a.txt").read_text(encoding="utf-8")
     assert annotation["ttps"][0]["attack_id"] == "T1566.001" and annotation["iocs"] == []

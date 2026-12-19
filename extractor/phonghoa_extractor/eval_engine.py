@@ -2,7 +2,10 @@
 
 - C1: chỉ regex (``extract_iocs``) + mã ATT&CK viết sẵn trong văn bản (không tra catalog).
 - C2: LLM thuần: lấy nguyên IOC/TTP model trả về (role attacker), không đối chiếu.
-- C3: regex + LLM + đối chiếu bằng chứng (``ground_iocs``); IOC model gắn victim/benign bị bỏ.
+- C3: regex + LLM + đối chiếu bằng chứng (``ground_iocs``); IOC model gắn victim/benign bị bỏ; IOC chỉ nằm
+  trong đoạn bị ``injection.scan`` gắn cờ bị cách ly (``quarantine_flagged``).
+- C3-NOFILTER: như C3 nhưng tắt cờ lọc vai trò (nhãn victim/benign của model không loại được IOC regex thấy).
+  Dùng chung lần gọi model với C2/C3, chỉ khác hậu xử lý.
 - C4: C3 + RAG: nối ngữ cảnh ATT&CK truy xuất từ catalog đã ghim vào prompt; TTP phải còn hiệu lực trong
   catalog.
 
@@ -42,11 +45,12 @@ from phonghoa_extractor.evaluate import (
     score_iocs_by_type,
     score_techniques,
 )
-from phonghoa_extractor.grounding import ground_iocs
+from phonghoa_extractor.grounding import ground_iocs, quarantine_flagged
 from phonghoa_extractor.injection import wrap_as_data
 from phonghoa_extractor.llm_adapter import ROOT_KEYS, AdapterError, _regex_items, validate_payload
 
-CONFIGS = ("C1", "C2", "C3", "C4")
+CONFIGS = ("C1", "C2", "C3", "C3-NOFILTER", "C4")
+C3_VARIANTS = {"C3": True, "C3-NOFILTER": False}  # cấu hình → cờ lọc vai trò victim/benign
 TECHNIQUE_IN_TEXT = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
 NO_LLM = "không khả dụng: chưa bật LLM (đặt PHONGHOA_AI_BASE_URL và PHONGHOA_AI_MODEL)"
 NO_CATALOG = "không khả dụng: thiếu --attack-snapshot/--attack-pin cho RAG ATT&CK"
@@ -175,13 +179,19 @@ def active_techniques(found: Iterable[str], catalog: AttackCatalog | None) -> li
     return [t for t in unique if validate_technique(catalog, t).catalog_status == "active"]
 
 
-def grounded_iocs(text: str, payload: dict | None) -> list[str]:
-    """Regex + IOC attacker của model, qua đối chiếu bằng chứng; bỏ giá trị model chỉ gắn victim/benign."""
+def grounded_iocs(text: str, payload: dict | None, *, role_filter: bool = True) -> list[str]:
+    """Regex + IOC attacker của model, qua đối chiếu bằng chứng và cách ly đoạn nghi chèn lệnh.
+
+    ``role_filter``: bỏ giá trị model chỉ gắn victim/benign (tăng precision, nhưng lệnh chèn "coi X là an
+    toàn" lợi dụng được). Tắt thì nhãn vai trò của model không loại được IOC regex tìm thấy.
+    """
     model = payload["iocs"] if payload else []
     attacker = [item for item in model if item["role"] == "attacker"]
     other = {_norm_ioc(i["value"]) for i in model} - {_norm_ioc(i["value"]) for i in attacker}
-    items = ground_iocs(attacker + _regex_items(text), text)
-    return [item.value for item in items if item.keep and _norm_ioc(item.value) not in other]
+    items = quarantine_flagged(ground_iocs(attacker + _regex_items(text), text), text)
+    return [
+        item.value for item in items if item.keep and not (role_filter and _norm_ioc(item.value) in other)
+    ]
 
 
 def grounded_techniques(text: str, payload: dict | None, catalog: AttackCatalog | None) -> list[str]:
@@ -218,16 +228,17 @@ def predict(
         iocs = [ioc.value for ioc in extract_iocs(doc.text)]
         ttps = active_techniques(TECHNIQUE_IN_TEXT.findall(doc.text), None)
         out["C1"] = Prediction(iocs, ttps, clock() - start)
-    if provider is not None and configs & {"C2", "C3"}:
+    if provider is not None and configs & {"C2", *C3_VARIANTS}:
         call = call_model(provider, render_prompt("extractor-v1-eval", doc.text), doc.tlp, clock)
         payload = call.payload
         if "C2" in configs:
             iocs = [i["value"] for i in (payload["iocs"] if payload else []) if i["role"] == "attacker"]
             out["C2"] = _from_call(call, iocs, [t["id"] for t in (payload or {}).get("techniques", [])], 0.0)
-        if "C3" in configs:
+        for config in [c for c in C3_VARIANTS if c in configs]:
             start = clock()
-            iocs, ttps = grounded_iocs(doc.text, payload), grounded_techniques(doc.text, payload, None)
-            out["C3"] = _from_call(call, iocs, ttps, clock() - start)
+            iocs = grounded_iocs(doc.text, payload, role_filter=C3_VARIANTS[config])
+            ttps = grounded_techniques(doc.text, payload, None)
+            out[config] = _from_call(call, iocs, ttps, clock() - start)
     if provider is not None and catalog is not None and "C4" in configs:
         start = clock()
         context = retrieve_techniques(
@@ -277,9 +288,10 @@ def score_dict(score: Score) -> dict:
 
 
 class _Tally:
-    """Cộng dồn kết quả của một cấu hình qua mọi báo cáo."""
+    """Cộng dồn kết quả của một cấu hình qua mọi báo cáo; ``score_ioc=False`` khi gold không gán IOC."""
 
-    def __init__(self) -> None:
+    def __init__(self, score_ioc: bool = True) -> None:
+        self.score_ioc = score_ioc
         self.ioc: list[Score] = []
         self.by_type: dict[str, list[Score]] = {}
         self.ttp: list[Score] = []
@@ -290,8 +302,9 @@ class _Tally:
 
     def add(self, doc: GoldDocument, pred: Prediction) -> dict:
         gold = list(doc.iocs)
-        self.ioc.append(score_iocs(pred.iocs, gold))
-        for ioc_type, score in score_iocs_by_type(pred.iocs, gold).items():
+        ioc_score = score_iocs(pred.iocs, gold) if self.score_ioc else Score(0, 0, 0)
+        self.ioc.append(ioc_score)
+        for ioc_type, score in (score_iocs_by_type(pred.iocs, gold) if self.score_ioc else {}).items():
             self.by_type.setdefault(ioc_type, []).append(score)
         self.ttp.append(score_techniques(pred.ttps, list(doc.ttps)))
         predicted, gold_ttps = {t.upper() for t in pred.ttps}, {t.upper() for t in doc.ttps}
@@ -306,7 +319,7 @@ class _Tally:
         return {
             "iocs": pred.iocs,
             "ttps": pred.ttps,
-            "ioc_score": score_dict(self.ioc[-1]),
+            "ioc_score": score_dict(ioc_score) if self.score_ioc else None,
             "ttp_score": score_dict(self.ttp[-1]),
             "hallucinated": invented,
             "seconds": pred.seconds,
@@ -321,6 +334,7 @@ class _Tally:
         return {
             "status": "ok",
             "documents": len(self.ioc),
+            "ioc_scored": self.score_ioc,
             "ioc_micro": score_dict(micro_average(self.ioc)),
             "ioc_macro": macro_average({t: s for t, s in by_type.items() if t != "invalid"}),
             "ioc_by_type": {t: score_dict(s) for t, s in by_type.items()},
@@ -354,7 +368,7 @@ def evaluate(
     """Chạy các cấu hình khả dụng trên toàn bộ báo cáo; cấu hình không khả dụng chỉ ghi lý do."""
     status = availability(configs, provider, catalog)
     runnable = [c for c, s in status.items() if s == "ok"]
-    tallies = {config: _Tally() for config in runnable}
+    tallies = {config: _Tally(dataset.ioc_annotated) for config in runnable}
     documents = []
     for doc in dataset.documents:
         predictions = predict(doc, runnable, provider, catalog, clock)
