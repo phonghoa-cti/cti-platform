@@ -380,7 +380,7 @@ Settings production yêu cầu issuer HTTPS, JWKS cùng origin, audience, portal
 
 ### 4.6.3. W02 — Tra cứu IOC
 
-Frontend gọi GET /api/ioc?value=... cùng origin. LookupService chuẩn hóa, đối chiếu snapshot tài sản và allowlist; khi chưa thuộc ngoại lệ mới gọi IocLookupPort. API giới hạn chuỗi đầu vào, loại IP không công khai, lọc TLP cả record và facts con, loại nguồn trùng, tính điểm chỉ từ facts nhìn thấy; lỗi adapter thành unavailable. Không tìm thấy (not_found) nghĩa là không có thông tin trong phạm vi hiện có, không phải chứng nhận an toàn. Fixture port là dữ liệu tổng hợp, không phải adapter OpenCTI.
+Frontend gọi GET /api/ioc?value=... cùng origin. LookupService chuẩn hóa, đối chiếu snapshot tài sản và allowlist; khi chưa thuộc ngoại lệ mới gọi IocLookupPort. API giới hạn chuỗi đầu vào, loại IP không công khai, lọc TLP cả record và facts con, loại nguồn trùng, tính điểm chỉ từ facts nhìn thấy; lỗi adapter thành unavailable. Không tìm thấy (not_found) nghĩa là không có thông tin trong phạm vi hiện có, không phải chứng nhận an toàn. Fixture port là dữ liệu tổng hợp, không phải adapter OpenCTI. Ngoài fixture, W02 có adapter đọc cùng ảnh chụp F07 với bảng điều khiển và trang xuất (SnapshotLookupPort): ảnh chụp thiếu, hỏng, quá cũ hoặc dòng của IOC được hỏi bị hỏng thì tra cứu trả lỗi nguồn không khả dụng (HTTP 503) chứ không trả "không tìm thấy" (fail-closed). Lệnh make demo-portal dựng API và gateway chỉ nghe 127.0.0.1 trên ảnh chụp này, ký một JWT tạm cho vai demo; từ chối khởi động nếu ảnh chụp thiếu hoặc quá cũ. Đây vẫn là ảnh chụp do job đồng bộ ghi, chưa phải truy vấn trực tiếp vào kho OpenCTI.
 
 Dưới kết quả tra cứu có khối Làm giàu, gọi GET /api/ioc/enrichment, tức hàm lookup_enriched của F03 (mục 4.2.3). Khối chỉ gọi khi người dùng bấm "Làm giàu ngay", vì mỗi lần gọi tốn hạn mức API của nhà cung cấp. Vai IT, analyst và admin dùng được; vai lãnh đạo bị từ chối (HTTP 403). Máy chủ chưa cấu hình tệp cache làm giàu, thiếu khóa API hoặc chưa bật cờ gọi mạng thật thì khối hiện "chưa bật" thay vì báo lỗi. Khi provider bị chặn vì TLP, thông báo không nêu mức TLP cụ thể để không lộ thêm thông tin cho vai bị giới hạn. Khối hiển thị điểm gốc và điểm sau khi tính thêm xác nhận từ làm giàu, kèm tên provider đã xác nhận (Hình 4.10).
 
@@ -592,8 +592,8 @@ Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ
 | Cổng | Lệnh | Kết quả |
 |---|---|---|
 | Ruff | ruff check .; ruff format --check . | Sạch; 381 tệp đã định dạng |
-| pytest | python -m pytest -q | 2.036 đạt, 3 bỏ qua, 0 lỗi (một tiến trình) |
-| Vitest | npx vitest run --maxWorkers=2 | 462 đạt, 7 bỏ qua, 0 lỗi |
+| pytest | python -m pytest -q | 2.056 đạt, 3 bỏ qua, 0 lỗi (một tiến trình) |
+| Vitest | npx vitest run --maxWorkers=2 | 464 đạt, 7 bỏ qua, 0 lỗi |
 | TypeScript | npx tsc --noEmit | Không lỗi |
 | ESLint | npx eslint . --max-warnings=0 | Sạch |
 | Build giao diện | npm run build | Thành công |
@@ -601,7 +601,7 @@ Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ
 
 *Bảng 4.13 — Kết quả cổng kiểm thử trên nhánh chính ngày 19/12/2026; dữ liệu nghiệp vụ trong test là giả lập.*
 
-Ruff và pytest được chạy lại trên chính nhánh chính sau lần gộp cuối. Bốn cổng giao diện lấy từ lần chạy trên nhánh giao diện F06/F03/F07 ngay trước khi gộp; mã trong portal/web của nhánh đó và của nhánh chính giống hệt nhau. Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố 2.039 ca pytest (kể cả 3 ca bỏ qua) theo mô-đun: core 132, extractor 1.104, portal_api 583, connectors 169 (MST 14, VSEC 12, playbook 40, Feodo Tracker 8, CERT-FR 6, IPsum 7, bộ lập lịch 82), mcp-server 40 và scripts 11. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
+Pytest và Vitest được chạy lại trên nhánh chính sau khi gộp lát cắt portal đọc dữ liệu thật (PR #80); hai số trong bảng đo trong cùng một lần chạy này. Các cổng Ruff, TypeScript, ESLint và build giao diện là kết quả của những lần chạy trước đó, chưa chạy lại ở mốc này [CẦN KIỂM]. Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố 2.059 ca pytest (kể cả 3 ca bỏ qua) theo mô-đun: core 132, extractor 1.104, portal_api 601, connectors 169 (MST 14, VSEC 12, playbook 40, Feodo Tracker 8, CERT-FR 6, IPsum 7, bộ lập lịch 82), mcp-server 40 và scripts 13. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
 
 Các số đo hiệu năng, tài nguyên, độ ổn định và chất lượng trích xuất được trình bày tại mục 4.11. Báo cáo ngày 12/11/2026 ghi bằng chứng giao diện chủ yếu ở độ phân giải 1280×720, viewport 360/1440 chưa kiểm đầy đủ [E16]; cần tái xác nhận ở bản tích hợp cuối. Kết quả kiểm thử chức năng lớn không đồng nghĩa MVP hoàn thành.
 
@@ -739,7 +739,7 @@ Ngày 19/12/2026, phần từ feed tới blocklist và TAXII được chạy m�
 
 Nhóm coi đây là hành vi đúng. Một địa chỉ IP xuất hiện trong báo cáo năm 2020 có nhiều khả năng đã được cấp lại cho người dùng hợp pháp, nên chặn nó hôm nay dễ gây chặn nhầm hơn là ngăn tấn công. Cơ chế suy giảm chuyển tuổi của IOC thành mức ưu tiên thấp hơn một cách tự động, quản trị viên không phải dọn danh sách bằng tay. Hệ quả thực tế là hệ thống phụ thuộc vào nguồn cập nhật liên tục: chỉ với các feed cũ thì blocklist trống, và ngưỡng 60 cần ít nhất hai nguồn mới xác nhận cùng một IOC.
 
-Bằng chứng của lần chạy (evidence.json) lưu cục bộ ngoài kho mã. Phần portal của kịch bản (tra cứu, làm giàu, bảng điều khiển trên ảnh chụp thật) và hình chụp màn hình chưa được thực hiện [CHỜ NHÓM].
+Bằng chứng của lần chạy (evidence.json) lưu cục bộ ngoài kho mã. Phần portal của kịch bản (tra cứu, làm giàu, bảng điều khiển trên ảnh chụp thật) đã có đường chạy một lệnh `make demo-portal` trên ảnh chụp F07 do job đồng bộ ghi (mục 4.6.3), tự kiểm ngoại tuyến bằng `make smoke-demo-portal` trên ảnh chụp giả lập; lần chạy trên ảnh chụp thật của lab và hình chụp màn hình chưa được thực hiện [CHỜ NHÓM].
 
 ### 4.11.8. Khảo sát khả dụng
 
@@ -772,7 +772,7 @@ Các mục trên để dành cho kết quả sau khi nhóm thực hiện và lư
 
 ## 4.13. Tiểu kết chương
 
-Đến ngày 19/12/2026, Phong Hỏa đã có nền xử lý IOC với làm giàu và gộp liên nguồn, bộ lập lịch thu thập với ba feed IOC quốc tế đã chạy thật và luồng đầu-cuối từ feed qua OpenCTI tới blocklist, TAXII đã chạy đạt trên lab, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, bảy màn nghiệp vụ gồm bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Bộ kiểm thử trên nhánh chính có 2.036 ca Python và 462 ca giao diện đạt.
+Đến ngày 19/12/2026, Phong Hỏa đã có nền xử lý IOC với làm giàu và gộp liên nguồn, bộ lập lịch thu thập với ba feed IOC quốc tế đã chạy thật và luồng đầu-cuối từ feed qua OpenCTI tới blocklist, TAXII đã chạy đạt trên lab, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, bảy màn nghiệp vụ gồm bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Bộ kiểm thử trên nhánh chính có 2.056 ca Python và 464 ca giao diện đạt.
 
 Về thực nghiệm, đề tài đã có bộ dữ liệu 44 báo cáo thật, bộ nhãn công khai AnnoCTR và bộ máy đánh giá tái lập. Kết quả đầu tiên cho thấy C1 xử lý khoảng 111 báo cáo mỗi giây, trích TTP với precision 0,769 nhưng recall chỉ 0,301 trên tập test của AnnoCTR, vì phần lớn kỹ thuật được mô tả bằng lời chứ không bằng mã; đây là căn cứ để đưa LLM vào C2–C4. Phép đo prompt injection đã lộ ra và giúp vá hai điểm yếu của lớp phòng vệ; lần chạy C1 trên corpus thật lộ ra lỗi cắt IOC của regex, đã được sửa để tỉ lệ IOC không định vị được về 0/1.282. Lần chạy trên lab cho thấy cơ chế suy giảm loại đúng IOC cũ khỏi blocklist.
 
