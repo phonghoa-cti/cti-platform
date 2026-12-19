@@ -61,13 +61,13 @@ Bài toán không yêu cầu mô hình tự quyết định một cuộc tấn c
 | V5 | AI và chia sẻ dữ liệu có thể vượt quyền | Sai dữ liệu, lộ thông tin hoặc hành động không được phép | Phân quyền, TLP, quy trình duyệt và audit phía máy chủ. |
 | V6 | Tài nguyên lab và nguồn lực nhóm có giới hạn | Triển khai TIP hoặc mô hình quá nặng | Tái sử dụng OpenCTI, kiểm thử theo lát cắt, đo tải trước khi mở rộng. |
 
-*Bảng 0.1 — Phân rã vấn đề nghiên cứu (tổng hợp của nhóm từ đề cương và hồ sơ kiến trúc [6]–[8]).*
+*Bảng 0.1 — Phân rã vấn đề nghiên cứu (tổng hợp của nhóm từ đề cương và hồ sơ kiến trúc [E1]–[E3]).*
 
 Các vấn đề có quan hệ phụ thuộc. Ví dụ, khử trùng lặp phải hoàn thành ở mức phù hợp trước khi tính số nguồn xác nhận; nếu nhiều feed sao chép từ cùng một nguồn, không thể xem chúng là nhiều bằng chứng độc lập. Tương tự, dữ liệu được AI trích xuất chưa duyệt không thể dùng làm căn cứ để phát hành một danh sách phục vụ vận hành. Thiết kế vì vậy phải chú trọng ranh giới tin cậy giữa các bước, không chỉ tính năng đơn lẻ.
 
 ### Tổng quan hướng nghiên cứu liên quan
 
-Các chuẩn STIX 2.1, TAXII 2.1, khung MITRE ATT&CK và quy ước TLP cung cấp cơ sở để biểu diễn, trao đổi và kiểm soát chia sẻ CTI [9]–[12]; các nền tảng mã nguồn mở như OpenCTI và MISP hỗ trợ quản lý tri thức mối đe dọa [4], [5]. Ở hướng xử lý văn bản, một số công trình gần đây dùng mô hình học sâu hoặc LLM để trích thực thể, quan hệ và kỹ thuật ATT&CK từ báo cáo CTI [13]–[16]. Chương 2 khảo sát chi tiết các nền tảng, nguồn dữ liệu và nghiên cứu này, đồng thời nêu khoảng trống mà đề tài lựa chọn.
+Các chuẩn STIX 2.1, TAXII 2.1, khung MITRE ATT&CK và quy ước TLP cung cấp cơ sở để biểu diễn, trao đổi và kiểm soát chia sẻ CTI [6]–[9]; các nền tảng mã nguồn mở như OpenCTI và MISP hỗ trợ quản lý tri thức mối đe dọa [4], [5]. Ở hướng xử lý văn bản, một số công trình gần đây dùng mô hình học sâu hoặc LLM để trích thực thể, quan hệ và kỹ thuật ATT&CK từ báo cáo CTI [10]–[13]. Chương 2 khảo sát chi tiết các nền tảng, nguồn dữ liệu và nghiên cứu này, đồng thời nêu khoảng trống mà đề tài lựa chọn.
 
 ### Câu hỏi nghiên cứu
 
@@ -88,7 +88,7 @@ Xây dựng và đánh giá nguyên mẫu Phong Hỏa, nền tảng Threat Intel
 
 ### Mục tiêu cụ thể
 
-Các mục tiêu và ngưỡng dưới đây được kế thừa từ đề cương ngày 26/11/2026 [6], [7]. Tất cả là đích kiểm chứng dự kiến, chưa phải số liệu thực nghiệm.
+Các mục tiêu và ngưỡng dưới đây được kế thừa từ đề cương ngày 26/11/2026 [E1], [E2]. Tất cả là đích kiểm chứng dự kiến, chưa phải số liệu thực nghiệm.
 
 | Mã | Mục tiêu | Minh chứng/tiêu chí dự kiến |
 |---|---|---|
@@ -147,11 +147,11 @@ Các tình huống trên định hướng thiết kế giao diện và phân quy
 | F09–F10 | Trích xuất từ báo cáo TXT/PDF hoặc URL được phép; connector Việt Nam; giữ bằng chứng và duyệt trước khi nhập kho. |
 | F11 | Hồ sơ tài sản và CVE/KEV có khả năng liên quan; xem xét EPSS khi phù hợp. |
 | F14 | Trợ lý qua MCP/Telegram, chỉ đọc và tạo đề xuất chờ duyệt; không có quyền ghi trực tiếp vào OpenCTI. Bản hiện thực là máy chủ MCP và bot Telegram của nhóm. |
-| F12 | Đối chiếu với log Wazuh trong lab nếu các chức năng chính đã ổn định. |
-| F13, F15 | Không thực hiện typosquatting. Báo cáo định kỳ được hiện thực trong F21 dưới dạng HTML, gửi sau khi duyệt; PDF in từ trình duyệt. |
-| F18–F22 | Mở rộng sau MVP: kế hoạch thay thế tính năng Enterprise của OpenCTI (F18), playbook tự động (F19), tóm tắt AI và hỏi đáp (F20), báo cáo và gửi có duyệt (F21), nhật ký chuỗi băm và hồ sơ PIR (F22). Đặc tả chờ duyệt; F19–F22 có lát cắt MVP ngoại tuyến. |
+| F15 | Báo cáo định kỳ được hiện thực trong F21 dưới dạng HTML, gửi sau khi duyệt; PDF in từ trình duyệt. |
+| F18–F22 | Mở rộng sau MVP: playbook tự động (F19), tóm tắt AI và hỏi đáp (F20), báo cáo và gửi có duyệt (F21), nhật ký chuỗi băm và hồ sơ PIR (F22). Đặc tả chờ duyệt; F19–F22 có lát cắt MVP ngoại tuyến. F18 là ma trận kế hoạch thay thế tính năng Enterprise của OpenCTI; các mục còn lại của F18 không thuộc phạm vi bản đồ án. |
+| Ngoài phạm vi | F12 (đối chiếu IOC với log Wazuh), F13 (giám sát typosquatting), F16 (giám sát lộ lọt thông tin xác thực), F17 (phản ứng nhanh khi có lỗ hổng mới) và phần còn lại của F18 được cắt để ưu tiên phần đánh giá; các chức năng này được trình bày ở phần Hướng phát triển. |
 
-*Bảng 0.4 — Phạm vi chức năng theo đề cương [6], [7] và các đặc tả mở rộng [17].*
+*Bảng 0.4 — Phạm vi chức năng theo đề cương [E1], [E2] và các đặc tả mở rộng [E4].*
 
 ### Giới hạn về triển khai và an toàn
 
@@ -171,7 +171,7 @@ Trong quá trình phát triển, nhóm dùng các lát cắt chức năng có th
 
 ### Lựa chọn kiến trúc tổng quát
 
-Nhóm đã lựa chọn phương án sử dụng OpenCTI làm lõi thay vì chỉ cấu hình công cụ có sẵn hoặc xây dựng toàn bộ TIP từ đầu (ADR 0001 [8]). Các khả năng lưu trữ tri thức, GraphQL và TAXII của OpenCTI được dự kiến tận dụng, còn lớp ứng dụng do nhóm phát triển gồm bốn thành phần:
+Nhóm đã lựa chọn phương án sử dụng OpenCTI làm lõi thay vì chỉ cấu hình công cụ có sẵn hoặc xây dựng toàn bộ TIP từ đầu (ADR 0001 [E3]). Các khả năng lưu trữ tri thức, connector và GraphQL của OpenCTI được tận dụng; TAXII cho thiết bị phòng thủ do portal cung cấp để áp được allowlist và tài sản của doanh nghiệp. Lớp ứng dụng do nhóm phát triển gồm bốn thành phần:
 
 1. Connector nguồn Việt Nam: tiếp nhận cảnh báo hoặc báo cáo từ nguồn được phép; ghi URL, thời điểm thu nhận và chính sách chia sẻ.
 2. AI extractor: kết hợp regex, LLM và tri thức ATT&CK để đề xuất IOC/TTP; kiểm bằng chứng và chuyển kết quả tới hàng đợi duyệt.
@@ -184,9 +184,9 @@ Portal dùng Next.js và FastAPI, tái sử dụng thư viện Python lõi. SQLi
 
 ### Phương pháp đánh giá
 
-Phần đánh giá chất lượng trích xuất dự kiến sử dụng khoảng 40 báo cáo thật công khai, cân đối tương đối giữa tiếng Việt và tiếng Anh. Hai thành viên gán nhãn độc lập, thành viên thứ ba phân xử bất đồng; nhãn cần có giá trị chuẩn hóa, mã kỹ thuật (nếu có) và đoạn bằng chứng. Dự kiến khoảng 8 tài liệu dùng hiệu chỉnh phương pháp, phần còn lại giữ làm tập đánh giá khóa kín. Các con số này là kế hoạch [6], [7], chưa phải số tài liệu đã thu thập.
+Phần đánh giá chất lượng trích xuất dự kiến sử dụng khoảng 40 báo cáo thật công khai, cân đối tương đối giữa tiếng Việt và tiếng Anh. Hai thành viên gán nhãn độc lập, thành viên thứ ba phân xử bất đồng; nhãn cần có giá trị chuẩn hóa, mã kỹ thuật (nếu có) và đoạn bằng chứng. Dự kiến khoảng 8 tài liệu dùng hiệu chỉnh phương pháp, phần còn lại giữ làm tập đánh giá khóa kín. Đây là kế hoạch ban đầu [E1], [E2]; thực tế nhóm đã thu thập 44 báo cáo (22 tiếng Việt, 22 tiếng Anh) và bổ sung tập có nhãn công khai AnnoCTR cho phần TTP tiếng Anh (mục 4.11.1).
 
-Bốn cấu hình được so sánh gồm C1 dựa trên regex/luật, C2 LLM thuần, C3 regex kết hợp LLM và kiểm bằng chứng, C4 bổ sung Retrieval-Augmented Generation (RAG) trên catalog ATT&CK. Các cấu hình dùng cùng tập đánh giá và quy tắc chuẩn hóa. Chỉ số chính là Precision, Recall và F1; ghi thêm loại lỗi, tỷ lệ kết quả thiếu bằng chứng, thời gian và chi phí xử lý. C1 không có khả năng nhận dạng TTP nếu chỉ thực hiện regex IOC; khi đó cần ghi không hỗ trợ, thay vì tạo ra một phép so sánh không tương đương.
+Bốn cấu hình được so sánh gồm C1 dựa trên regex/luật, C2 LLM thuần, C3 regex kết hợp LLM và kiểm bằng chứng, C4 bổ sung Retrieval-Augmented Generation (RAG) trên catalog ATT&CK. Các cấu hình dùng cùng tập đánh giá và quy tắc chuẩn hóa. Chỉ số chính là Precision, Recall và F1; ghi thêm loại lỗi, tỷ lệ kết quả thiếu bằng chứng, thời gian và chi phí xử lý. C1 chỉ nhận được TTP khi bài ghi sẵn mã kỹ thuật ATT&CK, không suy ra kỹ thuật từ mô tả hành vi; kết quả so sánh TTP giữa các cấu hình phải nêu rõ giới hạn này.
 
 Phần an toàn dự kiến kiểm tra báo cáo có nội dung không tin cậy, những yêu cầu vượt quyền, TLP không phù hợp và quy trình duyệt/xuất. Dữ liệu và tác vụ dùng để kiểm thử được giới hạn trong môi trường cô lập. Tiêu chí đạt được xác định dựa trên hành vi quan sát được của hệ thống, không chỉ câu trả lời của AI.
 
@@ -209,13 +209,15 @@ Giá trị nghiên cứu của phương pháp lai cần được xác định t�
 
 ### Kết quả đạt được tới ngày 19/12/2026
 
-Tới ngày 19/12/2026, nhánh chính của kho mã nguồn [18] gồm: thư viện lõi chuẩn hóa, trích xuất regex, chấm điểm và allowlist IOC; extractor X01 với bốn cấu hình C1–C4 chạy ngoại tuyến bằng provider giả lập, bộ kiểm bằng chứng và evaluator; hai connector nguồn tin tiếng Việt (MST và VSEC) ở mức mã và fixture; portal Next.js/FastAPI với các màn tổng quan, tra cứu IOC, tài sản, lỗ hổng và hàng đợi duyệt; máy chủ MCP chỉ đọc và bot Telegram chạy với dữ liệu giả lập; các lát cắt MVP ngoại tuyến của playbook (F19), tóm tắt AI và hỏi đáp (F20), báo cáo tuần và gửi có duyệt (F21), nhật ký chuỗi băm và hồ sơ PIR (F22). Lần chạy lại toàn bộ bộ kiểm thử trên nhánh chính cho kết quả 1.671 test Python đạt (3 bỏ qua) và 442 test giao diện đạt (7 bỏ qua), kèm kiểm tra kiểu, lint và build giao diện [19].
+Tới ngày 19/12/2026, nhánh chính của kho mã nguồn [E5] gồm: thư viện lõi chuẩn hóa, trích xuất regex, chấm điểm, allowlist, gộp liên nguồn và làm giàu IOC với năm provider; bộ lập lịch thu thập với hai feed IOC quốc tế (Feodo Tracker, CERT-FR) và hai connector nguồn tin tiếng Việt (MST và VSEC) ở mức mã và fixture; extractor X01 với bốn cấu hình C1–C4 chạy ngoại tuyến bằng provider giả lập, bộ kiểm bằng chứng, evaluator và bộ máy đánh giá chương 4; bộ dữ liệu đánh giá gồm danh mục 44 báo cáo, công cụ gán nhãn và bộ chuyển đổi AnnoCTR; portal Next.js/FastAPI với các màn tổng quan, bảng điều khiển, tra cứu IOC có làm giàu, tài sản, lỗ hổng, hàng đợi duyệt và xuất dữ liệu (TXT/CSV, Suricata, Sigma, TAXII 2.1); máy chủ MCP chỉ đọc và bot Telegram chạy với dữ liệu giả lập; các lát cắt MVP ngoại tuyến của playbook (F19), tóm tắt AI và hỏi đáp (F20), báo cáo tuần và gửi có duyệt (F21), nhật ký chuỗi băm và hồ sơ PIR (F22). Lần chạy lại bộ kiểm thử trên nhánh chính cho kết quả 1.902 test Python đạt (3 bỏ qua) và 461 test giao diện đạt (7 bỏ qua), kèm kiểm tra kiểu, lint và build giao diện [E6].
 
-Trên lab, OpenCTI 7.261124.0 đã được khởi động bằng Docker Compose; connector MITRE ATT&CK và CISA KEV đã nạp 1.532 Attack-Pattern, 189 Intrusion-Set và 1.805 Vulnerability, và bộ smoke test tám mục đạt toàn bộ [19]. Portal đã hiển thị ảnh chụp dữ liệu CVE thật gồm 5.783 CVE riêng biệt nạp từ CISA KEV và NVD [20].
+Trên lab, OpenCTI 7.261124.0 đã được khởi động bằng Docker Compose; connector MITRE ATT&CK và CISA KEV đã nạp 1.532 Attack-Pattern, 189 Intrusion-Set và 1.805 Vulnerability, và bộ smoke test tám mục đạt toàn bộ [E6]. Portal đã hiển thị ảnh chụp dữ liệu CVE thật gồm 5.783 CVE riêng biệt nạp từ CISA KEV và NVD [E7].
 
 Đã có catalog ATT&CK ghim phiên bản phục vụ kiểm tra kỹ thuật ngoại tuyến. Việc dùng catalog thật làm từ điển không đồng nghĩa đã có corpus báo cáo thật hoặc đã đánh giá ngữ nghĩa TTP. Theo các ADR, technique ngoại tuyến vẫn ở trạng thái chưa xác minh ngữ nghĩa và không đủ điều kiện chuyển thành bản nháp vận hành.
 
-Các phần chưa có tại thời điểm này gồm: feed IOC chạy thật theo lịch và gộp liên nguồn [CHỜ B38], làm giàu IOC [CHỜ B37], xuất TAXII và blocklist [CHỜ B36], kết nối portal và trợ lý với OpenCTI thật, LLM thật, corpus báo cáo có nhãn và các số liệu đánh giá [CHỜ B39]. Ngoài các lượt nạp dữ liệu MITRE ATT&CK, CISA KEV và NVD nêu trên, toàn bộ kiểm thử nghiệp vụ dùng dữ liệu giả lập hoặc tổng hợp. Chưa có bằng chứng về tải thực tế của OpenCTI hoặc đánh giá trên SME thật.
+Hai feed IOC Feodo Tracker và CERT-FR đã được chạy live một lần: 796 bản ghi được gộp thành 790 Indicator STIX hợp lệ (mục 4.3.4). Các số thực nghiệm đầu tiên không cần LLM đã có: C1 trích 1.303 ứng viên IOC từ 44 báo cáo thật, khoảng 148 báo cáo mỗi giây; trên tập test của AnnoCTR, C1 trích TTP đạt precision 0,769 và recall 0,301 (mục 4.11.2) [CẬP NHẬT SAU B44R1].
+
+Các phần chưa có tại thời điểm này gồm: luồng đầu-cuối trên lab từ feed IOC qua OpenCTI tới bản xuất [CHỜ B42], kết nối portal và trợ lý với OpenCTI thật, LLM thật và số liệu C2–C4 [CHỜ LLM], nhãn gold của corpus và khảo sát người dùng [CHỜ NHÓM]. Ngoài các lượt nạp dữ liệu MITRE ATT&CK, CISA KEV, NVD và hai feed IOC nêu trên, kiểm thử nghiệp vụ dùng dữ liệu giả lập hoặc tổng hợp. Chưa có bằng chứng về tải thực tế của OpenCTI hoặc đánh giá trên SME thật.
 
 | Phân loại | Ý nghĩa khi sử dụng trong báo cáo |
 |---|---|
@@ -236,4 +238,4 @@ Ngoài phần Mở đầu, quyển báo cáo gồm bốn chương, phần Kết 
 - Kết luận và hướng phát triển: đối chiếu kết quả với mục tiêu, hạn chế và hướng mở rộng.
 - Phụ lục: hướng dẫn cài đặt, prompt, bộ dữ liệu, khai báo sử dụng công cụ AI và danh mục tài liệu dự án.
 
-Cấu trúc này theo khung đồ án [7]; nếu mẫu quyển của trường quy định khác, nhóm điều chỉnh tên và thứ tự chương tương ứng.
+Cấu trúc này theo khung đồ án [E2]; nếu mẫu quyển của trường quy định khác, nhóm điều chỉnh tên và thứ tự chương tương ứng.

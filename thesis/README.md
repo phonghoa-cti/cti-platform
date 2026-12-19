@@ -10,8 +10,9 @@
 | `03-phan-tich-thiet-ke.md` | Chương 3. Phân tích và thiết kế hệ thống (kể cả F18–F22) |
 | `04-trien-khai-thuc-nghiem.md` | Chương 4. Triển khai và thực nghiệm |
 | `05-ket-luan.md` | Kết luận và hướng phát triển |
-| `90-tai-lieu-tham-khao.md` | Tài liệu tham khảo, một danh sách IEEE đánh số liên tục |
-| `91-phu-luc.md` | Phụ lục A–E: cài đặt, prompt, bộ dữ liệu, khai báo dùng AI, tài liệu dự án |
+| `90-tai-lieu-tham-khao.md` | Tài liệu tham khảo bên ngoài, một danh sách IEEE đánh số liên tục |
+| `91-phu-luc.md` | Phụ lục A–E: cài đặt, prompt, bộ dữ liệu, khai báo dùng AI, danh mục tài liệu nội bộ `[E1]`–`[E16]` |
+| `hinh/` | Ảnh chụp màn hình dùng trong quyển; ảnh chạy trên dữ liệu giả lập phải ghi rõ trong chú thích |
 | `CAU_HOI_NHOM.md` | Câu hỏi và quyết định chờ nhóm; không đưa vào quyển nộp |
 
 Bản thảo theo chương cũ (`chuong-*.md`) vẫn nằm ngoài git ở thư mục `thesis/` của checkout gốc; nội dung đã được gộp vào các tệp trên, không sửa tiếp ở bản cũ.
@@ -20,7 +21,7 @@ Bản thảo theo chương cũ (`chuong-*.md`) vẫn nằm ngoài git ở thư m
 
 - Mục: Mở đầu và Kết luận đánh số 1, 2, 3…; chương đánh số `chương.mục.tiểu mục`.
 - Bảng, hình, đoạn mã đánh số theo chương: Mở đầu dùng `0.x`, Chương 1–4 dùng `1.x`–`4.x`, Kết luận dùng `KL.x`, phụ lục dùng chữ cái (`A.1`, `E.1`).
-- Trích dẫn: số trong ngoặc vuông theo thứ tự xuất hiện lần đầu khi đọc lần lượt 00 → 05 → 91; dãy từ ba số liên tiếp viết `[a]–[c]`. Khi thêm hoặc bỏ trích dẫn phải đánh lại số toàn quyển.
+- Trích dẫn: số trong ngoặc vuông theo thứ tự xuất hiện lần đầu khi đọc lần lượt 00 → 05 → 91; dãy từ ba số liên tiếp viết `[a]–[c]`. Tài liệu nội bộ của nhóm (đề cương, ADR, đặc tả, biên bản, kho mã) không vào danh mục tham khảo mà trích bằng mã `[En]` theo cùng quy tắc thứ tự, liệt kê ở Phụ lục E. Khi thêm hoặc bỏ trích dẫn phải đánh lại số toàn quyển.
 - Không chèn mã commit, số PR hay mã việc nội bộ vào câu văn; mốc thời gian ghi bằng ngày.
 
 ## Marker
@@ -28,20 +29,28 @@ Bản thảo theo chương cũ (`chuong-*.md`) vẫn nằm ngoài git ở thư m
 | Marker | Ý nghĩa | Ai xử lý |
 |---|---|---|
 | `[CẦN KIỂM]` | Nội dung chưa đối chiếu được với nguồn hoặc với mã, môi trường thật | Người phụ trách mục kiểm rồi xóa marker |
-| `[CHỜ B36]` | Chờ xuất TAXII, blocklist, Suricata/Sigma (F07) | Điền khi việc B36 nghiệm thu |
-| `[CHỜ B37]` | Chờ làm giàu IOC (F03) | Điền khi việc B37 nghiệm thu |
-| `[CHỜ B38]` | Chờ feed IOC theo lịch và gộp liên nguồn (F01/F02) | Điền khi việc B38 nghiệm thu |
-| `[CHỜ B39]` | Chờ số liệu đánh giá (C1–C4, IOC bịa, prompt injection, hiệu năng, SUS) | Điền từ artifact đánh giá, không ước lượng |
-| `[CHỜ B40]` | Chờ bộ dữ liệu và gán nhãn | Điền khi bộ dữ liệu khóa |
-| `[CHỜ NHÓM]` | Việc nhóm phải tự chạy trên môi trường thật (OpenCTI, Telegram) | Nhóm |
+| `[CHỜ B42]` | Chờ luồng đầu-cuối trên lab: feed IOC → OpenCTI → ảnh chụp → tra cứu, bảng điều khiển, xuất; RAM và thông lượng trên lab | Điền khi bài kiểm đầu-cuối trên lab nghiệm thu |
+| `[CHỜ LLM]` | Chờ chạy C2–C4, IOC bịa và prompt injection với LLM cục bộ | Điền từ artifact đánh giá, không ước lượng |
+| `[CẬP NHẬT SAU B44R1]` | Số lấy từ nhánh đánh giá chưa gộp vào nhánh chính | Đối chiếu lại khi vòng sửa của nhánh đánh giá xong, rồi xóa marker |
+| `[CHỜ NHÓM]` | Việc nhóm phải tự làm: gán nhãn corpus, đăng ký khóa API, chạy OpenCTI/Telegram thật, khảo sát SUS, kiểm quyền lưu văn bản | Nhóm |
 | `[NHÓM ĐIỀN]` | Thông tin chỉ nhóm có (khai báo AI, thông tin cá nhân) | Nhóm |
 | `[HÌNH: …]` | Chỗ đặt hình; mô tả nội dung cần vẽ hoặc chụp | Nhóm |
 
 Ô bảng ghi `…` là số liệu chưa đo. Trước khi nộp, `grep -rn "\[CẦN KIỂM\|\[CHỜ\|\[NHÓM ĐIỀN\|\[HÌNH:" thesis/0*.md thesis/9*.md` phải ra 0 dòng (README và CAU_HOI_NHOM chứa marker làm ví dụ nên không tính).
 
+## Hình đã có
+
+| Tệp | Hình | Ảnh |
+|---|---|---|
+| 04-trien-khai-thuc-nghiem.md | Hình 4.10 | `hinh/tra-cuu-lam-giau-mau.png` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.14 | `hinh/bang-dieu-khien-mau.png` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.15 | `hinh/xuat-du-lieu.png` |
+
+Cả ba ảnh chụp trên dữ liệu giả lập; chú thích trong quyển đã ghi rõ.
+
 ## Hình còn thiếu
 
-Tất cả hình trong quyển hiện chỉ là mô tả, chưa vẽ hoặc chụp. Danh sách sinh từ các marker `[HÌNH:]`:
+Các hình dưới đây mới là mô tả, chưa vẽ hoặc chụp. Danh sách sinh từ các marker `[HÌNH:]`:
 
 | Tệp | Hình | Nội dung cần có |
 |---|---|---|
@@ -62,12 +71,12 @@ Tất cả hình trong quyển hiện chỉ là mô tả, chưa vẽ hoặc ch�
 | 02-khao-sat.md | Hình 2.1 | Kiến trúc khái niệm OpenCTI gồm platform/API, worker, connector và các dịch vụ dữ liệu phụ trợ |
 | 03-phan-tich-thiet-ke.md | Hình 3.1 | Sơ đồ use case tổng quát |
 | 03-phan-tich-thiet-ke.md | Hình 3.2 | Sơ đồ trình tự UC07–UC08, từ tiếp nhận văn bản tới quyết định của analyst |
-| 03-phan-tich-thiet-ke.md | Hình 3.3 | Kiến trúc tổng thể đề xuất Phong Hỏa |
-| 03-phan-tich-thiet-ke.md | Hình 3.4 | Sơ đồ deployment dự kiến, phân biệt cổng Internet có xác thực (chưa triển khai), mạng dịch vụ nội bộ, máy lab Ubuntu và máy phát triển/kiểm thử riêng |
+| 03-phan-tich-thiet-ke.md | Hình 3.3 | Kiến trúc tổng thể đề xuất Phong Hỏa. Tô rõ OpenCTI là lõi tích hợp và bốn thành phần nhóm tự phát triển |
+| 03-phan-tich-thiet-ke.md | Hình 3.4 | Sơ đồ deployment dự kiến, phân biệt cổng Internet có xác thực (chưa triển khai), mạng dịch vụ nội bộ, máy lab Ubuntu và máy phát triển/kiểm thử riêng. |
 | 03-phan-tich-thiet-ke.md | Hình 3.5 | Pipeline connector Việt Nam |
 | 03-phan-tich-thiet-ke.md | Hình 3.6 | Sơ đồ X01 |
-| 03-phan-tich-thiet-ke.md | Hình 3.7 | Cây điều hướng portal và mẫu bố cục W02/W05 theo DESIGN.md |
-| 03-phan-tich-thiet-ke.md | Hình 3.8 | Sơ đồ đối chiếu CVE–công nghệ, phân biệt dữ liệu tham chiếu với trạng thái khai báo |
+| 03-phan-tich-thiet-ke.md | Hình 3.7 | Cây điều hướng portal và mẫu bố cục W02/W05 theo DESIGN.md. Gợi ý Mermaid: flowchart TD |
+| 03-phan-tich-thiet-ke.md | Hình 3.8 | Sơ đồ đối chiếu CVE–công nghệ, phân biệt dữ liệu tham chiếu với trạng thái khai báo. Gợi ý Mermaid: flowchart LR |
 | 03-phan-tich-thiet-ke.md | Hình 3.9 | Sơ đồ trạng thái review bản nháp |
 | 03-phan-tich-thiet-ke.md | Hình 3.10 | Sơ đồ trình tự Hermes tra cứu và đề xuất |
 | 03-phan-tich-thiet-ke.md | Hình 3.11 | ERD logic cho nghiệp vụ cục bộ |
@@ -81,16 +90,16 @@ Tất cả hình trong quyển hiện chỉ là mô tả, chưa vẽ hoặc ch�
 | 04-trien-khai-thuc-nghiem.md | Hình 4.7 | Ví dụ báo cáo evaluator synthetic-smoke, bảng TP/FP/FN và metric có nhãn dữ liệu giả lập |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.8 | Màn /duyet với evidence, mục bị loại và hai thao tác Lưu lựa chọn/Duyệt hoặc Từ chối |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.9 | Đối chiếu bản ghi draft/audit (ẩn định danh nhạy cảm) và bundle STIX final selection, checksum, số object |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.10 | /tra-cuu ở ba trạng thái found, allowlisted, not_found và trường hợp lỗi nguồn |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.10 (bổ sung) | /tra-cuu ở các trạng thái allowlisted, not_found và lỗi nguồn |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.11 | /tai-san với tab domain/CIDR và tab công nghệ, thêm/sửa một bản ghi giả lập |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.12 | /lo-hong với KEV, điểm EPSS/CVSS, chi tiết công nghệ và cảnh báo chưa đánh giá phiên bản |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.13 | Panel trạng thái CVE–technology và lịch sử thay đổi cục bộ |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.14 | Bot Telegram trả lời /ioc và /dexuat chan với dữ liệu fixture, có nút Duyệt/Từ chối |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.15 | Giao diện OpenCTI trên lab với danh sách Attack-Pattern sau khi nạp MITRE ATT&CK và số Vulnerability từ KEV |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.16 | Trang /lo-hong với ảnh chụp KEV/NVD thật, nhãn nguồn và các CVE khớp tài sản demo |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.17 | Sơ đồ sequence cục bộ: extractor/ingest CLI → SQLite → Uvicorn → gateway → browser → audit → STIX file, chỉ rõ JWT giả lập và bước cleanup |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.18 | Kết quả một ma trận HTTP/browser có trạng thái PASS và trace lỗi/phục hồi, ẩn bí mật, chỉ dùng fixture |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.19 | Log pytest/Vitest của lần chạy ngày 19/12/2026 trên nhánh chính, phân biệt passed/skipped |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.20 | Biểu đồ cột F1 theo cấu hình C1–C4, tách IOC và TTP |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.16 | Bot Telegram trả lời /ioc và /dexuat chan với dữ liệu fixture, có nút Duyệt/Từ chối |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.17 | Giao diện OpenCTI trên lab với danh sách Attack-Pattern sau khi nạp MITRE ATT&CK và số Vulnerability từ KEV |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.18 | Trang /lo-hong với ảnh chụp KEV/NVD thật, nhãn nguồn và các CVE khớp tài sản demo |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.19 | Sơ đồ sequence cục bộ: extractor/ingest CLI → SQLite → Uvicorn → gateway → browser → audit → STIX file, chỉ rõ JWT giả lập và bước cleanup. |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.20 | Kết quả một ma trận HTTP/browser có trạng thái PASS và trace lỗi/phục hồi, ẩn bí mật, chỉ dùng fixture. |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.21 | Log pytest/Vitest của lần chạy ngày 19/12/2026 trên nhánh chính, phân biệt passed/skipped |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.22 | Biểu đồ cột F1 theo cấu hình C1–C4, tách IOC và TTP |
 
-Tổng cộng 47 hình.
+Tổng cộng 47 hình còn thiếu.

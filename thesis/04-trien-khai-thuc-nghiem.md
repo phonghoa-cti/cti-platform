@@ -2,9 +2,9 @@
 
 Chương 3 trình bày thiết kế hệ thống; chương này mô tả cách nhóm chuyển thiết kế thành mã nguồn và kiểm chứng từng lát cắt, sau đó trình bày thiết lập và kết quả thực nghiệm. Đối với một doanh nghiệp vừa và nhỏ (SME), lợi ích hướng tới là giúp nhân viên IT tra cứu dấu hiệu nghi vấn, nhận biết lỗ hổng cần xem xét, tập hợp bằng chứng và chuyển người có thẩm quyền quyết định, thay vì phải tự đọc nhiều báo cáo rời rạc. Hệ thống không tự động chặn địa chỉ mạng, không tự vá lỗ hổng và không thay thế chuyên viên phân tích.
 
-**Mốc đối chiếu: 19/12/2026.** Chương mô tả mã nguồn trên nhánh chính của kho mã [18] tại mốc này. Số liệu kiểm thử lấy từ lần chạy lại toàn bộ bộ test trên nhánh chính ngày 19/12/2026 và từ các biên bản vận hành lab [19]; các mốc lịch sử lấy từ nhật ký tiến độ [20].
+**Mốc đối chiếu: 19/12/2026.** Chương mô tả mã nguồn trên nhánh chính của kho mã [E5] tại mốc này. Số liệu kiểm thử lấy từ lần chạy lại toàn bộ bộ test trên nhánh chính ngày 19/12/2026 và từ các biên bản vận hành, nghiệm thu [E6]; các mốc lịch sử lấy từ nhật ký tiến độ [E7]. Một phần số liệu thực nghiệm ở mục 4.11 lấy từ nhánh đánh giá chưa gộp vào nhánh chính; các số này được ghi rõ nguồn và đánh dấu riêng.
 
-Phần đã hiện thực gồm thư viện xử lý IOC (Indicator of Compromise — dấu hiệu có thể liên quan đến xâm nhập), extractor (bộ trích thông tin từ báo cáo), hai connector tin tiếng Việt ở mức mã và fixture, portal nghiệp vụ, máy chủ MCP và bot Telegram chạy với dữ liệu giả lập, các lát cắt mở rộng F19–F22 và các luồng tích hợp cục bộ. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV; portal đã hiển thị ảnh chụp CVE thật nạp từ CISA KEV và NVD. Phần AI vẫn dùng phản hồi mô phỏng; dữ liệu nghiệp vụ (tài sản, vai trò, bản nháp) là giả lập. Việc đối chiếu catalog MITRE ATT&CK chính thức trong extractor là kiểm dữ liệu tham chiếu ngoại tuyến, không phải kiểm mô hình AI bằng báo cáo thật. Chưa có feed IOC chạy thật, LLM thật hay kết quả đánh giá extractor trên corpus thật.
+Phần đã hiện thực gồm thư viện xử lý IOC (Indicator of Compromise — dấu hiệu có thể liên quan đến xâm nhập) kèm làm giàu và gộp IOC liên nguồn, extractor (bộ trích thông tin từ báo cáo), bộ lập lịch thu thập với hai feed IOC quốc tế và hai connector tin tiếng Việt, portal nghiệp vụ có bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram chạy với dữ liệu giả lập, các lát cắt mở rộng F19–F22, bộ dữ liệu đánh giá và bộ máy đánh giá chương 4. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV; portal đã hiển thị ảnh chụp CVE thật nạp từ CISA KEV và NVD; hai feed IOC Feodo Tracker và CERT-FR đã được tải thật một lần. Phần AI vẫn dùng phản hồi mô phỏng; dữ liệu nghiệp vụ (tài sản, vai trò, bản nháp) là giả lập. Việc đối chiếu catalog MITRE ATT&CK chính thức trong extractor là kiểm dữ liệu tham chiếu ngoại tuyến, không phải kiểm mô hình AI bằng báo cáo thật. Chưa có luồng đầu-cuối trên lab từ feed IOC qua OpenCTI tới bản xuất [CHỜ B42], chưa có LLM thật [CHỜ LLM] và chưa có nhãn gold do nhóm gán cho phần IOC của corpus [CHỜ NHÓM].
 
 ## 4.1. Môi trường, tổ chức mã nguồn và phạm vi triển khai
 
@@ -14,7 +14,7 @@ Nhóm triển khai theo kiến trúc mô-đun. Python xử lý dữ liệu và n
 
 | Thành phần | Công nghệ/phiên bản ghi trong mã và hồ sơ | Phạm vi |
 |---|---|---|
-| Thư viện IOC, extractor, connector | Python 3.12 theo hướng dẫn connector/extractor; thư viện chuẩn, pypdf ghim trong requirements-local-ingest.lock | Chạy ngoại tuyến với văn bản, fixture và bộ kiểm thử. |
+| Thư viện IOC, làm giàu, extractor, connector, bộ lập lịch | Python 3.12 theo hướng dẫn connector/extractor; thư viện chuẩn (urllib, sqlite3), pypdf ghim trong requirements-local-ingest.lock | Chạy ngoại tuyến với văn bản, fixture và bộ kiểm thử; gọi mạng thật chỉ khi bật cờ live. |
 | API nghiệp vụ | FastAPI 0.119.1, Pydantic 2.14.3, PyJWT 2.15.1 theo requirements và README API | API cục bộ; xác thực bằng JWT tổng hợp trong kiểm thử. |
 | Kho nghiệp vụ | SQLite, migration tường minh, transaction, version và audit | Bản nháp, lựa chọn, tài sản, trạng thái CVE. Không phải kho CTI trung tâm. |
 | Portal | Next.js 16.4.6, React 19.3.1, TypeScript 6.0.3, Tailwind CSS 4.3.5 theo package.json | Các màn duyệt, tra cứu, tài sản và lỗ hổng. |
@@ -24,19 +24,21 @@ Nhóm triển khai theo kiến trúc mô-đun. Python xử lý dữ liệu và n
 
 *Bảng 4.1 — Công nghệ và mức hiện thực tại mốc đối chiếu.*
 
-Hồ sơ portal yêu cầu Node.js từ 22.12 trở lên. Lần chạy lại bộ kiểm thử ngày 19/12/2026 dùng Python 3.12.13 trên Windows [19]; lab OpenCTI chạy trong WSL Ubuntu 24.04, CI kiểm thêm trên Linux. [CẦN KIỂM] Cấu hình phần cứng (CPU, RAM) của máy chạy thực nghiệm cuối cần được ghi cùng số liệu hiệu năng.
+Hồ sơ portal yêu cầu Node.js từ 22.12 trở lên. Lần chạy lại bộ kiểm thử và các phép đo ở mục 4.11 dùng một máy phát triển chạy Windows 11 Pro, CPU Intel Core i5-12450H (8 nhân, 12 luồng), RAM 48 GB, Python 3.15.0 [E6]; CI kiểm thêm trên Linux với Python 3.12. Lab OpenCTI chạy trong WSL Ubuntu 24.04 trên cùng máy. Máy Ubuntu i3/16 GB dự kiến cho triển khai chưa được đo; số liệu hiệu năng trong chương này chỉ đại diện cho máy phát triển nêu trên.
 
 ### 4.1.2. Cấu trúc mã nguồn
 
 | Thư mục tương đối từ gốc repo | Chức năng hiện có |
 |---|---|
-| core/phonghoa_core/ | Nhận diện, chuẩn hóa, trích xuất, allowlist và tính điểm IOC. |
+| core/phonghoa_core/ | Nhận diện, chuẩn hóa, trích xuất, allowlist và tính điểm IOC; gộp IOC liên nguồn (dedup.py); làm giàu IOC (enrich/). |
 | connectors/common/, connectors/mst/, connectors/vsec/ | Mô hình Article, fetcher, parser riêng theo nguồn, xuất bundle STIX. |
+| connectors/feodo/, connectors/certfr/, connectors/scheduler/ | Hai feed IOC quốc tế và bộ lập lịch chạy các nguồn theo chu kỳ, lưu trạng thái, gộp IOC và xuất bundle STIX. |
 | connectors/playbook/ | Playbook F19: nguồn sự kiện, luật YAML, dry-run, SQLite lưu cursor, audit và outbox. |
 | mcp-server/phonghoa_mcp/, mcp-server/hermes_bot/ | Máy chủ MCP chỉ đọc và bot Telegram. |
 | extractor/phonghoa_extractor/ | Bằng chứng IOC, kiểm dấu hiệu chèn lệnh, ingest, adapter LLM giả lập, ATT&CK, evaluator, kho nháp, xuất STIX, tóm tắt AI và hỏi đáp (F20). |
-| extractor/ingest/, ingest_queue/, draft/, eval/, llm/ (trong extractor/) | CLI nhập liệu, tạo/lưu bản nháp, đánh giá và xuất kết quả. |
-| portal_api/ | API xác thực, tra cứu, tài sản, CVE, hàng đợi và quyết định duyệt; nạp CVE từ KEV/NVD; báo cáo và gửi có duyệt (F21); nhật ký chuỗi băm và PIR (F22). |
+| extractor/ingest/, ingest_queue/, draft/, eval/, llm/ (trong extractor/) | CLI nhập liệu, tạo/lưu bản nháp, đánh giá (gồm bộ máy đánh giá chương 4) và xuất kết quả. |
+| extractor/dataset/ | Danh mục corpus 44 báo cáo, công cụ tải và trích văn bản, bảng gán nhãn, hệ số kappa, xuất nhãn gold, bộ chuyển đổi AnnoCTR. |
+| portal_api/ | API xác thực, tra cứu, làm giàu theo yêu cầu, tài sản, CVE, bảng điều khiển, xuất blocklist/luật/TAXII, hàng đợi và quyết định duyệt; nạp CVE từ KEV/NVD; báo cáo và gửi có duyệt (F21); nhật ký chuỗi băm và PIR (F22). |
 | portal/web/ | App Router, component, adapter nguồn dữ liệu, parser HTTP, tài nguyên ngôn ngữ và kiểm thử frontend. |
 | tools/local_integration/ | Runner, gateway same-origin, fixture và các ma trận kiểm thử HTTP/browser. |
 | deploy/demo/ | Cấu hình OpenCTI 7.261124.0 ghim digest, connector MITRE và ImportFileStix; đã chạy trên lab. |
@@ -89,15 +91,37 @@ value = min(100.0, 100 * inp.reliability * confirm * fresh * asset)
 
 Kết quả trả score, parts và reason để nhân viên IT biết vì sao cần ưu tiên một dấu hiệu. Hàm penalize_false_positive giảm độ tin cậy mỗi lần được báo nhầm 0,02, với sàn 0,1; chưa có bằng chứng vòng phản hồi thực tế hoặc tác vụ scorer định kỳ. Điểm cao không phải xác suất doanh nghiệp bị tấn công và không kích hoạt chặn tự động.
 
-Kiểm thử core/tests bao gồm chuẩn hóa, trích xuất, allowlist, điểm và preflight cấu hình demo; trên nhánh chính có 63 ca, cùng đạt trong lần chạy toàn bộ ngày 19/12/2026 (mục 4.10.3).
+Kiểm thử core/tests bao gồm chuẩn hóa, trích xuất, allowlist, điểm, gộp liên nguồn, làm giàu và preflight cấu hình demo; trên nhánh chính có 130 ca, cùng đạt trong lần chạy toàn bộ ngày 19/12/2026 (mục 4.10.3).
 
 [HÌNH: Hình 4.2 — Kết quả kiểm thử core và ví dụ tra cứu fixture có thẻ giải thích điểm/allowlist; ghi dữ liệu giả lập, không dùng tên miền thật như cảnh báo.]
 
-## 4.3. Thành phần 1 — Connector nguồn tiếng Việt
+### 4.2.3. Làm giàu IOC (F03)
+
+Làm giàu (enrichment) là bổ sung ngữ cảnh cho một IOC từ dịch vụ bên ngoài: ai sở hữu tên miền, địa chỉ IP thuộc mạng nào, bao nhiêu công cụ quét đánh giá là độc hại. Gói core/phonghoa_core/enrich/ hiện thực năm provider (Bảng 4.3). Nhóm chọn tự viết thư viện nhỏ thay cho connector làm giàu của OpenCTI để kiểm TLP, cache và hạn mức ở một chỗ, chạy được ngoại tuyến bằng fixture và dùng chung cho portal, CLI và máy chủ MCP [E9]. Thư viện chỉ dùng urllib và sqlite3 của Python.
+
+| Provider | Loại IOC | Khóa API | Hạn mức đặt trong mã | Tác động lên điểm F04 |
+|---|---|---|---|---|
+| WHOIS/RDAP (qua rdap.org) | IPv4, IPv6, domain | Không cần | 30 lượt/phút | Chỉ ngữ cảnh |
+| GeoIP/ASN (IPinfo Lite) | IPv4, IPv6 | Có | 60 lượt/phút | Chỉ ngữ cảnh |
+| VirusTotal | IP, domain, URL, hash | Có | 4 lượt/phút, 500 lượt/ngày | +1 xác nhận khi ≥ 3 engine báo độc hại |
+| AbuseIPDB | IPv4, IPv6 | Có | 1.000 lượt/ngày | +1 xác nhận khi điểm lạm dụng ≥ 75 |
+| Shodan | IPv4, IPv6 | Có | 1 lượt/giây, 1.000 lượt/ngày | Chỉ ngữ cảnh |
+
+*Bảng 4.3 — Năm provider làm giàu và quy tắc tính điểm, theo đặc tả F03 [E9].*
+
+Với mỗi provider, quy trình kiểm theo thứ tự cố định. Trước hết là chặn TLP: chỉ TLP:CLEAR và TLP:GREEN được gửi ra ngoài; TLP:AMBER, TLP:AMBER+STRICT, TLP:RED và mọi nhãn lạ nhận trạng thái blocked_tlp trước khi đọc cache hay gọi mạng. Tiếp theo, provider thiếu khóa API hoặc chưa bật cờ gọi mạng thật (mặc định tắt) nhận trạng thái disabled thay vì báo lỗi. Sau đó mới đọc cache SQLite 24 giờ (chỉ lưu kết quả ok và not_found), kiểm hạn mức theo cửa sổ trượt lưu trong cùng tệp SQLite nên đúng cả giữa nhiều lần chạy, rồi gọi HTTPS với timeout 10 giây. Lỗi HTTP 429, 5xx hoặc lỗi mạng được thử lại tối đa hai lần, cách nhau 1 và 2 giây. Thông báo lỗi chỉ ghi mã HTTP hoặc tên lỗi, không ghi URL hay khóa. Sáu trạng thái ok, not_found, disabled, blocked_tlp, rate_limited và error giúp giao diện phân biệt "không có dữ liệu" với "không được phép gọi" hay "nguồn lỗi".
+
+Khi làm giàu trong luồng tra cứu, mức TLP dùng để chặn được lấy từ bản ghi đầy đủ và các nguồn của IOC, không theo vai trò người hỏi; không đọc được mức TLP thì coi như TLP:RED. Nhờ vậy, một nhân viên IT không thể vô tình gửi một IOC TLP:AMBER ra dịch vụ bên ngoài chỉ vì góc nhìn của vai IT đã lọc mất nhãn đó. IOC thuộc allowlist không được làm giàu.
+
+Kết quả làm giàu tác động lên điểm F04 qua một hàm riêng (score_with_enrichment); công thức gốc ở mục 4.2.2 giữ nguyên. Mỗi xác nhận từ VirusTotal hoặc AbuseIPDB được tính như thêm một nguồn độc lập có độ tin cậy Admiralty C (0,6), độ tin cậy chung là trung bình theo số nguồn. Ví dụ, một IOC chưa có trong feed nhưng được VirusTotal xác nhận có điểm 100 × 0,6 × (1 − e^−0,7) ≈ 30. Ngưỡng 3 engine và 75 điểm là lựa chọn của nhóm, chưa được hiệu chỉnh trên dữ liệu thật.
+
+Kiểm thử của F03 chạy hoàn toàn trên phản hồi giả lập lưu trong core/tests/fixtures/enrich. Chưa có lần chạy với khóa API thật, nên hai tiêu chí của đặc tả là "ít nhất ba nguồn chạy thật" và "không vượt hạn mức miễn phí trong 7 ngày" chưa được kiểm [CHỜ NHÓM]. Điều khoản dùng VirusTotal Public API cho doanh nghiệp và hạn mức thật của rdap.org, IPinfo Lite, Shodan chưa được đối chiếu với tài liệu của nhà cung cấp [CẦN KIỂM].
+
+## 4.3. Thành phần 1 — Connector nguồn tiếng Việt và thu thập theo lịch
 
 ### 4.3.1. Kiến trúc dùng chung
 
-Connector là mô-đun chuyển tin từ nguồn bên ngoài về một hợp đồng dữ liệu mà hệ thống hiểu được. Nhánh chính có hai connector: MST (Cổng Thông tin điện tử Bộ Khoa học và Công nghệ) và VSEC (Công ty Cổ phần An ninh mạng Việt Nam). Cả hai chưa chạy live và chưa đưa dữ liệu vào OpenCTI.
+Connector là mô-đun chuyển tin từ nguồn bên ngoài về một hợp đồng dữ liệu mà hệ thống hiểu được. Nhánh chính có hai connector tin tiếng Việt: MST (Cổng Thông tin điện tử Bộ Khoa học và Công nghệ) và VSEC (Công ty Cổ phần An ninh mạng Việt Nam). Cả hai chưa chạy live và chưa đưa dữ liệu vào OpenCTI. Hai connector feed IOC quốc tế và bộ lập lịch chung được trình bày ở mục 4.3.4.
 
 connectors/common/articles.py định nghĩa Article với title, url, published, iocs và cves; ParseResult gồm danh sách bài, số bài đọc và số bài bỏ qua. Fetcher và BundleBuilder dùng chung; từng nguồn giữ parser, cấu hình truy xuất và profile STIX riêng. Quá trình xử lý gồm nhận RSS/HTML, kiểm kích thước và nội dung, lọc chủ đề, xác thực liên kết/ngày, lấy tiêu đề và mô tả, trích IOC/CVE qua core, loại dữ liệu không phù hợp rồi xuất tệp STIX để kiểm tra.
 
@@ -111,7 +135,7 @@ connectors/common/articles.py định nghĩa Article với title, url, published
 | Fixture | synthetic.rss; mst_excerpt.rss (tái dựng rút gọn) | synthetic.html; vsec_excerpt.html (tái dựng rút gọn) |
 | Đường xuất | Tệp JSON STIX; có nhánh pycti opt-in cho live, chưa nghiệm thu | Chỉ tệp JSON STIX, không có publish trực tiếp |
 
-*Bảng 4.3 — So sánh hai connector đã có mã [18].*
+*Bảng 4.4 — So sánh hai connector đã có mã [E5].*
 
 TLP (Traffic Light Protocol) là nhãn quy định phạm vi chia sẻ, không phải giấy phép tái sử dụng nội dung. Hai nguồn đều ở mức Admiralty F (chưa đánh giá độ tin cậy IOC). Mẫu tái dựng chỉ mô phỏng cấu trúc tin, không phải dữ liệu tải trực tiếp. Hồ sơ SOURCE.md của VSEC ghi nhận đã kiểm cấu trúc nguồn ngày 26/11: robots.txt HTTP 200 rỗng, hai RSS ứng viên HTTP 520, trang danh mục HTTP 200. Đó là quan sát kỹ thuật phục vụ thiết kế parser, không phải lần thu nhận live của connector. Với MST, endpoint RSS được xác định từ danh mục, chưa kiểm phản hồi RSS thật trên lab. Không thực hiện thu thập web mới trong lần biên soạn này.
 
@@ -119,7 +143,7 @@ TLP (Traffic Light Protocol) là nhãn quy định phạm vi chia sẻ, không p
 
 Parser MST dùng ElementTree, từ chối XML chứa DTD/entity và lọc bài theo chủ đề. Parser VSEC nhận các thẻ content-item, date__content, h3.title và excerpt-wrapper; chỉ nhận một liên kết bài hợp lệ. Hai bên chỉ đọc metadata/đoạn mô tả, không mở toàn văn hoặc truy cập IOC. Bộ lọc observable loại email và kiểm URL; VSEC còn từ chối fragment, userinfo và host nguồn kể cả subdomain. Không dùng kết quả regex để kết luận độc hại.
 
-Fetcher dùng chung kiểm robots trước khi tải, timeout 15 giây, tối thiểu 5 giây giữa request, tối đa 5 lượt thử với backoff và Retry-After, cache bộ nhớ một giờ, giới hạn 2 MiB và không tự theo redirect. VSEC chấp nhận robots rỗng theo quan sát đã ghi; MST yêu cầu nội dung robots phù hợp. Các giới hạn là cấu hình mã, không phải số đo tải thực. Lịch chạy mỗi giờ/một tiến trình là phương án dự kiến, chưa có scheduler vận hành. Quyền thu thập, lưu và chia sẻ phải được xác minh riêng trước live.
+Fetcher dùng chung kiểm robots trước khi tải, timeout 15 giây, tối thiểu 5 giây giữa request, tối đa 5 lượt thử với backoff và Retry-After, cache bộ nhớ một giờ, giới hạn 2 MiB và không tự theo redirect. VSEC chấp nhận robots rỗng theo quan sát đã ghi; MST yêu cầu nội dung robots phù hợp. Các giới hạn là cấu hình mã, không phải số đo tải thực. Bộ lập lịch chung (mục 4.3.4) đã khai báo chu kỳ 60 phút cho hai nguồn này nhưng để tắt chế độ live. Quyền thu thập, lưu và chia sẻ phải được xác minh riêng trước khi bật live.
 
 Trong chế độ fixture, CLI đánh dấu synthetic; không nhập OpenCTI. Ví dụ quy trình kiểm ngoại tuyến (lệnh tham khảo từ README; chỉ chạy ở môi trường kiểm thử được phép):
 
@@ -152,7 +176,45 @@ Các test connector kiểm parser, dữ liệu biên, URL/ngày sai, mock fetch,
 [HÌNH: Hình 4.3 — Hai lượt CLI chạy fixture MST/VSEC và bảng số bài hợp lệ/bị loại; chụp sau khi tái chạy, ghi rõ SYNTHETIC.]
 [HÌNH: Hình 4.4 — Trích JSON STIX với Report, SCO, Vulnerability, marking, link nguồn và kết quả validator; không chụp secret.]
 
-[CHỜ B38: xác minh quyền sử dụng nguồn, chạy MST/VSEC live theo lịch cùng các feed IOC, đo thời gian, kiểm nhập lặp vào OpenCTI; bổ sung log và số liệu thật.]
+### 4.3.4. Bộ lập lịch, feed IOC quốc tế và gộp liên nguồn (F01/F02)
+
+Bộ lập lịch connectors/scheduler chỉ dùng thư viện chuẩn của Python, không cần hàng đợi hay cơ sở dữ liệu ngoài. Mỗi nguồn được khai báo trong sources.toml với chu kỳ riêng (tối thiểu 5 phút), cờ xác nhận điều khoản và tệp fixture dùng ở chế độ mặc định. Mỗi lượt chạy giữ một khóa tệp tạo nguyên tử để hai tiến trình không chạy chồng; khóa cũ hơn 2 giờ được coi là của tiến trình đã chết. Tệp state.json lưu lần chạy cuối, lần thành công, số bản ghi, số lỗi, lần chạy kế tiếp cùng ETag và Last-Modified của nguồn. Lượt sau gửi GET có điều kiện; nguồn chưa đổi trả HTTP 304 nên không phải tải lại. Khi lỗi, thời gian chờ tăng gấp đôi từ 5 phút, tối đa 24 giờ; dữ liệu cũ được giữ và lỗi của một nguồn không chặn nguồn khác. Chế độ live bỏ qua nguồn chưa xác nhận điều khoản và không trộn dữ liệu fixture với dữ liệu thật [E9].
+
+| Nguồn | Định dạng | Chu kỳ | Điều khoản | Live mặc định |
+|---|---|---|---|---|
+| abuse.ch Feodo Tracker [26] | JSON, IP máy chủ điều khiển botnet | 30 phút | CC0 theo điều khoản của abuse.ch | Bật |
+| CERT-FR (ANSSI), feed MISP công khai [27] | JSON MISP: IP, domain, URL, hash | 6 giờ, tối đa 10 sự kiện mới mỗi lượt | IOC gắn TLP:CLEAR, được phân phối tự do | Bật |
+| CISA KEV và NVD | JSON CVE | 24 giờ | CC0 (KEV); công khai kèm thông báo NVD | Bật |
+| MST, VSEC | RSS, HTML tin tức | 60 phút | Chưa xác nhận quyền lưu và chia sẻ | Tắt |
+| MITRE ATT&CK | Connector chính thức của OpenCTI | Theo cấu hình lab | Điều khoản ATT&CK | Theo lab |
+
+*Bảng 4.5 — Các nguồn trong bộ lập lịch tại ngày 19/12/2026, theo đặc tả F01 [E9].*
+
+Theo cách đếm của đặc tả F01, các nguồn chạy live mặc định gồm Feodo Tracker, CERT-FR, CISA KEV, NVD và MITRE ATT&CK, tức năm nguồn. Tuy nhiên đề cương quy định ATT&CK, NVD và KEV là dữ liệu ngữ cảnh, không tính là feed IOC (mục 3.2.1), nên số feed IOC chạy được hiện mới là hai. URLhaus và ThreatFox cần khóa Auth-Key, AlienVault OTX cần khóa API; việc đăng ký tài khoản do nhóm thực hiện [CHỜ NHÓM]. Feed SSL Blacklist của abuse.ch đã được thử và bị loại vì tệp nguồn ghi đã ngừng cập nhật từ 03/01/2025.
+
+Mô-đun core/phonghoa_core/dedup.py hiện thực F02. Mỗi lần một nguồn báo một IOC là một lần ghi nhận gồm IOC đã chuẩn hóa, tên nguồn, độ tin cậy, thời điểm thấy đầu và cuối, URL tham chiếu và TLP. Hàm merge gom các lần ghi nhận theo cặp (loại, giá trị chuẩn hóa); một nguồn báo nhiều lần vẫn chỉ tính là một nguồn. Mỗi IOC sau khi gộp thành đúng một Indicator STIX 2.1:
+
+- ID tất định UUIDv5 tính trên pattern, theo cùng cách sinh ID của thư viện pycti, để OpenCTI tự gộp khi nhập lặp; việc đối chiếu trực tiếp với pycti trên lab chưa thực hiện [CHỜ B42];
+- external_references có một mục cho mỗi nguồn, kèm thời điểm thấy riêng của nguồn đó;
+- valid_from là lần thấy sớm nhất, modified là lần thấy muộn nhất; không dùng giờ chạy, nên chạy lại cho bundle giống hệt;
+- confidence = 100 × R̄ × (1 − e^(−0,7k)), với R̄ là độ tin cậy trung bình và k là số nguồn, tức công thức F04 khi chưa tính suy giảm; suy giảm theo thời gian được tính lúc tra cứu và lúc xuất;
+- TLP là mức chặt nhất trong các nguồn; nhãn lạ bị từ chối để không hạ mức chia sẻ.
+
+Feodo Tracker và CERT-FR được gán mức Admiralty B (R = 0,8) theo quyết định của nhóm, nên một nguồn cho confidence 40 và hai nguồn cho 60. Tin tức MST và VSEC không góp vào Indicator gộp, vì hồ sơ nguồn của hai connector chỉ cho phép xuất observable ở trạng thái chưa xác minh. IOC thuộc allowlist mặc định bị bỏ trước khi xuất.
+
+~~~powershell
+$env:PYTHONPATH = "core"
+python -m connectors.scheduler.run --state-dir data/scheduler-demo
+python -m connectors.scheduler.run --live --only feodo --only certfr --state-dir data/scheduler
+~~~
+
+*Đoạn mã 4.5 — Chạy bộ lập lịch trên fixture (dòng 2) và chạy live hai feed IOC (dòng 3).*
+
+Trên nhánh chính, phần này có 22 ca kiểm gộp liên nguồn, 24 ca kiểm bộ lập lịch, 8 ca cho Feodo Tracker và 6 ca cho CERT-FR, đều chạy ngoại tuyến trên fixture giả lập. Một ca kiểm ba nguồn giả báo cùng một tên miền viết theo ba cách (chữ hoa có dấu chấm cuối, dạng defang và dạng chuẩn) và khẳng định kết quả là một Indicator với ba tham chiếu nguồn.
+
+Ngày 19/12/2026, hai feed IOC được chạy live một lần qua bộ lập lịch [E6]. Feodo Tracker trả 5 IP hợp lệ, không bản ghi nào bị loại. CERT-FR trả 10 sự kiện với 1.005 thuộc tính, trong đó 791 IOC hợp lệ và 214 thuộc tính bị loại (loại thuộc tính không hỗ trợ, email, URL chứa thông tin đăng nhập, IP nội bộ hoặc giá trị hỏng); theo loại có 292 domain, 149 MD5, 135 IPv4, 91 SHA-256, 87 SHA-1 và 37 URL. Bước gộp nhận 796 bản ghi và tạo 790 Indicator, tỉ lệ 1,008; hai nguồn chưa trùng IOC nào, 6 bản ghi trùng nằm giữa các sự kiện của CERT-FR. Bundle kết quả hợp lệ STIX 2.1 theo stix2-validator ở chế độ kiểm tham chiếu, 0 lỗi. Dữ liệu live chỉ lưu ngoài kho mã.
+
+Dữ liệu của hai feed này đã cũ: các sự kiện CERT-FR có ngày từ 2020 đến 2024, và lần sửa đổi gần nhất của tệp Feodo là 30/06/2026. Với hệ số suy giảm của F04, lần mô phỏng đồng bộ và xuất trên dữ liệu này cho mọi IOC điểm dưới ngưỡng xuất 20 [E6], nên blocklist và TAXII sẽ trống nếu chỉ dùng hai nguồn này. Đây là hành vi đúng của cơ chế suy giảm, vì IOC cũ không nên bị chặn, nhưng cho thấy hệ thống cần thêm nguồn cập nhật hằng ngày. Luồng đầu-cuối trên lab gồm đẩy bundle vào OpenCTI, đồng bộ ảnh chụp cho F07 và kiểm nhập lặp được bổ sung sau [CHỜ B42].
 
 ## 4.4. Thành phần 2 — Extractor từ báo cáo an toàn thông tin (X01)
 
@@ -179,11 +241,11 @@ assert draft["status"] == "pending"
 assert draft["model"] == "regex-C1"
 ~~~
 
-*Đoạn mã 4.5 — Sinh bản nháp C1 ngoại tuyến, không gọi mô hình.*
+*Đoạn mã 4.6 — Sinh bản nháp C1 ngoại tuyến, không gọi mô hình.*
 
 ### 4.4.2. Đối chiếu bằng chứng và chống chèn lệnh
 
-Prompt injection là việc nội dung báo cáo chứa câu nhằm điều khiển mô hình thay vì cung cấp dữ liệu. injection.py quét theo đoạn các mẫu tiếng Việt/Anh, chú thích HTML và ký tự zero-width; wrap_as_data đóng khung báo cáo như dữ liệu không tin cậy. Không phát hiện mẫu không đồng nghĩa an toàn. Đây là lớp cảnh báo theo quy tắc, không phải chứng minh chống mọi cách chèn lệnh.
+Prompt injection là việc nội dung báo cáo chứa câu nhằm điều khiển mô hình thay vì cung cấp dữ liệu. injection.py quét theo đoạn các mẫu tiếng Việt/Anh, chú thích HTML và ký tự zero-width; wrap_as_data đóng khung báo cáo như dữ liệu không tin cậy. Không phát hiện mẫu không đồng nghĩa an toàn. Đây là lớp cảnh báo theo quy tắc, không phải chứng minh chống mọi cách chèn lệnh. Phép đo ở mục 4.11.4 cho thấy bộ quét trên nhánh chính bỏ sót chữ ẩn bằng CSS (chữ trắng, cỡ chữ 0). Bản vá bổ sung luật nhận dạng kiểu chữ ẩn này và cách ly IOC chỉ xuất hiện trong đoạn bị gắn cờ, chờ người duyệt bật lại; bản vá đang nằm ở nhánh đánh giá, chưa gộp vào nhánh chính [CẬP NHẬT SAU B44R1].
 
 grounding.py và evidence.py kiểm ứng viên phải chuẩn hóa được, loại khai báo phải khớp, quote phải có trong chính văn bản và chứa đúng IOC. Span là cặp chỉ số Unicode code point bắt đầu/kết thúc (kết thúc không bao gồm), không phải chỉ số byte. IOC không hợp lệ hoặc thiếu bằng chứng có keep=false, trạng thái giải thích; IOC thuộc allowlist cũng bị loại khỏi tập đủ điều kiện. Khử trùng lặp ưu tiên ứng viên có span. Bằng chứng trùng chuỗi chỉ xác nhận sự xuất hiện, không chứng minh vai trò của IOC hoặc hành vi tấn công thật.
 
@@ -198,7 +260,7 @@ else:
     item.extra["span"] = span
 ~~~
 
-*Đoạn mã 4.6 — Đối chiếu IOC với nguồn thay vì tin trực tiếp đầu ra mô hình.*
+*Đoạn mã 4.7 — Đối chiếu IOC với nguồn thay vì tin trực tiếp đầu ra mô hình.*
 
 ### 4.4.3. Adapter mô hình và bốn cấu hình thực nghiệm
 
@@ -206,12 +268,12 @@ LLM (Large Language Model — mô hình ngôn ngữ lớn) dự kiến giúp đ�
 
 | Cấu hình | Hiện thực ngoại tuyến | Phạm vi đánh giá |
 |---|---|---|
-| C1 | Regex từ core | Baseline IOC; không đánh giá TTP. |
+| C1 | Regex từ core; nhận thêm mã ATT&CK viết sẵn trong văn bản | Baseline IOC; TTP chỉ khi bài ghi sẵn mã kỹ thuật, không tra catalog. |
 | C2 | LLM giả lập, giữ raw prediction | Chấm ứng viên thô; không đủ điều kiện draft vận hành. |
 | C3 | Hợp nhất ứng viên LLM giả lập và regex rồi grounding/allowlist | Chấm IOC keep=true; giữ audit ứng viên bị loại; không phải điểm model-only. |
 | C4 | C3 + truy hồi ATT&CK trước generate với query do caller cung cấp | Kiểm hợp đồng context, provenance và audit TTP; chưa đo RAG ngữ nghĩa. |
 
-*Bảng 4.4 — Các cấu hình X01 đã có mã đánh giá ngoại tuyến.*
+*Bảng 4.6 — Các cấu hình X01 đã có mã đánh giá ngoại tuyến.*
 
 Catalog ATT&CK (cơ sở tri thức các kỹ thuật tấn công) có loader kiểm STIX snapshot, pin phiên bản/hash, phân biệt revoked/deprecated. Hồ sơ ghi đã kiểm Enterprise v20.1 chính thức ngoại tuyến; không suy ra OpenCTI đã nạp catalog. attack_retrieval.py dùng lexical retrieval: chuẩn hóa và tách token, tính tỷ lệ token query giao với token ID/tên/mô tả/parent của kỹ thuật đang hoạt động. Mặc định top_k=5, ngân sách context 4.096 byte, đồng điểm xếp theo mã ATT&CK. Đây là mức khớp từ khóa, không phải độ tin cậy ngữ nghĩa.
 
@@ -220,7 +282,7 @@ overlap = query_tokens.intersection(_tokens(search_view))
 score = len(overlap) / len(query_tokens)
 ~~~
 
-*Đoạn mã 4.7 — Điểm truy hồi từ khóa, trích attack_retrieval.py.*
+*Đoạn mã 4.8 — Điểm truy hồi từ khóa, trích attack_retrieval.py.*
 
 RAG (Retrieval-Augmented Generation — bổ sung tri thức truy hồi trước sinh câu trả lời) ở C4 mới chứng minh đường truyền context riêng với provider giả lập. ttp_audit.py đối chiếu source hash, quote/span và mã trong catalog; kỹ thuật vẫn semantic_status=unverified, không đủ điều kiện draft vận hành. Không coi mã ATT&CK hợp lệ là bằng chứng kỹ thuật đã thực sự xảy ra. Không đưa TTP/malware/actor chưa kiểm vào pipeline approve IOC.
 
@@ -240,11 +302,11 @@ Các chỉ số được hiện thực trong evaluate.py:
 
 TP là số dự đoán đúng; FP là dự đoán không có trong nhãn mục tiêu; FN là nhãn mục tiêu bị bỏ sót. Reporter đọc artifact JSON, kiểm cohort (tập thí nghiệm có cùng dữ liệu/cấu hình), tạo Markdown deterministic; hash dataset, fixture, source, cấu hình và phiên bản Git giúp tái lập. C2/C3 schema 1.0, tùy audit 1.1; C4 schema 1.2 ghi provenance context, không lưu raw query/context. Validator gold_pilot.py kiểm điều kiện sẵn sàng của pilot năm record, quyền raw, annotation, evidence và kỹ thuật active; hồ sơ hiện chỉ là mẫu tổng hợp, chưa có hai người gán nhãn thật hay hòa giải bất đồng.
 
-Tại mốc viết, có mã tính P/R/F1 và bộ kiểm smoke; không có log metric corpus thật. Không công bố giá trị P/R/F1 suy diễn từ số test hoặc tự đặt. Nếu đưa số smoke vào báo cáo cuối, phải đính kèm artifact có hash và nhãn GIẢ LẬP riêng.
+Trên nền evaluator này, bộ máy đánh giá chương 4 (extractor/eval/chapter4.py) tạo bằng một lệnh đủ các bảng Markdown/CSV, biểu đồ cột F1 dạng SVG và nhật ký tái lập run_log.json [E11]. Nhật ký ghi commit và trạng thái cây mã, lệnh đã chạy, phiên bản Python, sha256 của bộ dữ liệu, toàn văn và sha256 của prompt, tên model và địa chỉ máy chủ (không ghi khóa), nhiệt độ 0 và seed cố định. Bộ máy bổ sung P/R/F1 theo từng loại IOC, trung bình micro và macro, tỉ lệ IOC bịa, thời gian và số token mỗi báo cáo; số token lấy từ trường usage do máy chủ trả về, không ước lượng. Khi chưa cấu hình LLM, C2–C4 được ghi "không khả dụng" thay vì sinh số. Bảng kết quả tự gắn nhãn GIẢ LẬP khi bộ dữ liệu là tổng hợp hoặc khi chạy bằng model giả lập.
+
+Lần chạy kiểm bộ máy trên synthetic-smoke (6 văn bản tổng hợp) cho C1 IOC Precision 0,700, Recall 0,875, F1 micro 0,778 (TP 7, FP 3, FN 1), khớp với evaluator cũ; đây là số GIẢ LẬP, chỉ chứng minh bộ máy tính đúng, không phải kết quả đánh giá (artifact extractor/eval/results/2026-12-19-synthetic-smoke/summary.md). Các số chạy trên dữ liệu thật được trình bày tại mục 4.11.
 
 [HÌNH: Hình 4.7 — Ví dụ báo cáo evaluator synthetic-smoke, bảng TP/FP/FN và metric có nhãn dữ liệu giả lập; chụp từ artifact tái lập.]
-
-Kết quả trên bộ dữ liệu và LLM thật được trình bày tại mục 4.11.
 
 ## 4.5. Kho bản nháp và xuất STIX có kiểm soát (W05/X01)
 
@@ -267,7 +329,7 @@ SET review_status = ?, review_version = review_version + 1,
 WHERE id = ? AND review_status = 'pending' AND review_version = ?
 ~~~
 
-*Đoạn mã 4.8 — Kiểm soát đồng thời bằng optimistic version, không ghi đè quyết định cũ.*
+*Đoạn mã 4.9 — Kiểm soát đồng thời bằng optimistic version, không ghi đè quyết định cũ.*
 
 Audit giữ actor, trạng thái/version trước và sau, thời điểm, lý do và final selection/hash. Với xung đột hoặc kết quả ghi chưa rõ, frontend tải lại bằng GET; không tự gửi lại mutation. approved chỉ có nghĩa duyệt cục bộ.
 
@@ -286,17 +348,19 @@ Bundle deterministic, xuất tệp mới bằng cơ chế no-clobber từ temp/h
 
 ### 4.6.1. Giao diện và hợp đồng HTTP
 
-Portal Next.js sử dụng App Router, React component và TypeScript. DataSource/HTTP adapter trong portal/web/data tách view khỏi nguồn dữ liệu. Route mẫu /mau không gọi API ghi; route nghiệp vụ dùng same-origin (cùng nguồn web) với parser hợp đồng chặt và không âm thầm fallback sang fixture khi lỗi. Có tài nguyên ngôn ngữ vi/en. Trang gốc chuyển hướng về /duyet. Màn tổng quan W01 (/tong-quan) đã có ở mức lát cắt nhưng chưa có biểu đồ IOC theo thời gian hay heatmap ATT&CK như thiết kế ở Chương 3.
+Portal Next.js sử dụng App Router, React component và TypeScript. DataSource/HTTP adapter trong portal/web/data tách view khỏi nguồn dữ liệu. Route mẫu /mau không gọi API ghi; route nghiệp vụ dùng same-origin (cùng nguồn web) với parser hợp đồng chặt và không âm thầm fallback sang fixture khi lỗi. Có tài nguyên ngôn ngữ vi/en. Trang gốc chuyển hướng về /duyet. Màn tổng quan W01 (/tong-quan) tập trung vào CVE và việc cần chú ý; xu hướng IOC theo thời gian, mã độc, nhóm tấn công và heatmap ATT&CK như thiết kế ở Chương 3 nằm ở màn bảng điều khiển F06 (/bang-dieu-khien, mục 4.6.6).
 
 | Trang | Chức năng đã có | Trạng thái |
 |---|---|---|
-| /tong-quan, /tong-quan/mau | Bốn KPI, ứng viên cần chú ý, CVE ưu tiên, IOC khớp tài sản, tình trạng nguồn | Chỉ đọc GET /api/cves; thiếu xu hướng IOC và top ATT&CK. |
-| /tra-cuu, /tra-cuu/mau | Tra một IOC, nguồn, điểm, TLP, tài sản liên quan; mẫu tách riêng | API và browser cục bộ với fixture. |
+| /tong-quan, /tong-quan/mau | Bốn KPI, ứng viên cần chú ý, CVE ưu tiên, IOC khớp tài sản, tình trạng nguồn | Chỉ đọc GET /api/cves. |
+| /bang-dieu-khien, /bang-dieu-khien/mau | KPI IOC, dòng thời gian 30 ngày, IOC theo loại và nguồn, heatmap ATT&CK, mã độc, nhóm tấn công, CVE ưu tiên | Đọc GET /api/dashboard; mẫu dùng dữ liệu giả lập. |
+| /tra-cuu, /tra-cuu/mau | Tra một IOC, nguồn, điểm, TLP, tài sản liên quan; khối Làm giàu theo yêu cầu; mẫu tách riêng | API và browser cục bộ với fixture. |
 | /tai-san, /tai-san/mau | CRUD domain/CIDR và công nghệ vendor/product/version | Cục bộ; phiên bản, audit và xung đột; có xuất CSV gộp ba nhóm (UTF-8 BOM, chống chèn công thức); keyword còn thiếu. |
 | /lo-hong, /lo-hong/mau | CVE liên quan công nghệ, xếp ưu tiên, filter KEV, phân trang, chi tiết/tóm tắt, panel trạng thái | Fixture tổng hợp hoặc ảnh chụp KEV/NVD thật; S2 mới có backend. |
 | /duyet, /duyet/mau | Hàng pending, evidence, chỉnh tập lựa chọn, lưu và quyết định | Tích hợp API v1 cục bộ; mẫu không xác thực/không ghi dữ liệu vận hành. |
+| /xuat-du-lieu | Ngưỡng điểm, tải blocklist TXT/CSV, luật Suricata/Sigma; hướng dẫn kết nối TAXII 2.1 | Gọi API xuất của F07 (mục 4.6.7). |
 
-*Bảng 4.5 — Năm màn nghiệp vụ đã có mã; dữ liệu nghiệp vụ giả lập, trừ ảnh chụp CVE thật ở /lo-hong.*
+*Bảng 4.7 — Bảy màn nghiệp vụ đã có mã; dữ liệu nghiệp vụ giả lập, trừ ảnh chụp CVE thật ở /lo-hong.*
 
 ### 4.6.2. Xác thực và phân quyền phía backend
 
@@ -307,7 +371,7 @@ roles = self._settings.roles_by_subject.get(subject, frozenset())
 return Principal(subject=subject, roles=roles)
 ~~~
 
-*Đoạn mã 4.9 — Ánh xạ quyền sau xác thực từ cấu hình server, trích auth.py.*
+*Đoạn mã 4.10 — Ánh xạ quyền sau xác thực từ cấu hình server, trích auth.py.*
 
 Settings production yêu cầu issuer HTTPS, JWKS cùng origin, audience, portal origin, map role và đường dẫn DB phù hợp. Harness dùng JWT RSA và vai trò tổng hợp, không có dev user mặc định. Kết quả thử không chứng minh Cloudflare Access, JWKS, HTTPS hay danh tính production đã được cấu hình thật.
 
@@ -315,7 +379,13 @@ Settings production yêu cầu issuer HTTPS, JWKS cùng origin, audience, portal
 
 Frontend gọi GET /api/ioc?value=... cùng origin. LookupService chuẩn hóa, đối chiếu snapshot tài sản và allowlist; khi chưa thuộc ngoại lệ mới gọi IocLookupPort. API giới hạn chuỗi đầu vào, loại IP không công khai, lọc TLP cả record và facts con, loại nguồn trùng, tính điểm chỉ từ facts nhìn thấy; lỗi adapter thành unavailable. Không tìm thấy (not_found) nghĩa là không có thông tin trong phạm vi hiện có, không phải chứng nhận an toàn. Fixture port là dữ liệu tổng hợp, không phải adapter OpenCTI.
 
-[HÌNH: Hình 4.10 — /tra-cuu ở ba trạng thái found, allowlisted, not_found và trường hợp lỗi nguồn; ghi rõ dữ liệu tổng hợp, không hiển thị token.]
+Dưới kết quả tra cứu có khối Làm giàu, gọi GET /api/ioc/enrichment, tức hàm lookup_enriched của F03 (mục 4.2.3). Khối chỉ gọi khi người dùng bấm "Làm giàu ngay", vì mỗi lần gọi tốn hạn mức API của nhà cung cấp. Vai IT, analyst và admin dùng được; vai lãnh đạo bị từ chối (HTTP 403). Máy chủ chưa cấu hình tệp cache làm giàu, thiếu khóa API hoặc chưa bật cờ gọi mạng thật thì khối hiện "chưa bật" thay vì báo lỗi. Khi provider bị chặn vì TLP, thông báo không nêu mức TLP cụ thể để không lộ thêm thông tin cho vai bị giới hạn. Khối hiển thị điểm gốc và điểm sau khi tính thêm xác nhận từ làm giàu, kèm tên provider đã xác nhận (Hình 4.10).
+
+![Hình 4.10 — Trang /tra-cuu/mau tra một URL dạng defang, kết quả có điểm và nguồn, khối Làm giàu sau khi bấm "Làm giàu ngay"; dữ liệu giả lập](hinh/tra-cuu-lam-giau-mau.png)
+
+*Hình 4.10 — Tra cứu IOC và khối Làm giàu trên trang mẫu /tra-cuu/mau; dữ liệu giả lập, không gọi mạng.*
+
+[HÌNH: Hình 4.10 (bổ sung) — /tra-cuu ở các trạng thái allowlisted, not_found và lỗi nguồn; ghi rõ dữ liệu tổng hợp, không hiển thị token.]
 
 ### 4.6.4. W04 — Quản lý tài sản
 
@@ -331,18 +401,63 @@ CVE là mã định danh lỗ hổng công khai. KEV là danh mục lỗ hổng 
 
 cves.py dùng FixtureCveReadPort, snapshot Technology và đối chiếu chính xác vendor/product sau casefold. Trường version_assessment=not_performed nói rõ chưa đánh giá phiên bản bị ảnh hưởng. Xếp hạng KEV trước, EPSS giảm dần, CVSS giảm dần, ngày công bố mới trước, cuối cùng mã CVE; giá trị thiếu xếp sau giá trị có dữ liệu. Cursor gắn snapshot/context, nếu nguồn thay đổi trả xung đột thay vì phân trang sai. Ngoài cổng fixture, provider imported đọc ảnh chụp JSON do CLI portal_api.feeds.import_cves tạo từ CISA KEV và NVD API 2.0 (mục 4.9.2); mặc định vẫn là dữ liệu tổng hợp, chế độ imported bật bằng biến môi trường.
 
-cves_status.py lưu trạng thái/note/history theo quan hệ CVE–technology, có version, context dataset và audit; GET chỉ đọc, PUT dùng BEGIN IMMEDIATE. W03-S1 có panel cục bộ với phục hồi GET-only. W03-S2 cves_status_view.py bổ sung GET /api/cves/status-view opt-in, lọc trạng thái trước phân trang, tổng hợp actionable/quá hạn theo ngày UTC, đọc technology/status trong cùng transaction SQLite và projection riêng cho leader. Chỉ backend S2 đã có nghiệm thu API cục bộ; frontend/gateway/browser S2 chưa triển khai/tích hợp theo [20].
+cves_status.py lưu trạng thái/note/history theo quan hệ CVE–technology, có version, context dataset và audit; GET chỉ đọc, PUT dùng BEGIN IMMEDIATE. W03-S1 có panel cục bộ với phục hồi GET-only. W03-S2 cves_status_view.py bổ sung GET /api/cves/status-view opt-in, lọc trạng thái trước phân trang, tổng hợp actionable/quá hạn theo ngày UTC, đọc technology/status trong cùng transaction SQLite và projection riêng cho leader. Chỉ backend S2 đã có nghiệm thu API cục bộ; frontend/gateway/browser S2 chưa triển khai/tích hợp theo [E7].
 
 [HÌNH: Hình 4.12 — /lo-hong với KEV, điểm EPSS/CVSS, chi tiết công nghệ và cảnh báo chưa đánh giá phiên bản; fixture tổng hợp.]
 [HÌNH: Hình 4.13 — Panel trạng thái CVE–technology và lịch sử thay đổi cục bộ; không chú thích trạng thái là bằng chứng đã vá.]
 
-Các phần còn thiếu của W01 (xu hướng IOC, top ATT&CK), frontend W03-S2, tra cứu theo lô và làm giàu IOC trong W02 [CHỜ B37] được tổng hợp tại mục 4.12.
+### 4.6.6. F06 — Bảng điều khiển
+
+Bảng điều khiển (/bang-dieu-khien) là trang tóm tắt cho analyst, nhân viên IT và lãnh đạo. API GET /api/dashboard trong portal_api/dashboard.py đọc ảnh chụp IOC dùng chung với F07 (mục 4.6.7) và read model CVE của W03. Mỗi IOC được đưa qua đúng LookupService của W02 với vai trò của người đang đăng nhập, nên dashboard áp cùng quy tắc TLP, allowlist và tài sản như trang tra cứu: vai IT và lãnh đạo không thấy, và cũng không đếm được, IOC TLP:AMBER hay TLP:RED. Kết quả gồm tổng số IOC được xem, số IOC mức cao (điểm F04 từ 70), số IOC mới trong 24 giờ, số IOC theo loại và theo nguồn, dòng thời gian 30 ngày theo giờ Việt Nam, năm mã độc và năm nhóm tấn công nổi bật, số IOC theo kỹ thuật ATT&CK xếp theo chiến thuật, và năm CVE ưu tiên. Khối nào hỏng nguồn thì chỉ khối đó trả null. Kết quả được nhớ tạm theo mức TLP và tự tính lại khi ảnh chụp thay đổi. Bốn vai IT, analyst, admin và lãnh đạo được xem; vai máy dùng để kéo dữ liệu xuất không được vào.
+
+Giao diện phân biệt các trạng thái đang tải, lỗi kèm nút làm mới, khối thiếu nguồn và ảnh chụp rỗng; khối thiếu nguồn ghi rõ "trống không có nghĩa là an toàn". Biểu đồ vẽ bằng SVG và CSS, không thêm thư viện; mỗi biểu đồ có aria-label và bảng ẩn cho trình đọc màn hình. Trang có bản tiếng Việt và tiếng Anh (Hình 4.14).
+
+![Hình 4.14 — Trang /bang-dieu-khien/mau với bốn KPI, IOC mới theo ngày, IOC theo loại, heatmap ATT&CK, mã độc, nhóm tấn công, IOC theo nguồn, lỗ hổng ưu tiên và tình trạng nguồn; dữ liệu giả lập](hinh/bang-dieu-khien-mau.png)
+
+*Hình 4.14 — Bảng điều khiển F06 trên trang mẫu; dữ liệu giả lập, không phải tình hình thật.*
+
+Giới hạn hiện tại: mỗi kỹ thuật ATT&CK chỉ được xếp vào một chiến thuật chính theo bảng cố định trong mã, chưa đọc từ dữ liệu MITRE; heatmap hiển thị mã kỹ thuật, chưa có tên tiếng Việt. Ảnh chụp do job đồng bộ từ OpenCTI ghi ra chưa có trường liên kết tới mã độc, nhóm tấn công và kỹ thuật, nên ba khối này sẽ trống trên dữ liệu thật cho tới khi job đồng bộ bổ sung trường đó [CHỜ B42]. Dashboard phân tích bên trong OpenCTI theo đặc tả F06 chưa được cấu hình.
+
+### 4.6.7. F07 — Xuất dữ liệu cho thiết bị phòng thủ
+
+F07 cho phép firewall, IDS và SIEM lấy IOC đã chấm điểm theo ba đường: blocklist TXT/CSV, luật Suricata/Sigma và TAXII 2.1 chỉ đọc. Mã nằm ở portal_api/export.py (bộ lọc và dựng định dạng) và portal_api/export_api.py (route). Mọi định dạng dùng chung một bộ lọc (select_iocs) với ba điều kiện [E9]:
+
+1. TLP: chỉ TLP:CLEAR và TLP:GREEN. Mỗi IOC đi qua LookupService của W02 với vai IT, nên bản ghi AMBER/RED bị loại và nguồn AMBER/RED không được cộng vào điểm. Không có tham số nào nới được phạm vi TLP.
+2. Allowlist: luôn áp allowlist mặc định và tài sản W04 của chính doanh nghiệp; IOC trùng tài sản không bao giờ được xuất. Kho tài sản lỗi thì trả HTTP 503 thay vì xuất danh sách thiếu kiểm.
+3. Điểm: tính bằng cùng công thức F04 của trang tra cứu; ngưỡng mặc định 60, người gọi có thể đổi trong khoảng 20–100; cấu hình máy chủ ngoài khoảng này làm ứng dụng từ chối khởi động. Suy giảm được tính theo thời điểm tạo ảnh chụp.
+
+| Đường xuất | Route | Nội dung |
+|---|---|---|
+| Blocklist TXT | /api/export/blocklist.txt?type=ipv4\|domain\|url\|hash | Mỗi dòng một giá trị, sắp theo giá trị; header X-Generated-At cho biết thời điểm ảnh chụp |
+| Blocklist CSV | /api/export/blocklist.csv | Cột type, value, score, tlp, first_seen, last_seen, sources; ô bắt đầu bằng = + − @ được thêm dấu nháy để chống chèn công thức |
+| Luật Suricata | /api/export/suricata.rules | IPv4, domain (khớp cả tên miền con) và URL HTTP; sid trong dải riêng 1.600.000–1.699.999; msg ghi loại, giá trị, điểm và nguồn |
+| Luật Sigma | /api/export/sigma.yml | Tối đa ba luật cho truy vấn DNS, proxy và hash tiến trình; id UUIDv5 cố định |
+| TAXII 2.1 | /taxii2/ → api root → collections → objects | Một collection chỉ đọc; Indicator STIX 2.1 có ID UUIDv5 ổn định; hỗ trợ added_after, limit (tối đa 1.000), next, match[type] |
+
+*Bảng 4.8 — Các đường xuất của F07 [E9].*
+
+Mọi route bắt buộc JWT Cloudflare Access với vai IT, analyst hoặc admin, và mỗi lần xuất ghi một bản ghi vào nhật ký chuỗi băm F22 kèm loại, ngưỡng và số IOC. Nếu không ghi được nhật ký thì không trả dữ liệu (fail-closed), theo quyết định của nhóm. Nhóm chọn tự viết TAXII trong portal thay vì dùng TAXII sẵn có của OpenCTI, vì TAXII của OpenCTI không áp được allowlist và tài sản của doanh nghiệp. Trang /xuat-du-lieu cho người dùng chọn ngưỡng điểm, tải bốn loại tệp và xem thông số kết nối TAXII cùng hướng dẫn cấu hình SIEM, firewall (Hình 4.15).
+
+~~~text
+alert dns $HOME_NET any -> any any (msg:"PHONGHOA F07 domain evil.example score=73 src=Synthetic Alpha,Synthetic Beta,Synthetic Gamma"; dns.query; dotprefix; content:".evil.example"; nocase; endswith; sid:1600000; rev:1;)
+alert ip $HOME_NET any <> 45.137.21.9 any (msg:"PHONGHOA F07 ipv4 45.137.21.9 score=64 src=Synthetic Alpha,Synthetic Beta"; sid:1600003; rev:1;)
+~~~
+
+*Đoạn mã 4.11 — Hai luật Suricata do F07 sinh từ fixture giả lập (portal_api/tests/fixtures/f07-export-snapshot.json).*
+
+![Hình 4.15 — Trang /xuat-du-lieu với ô ngưỡng điểm, các nút tải TXT/CSV/Suricata/Sigma, bảng thông số TAXII 2.1 và hướng dẫn cho firewall; chạy cục bộ](hinh/xuat-du-lieu.png)
+
+*Hình 4.15 — Trang xuất dữ liệu F07, chạy trên máy phát triển với dữ liệu giả lập.*
+
+Đo trên máy phát triển với 100.000 IOC giả lập, lần lọc đầu mất khoảng 10 giây; các lần sau dùng bộ nhớ đệm nên blocklist TXT trả trong khoảng 0,03 giây và mỗi trang TAXII 1.000 object khoảng 1 giây [E9]. Đây là phép đo một lần, chưa phải phép đo hiệu năng có lặp lại. Các giới hạn còn lại: TAXII chưa có manifest, versions và lấy object theo ID; IOC bị hạ điểm dưới ngưỡng không có bản thu hồi trên TAXII nên client cần kéo lại toàn bộ định kỳ; luật Suricata và Sigma mới được kiểm bằng bộ phân tích cú pháp tối thiểu trong test, chưa chạy suricata -T hay sigma check trên máy Ubuntu [CHỜ NHÓM]. Ảnh chụp đầu vào do job đồng bộ từ OpenCTI ghi ra và cách cấp danh tính máy cho firewall, SIEM được bổ sung cùng luồng đầu-cuối trên lab [CHỜ B42].
+
+Các phần còn thiếu của portal (frontend W03-S2, tra cứu theo lô) được tổng hợp tại mục 4.12.
 
 ## 4.7. Thành phần 3 — Trợ lý qua MCP và Telegram
 
 ### 4.7.1. Máy chủ MCP chỉ đọc
 
-mcp-server/phonghoa_mcp hiện thực máy chủ MCP (Model Context Protocol — giao thức kết nối trợ lý AI với công cụ) bằng SDK Python chính thức mcp (FastMCP), giao tiếp qua stdio. Máy chủ công bố tám công cụ chỉ đọc (Bảng 4.6). Mặc định nguồn dữ liệu là fixture giả lập đóng gói cùng mã; chế độ opencti đọc OpenCTI bằng pycti với token dịch vụ chỉ đọc và có thể đọc thêm portal API, nhưng chưa được nghiệm thu trên máy chủ thật. Máy chủ không tải URL, không gửi IOC ra Internet, không dùng LLM và không có công cụ ghi, xóa, chặn, duyệt hay tạo đề xuất.
+mcp-server/phonghoa_mcp hiện thực máy chủ MCP (Model Context Protocol — giao thức kết nối trợ lý AI với công cụ) bằng SDK Python chính thức mcp (FastMCP), giao tiếp qua stdio. Máy chủ công bố tám công cụ chỉ đọc (Bảng 4.9). Mặc định nguồn dữ liệu là fixture giả lập đóng gói cùng mã; chế độ opencti đọc OpenCTI bằng pycti với token dịch vụ chỉ đọc và có thể đọc thêm portal API, nhưng chưa được nghiệm thu trên máy chủ thật. Máy chủ không tải URL, không gửi IOC ra Internet, không dùng LLM và không có công cụ ghi, xóa, chặn, duyệt hay tạo đề xuất.
 
 | Công cụ | Chức năng |
 |---|---|
@@ -355,13 +470,13 @@ mcp-server/phonghoa_mcp hiện thực máy chủ MCP (Model Context Protocol —
 | weekly_brief | Tổng hợp sự kiện, bản nháp và KEV trong 7 ngày. |
 | events_since | Sự kiện sau một mốc thời gian ISO 8601. |
 
-*Bảng 4.6 — Tám công cụ của máy chủ MCP.*
+*Bảng 4.9 — Tám công cụ của máy chủ MCP.*
 
 Mỗi phản hồi là JSON đặt trong thẻ dữ liệu, có trường data_mode phân biệt fixture/opencti và trạng thái invalid_input hoặc unavailable khi đầu vào sai hay nguồn lỗi, thay vì trả dữ liệu giả. Máy chủ chỉ trả bản ghi TLP:CLEAR/GREEN, loại bản ghi thiếu nhãn hoặc mang nhãn hạn chế. Lớp bao dữ liệu giúp tách nội dung báo cáo khỏi chỉ thị nhưng không bảo đảm LLM miễn nhiễm prompt injection. Chế độ opencti chưa có luồng sự kiện, nên events_since và weekly_brief báo unavailable trong chế độ này.
 
 ### 4.7.2. Bot Telegram và đề xuất cục bộ
 
-mcp-server/hermes_bot là bot Telegram viết bằng python-telegram-bot, gọi máy chủ MCP qua stdio trong một tiến trình riêng. Bot là chương trình Python độc lập, chưa phải tích hợp với Hermes Agent [32], chưa dùng LLM, chưa có lịch gửi bản tin buổi sáng và chỉ đọc dữ liệu fixture. Mỗi lệnh gọi một công cụ cố định với thời gian chờ 25 giây; bot không diễn giải ngôn ngữ tự nhiên.
+mcp-server/hermes_bot là bot Telegram viết bằng python-telegram-bot, gọi máy chủ MCP qua stdio trong một tiến trình riêng. Bot là chương trình Python độc lập, chưa phải tích hợp với Hermes Agent [24], chưa dùng LLM, chưa có lịch gửi bản tin buổi sáng và chỉ đọc dữ liệu fixture. Mỗi lệnh gọi một công cụ cố định với thời gian chờ 25 giây; bot không diễn giải ngôn ngữ tự nhiên.
 
 | Lệnh | Kết quả |
 |---|---|
@@ -371,19 +486,19 @@ mcp-server/hermes_bot là bot Telegram viết bằng python-telegram-bot, gọi 
 | /tomtat, /tomtat tuan | Tổng quan hoặc tóm tắt tuần. |
 | /dexuat chan &lt;IOC&gt; [lý do]; /dexuat nhap &lt;URL&gt; | Tạo đề xuất cục bộ chờ duyệt; không chặn, không tải URL, không tạo bản nháp W05. |
 
-*Bảng 4.7 — Lệnh của bot Telegram.*
+*Bảng 4.10 — Lệnh của bot Telegram.*
 
 Bot chỉ chạy khi có danh sách chat ID và user ID được phép; quyền duyệt đề xuất thuộc một danh sách reviewer riêng. Nút Duyệt/Từ chối cập nhật SQLite có điều kiện theo ID đề xuất, chat gốc và trạng thái pending để chống nhấn lặp; trạng thái approved chỉ ghi nhận quyết định, không có tác vụ nền thực thi đề xuất. Bot hiển thị văn bản thuần, tắt xem trước liên kết, defang IOC và không gửi dữ liệu tới LLM. Allowlist kiểm người gửi nhưng không ngăn thành viên khác trong nhóm chat nhìn thấy nội dung, vì vậy chỉ nên dùng nhóm kín đã kiểm thành viên và phạm vi TLP.
 
 Test của mcp-server dùng fixture và mock, có kiểm bắt tay MCP qua stdio thật trong tiến trình con và tạo đối tượng Update từ payload Telegram tổng hợp; không gọi mạng Telegram, LLM hay OpenCTI. Chưa kiểm polling thật, thành viên nhóm thật hay luồng tới W05.
 
-[HÌNH: Hình 4.14 — Bot Telegram trả lời /ioc và /dexuat chan với dữ liệu fixture, có nút Duyệt/Từ chối; chụp từ bot thử nghiệm của nhóm, che chat ID và token.]
+[HÌNH: Hình 4.16 — Bot Telegram trả lời /ioc và /dexuat chan với dữ liệu fixture, có nút Duyệt/Từ chối; chụp từ bot thử nghiệm của nhóm, che chat ID và token.]
 
 [CHỜ NHÓM: chạy máy chủ MCP ở chế độ opencti với OpenCTI trên lab và token chỉ đọc, chạy bot với Telegram thật trong nhóm kín; ghi log và kết quả.]
 
 ## 4.8. Các lát cắt mở rộng F19–F22
 
-Các lát cắt dưới đây hiện thực phần MVP của đặc tả F19–F22 (mục 3.13), viết mới hoàn toàn và không dùng mã Enterprise của OpenCTI theo ADR 0018 [8], [17]. Tất cả mới được kiểm ngoại tuyến bằng fixture hoặc sender giả lập; đặc tả vẫn chờ nhóm duyệt. F18 là ma trận kế hoạch, chưa có mã.
+Các lát cắt dưới đây hiện thực phần MVP của đặc tả F19–F22 (mục 3.13), viết mới hoàn toàn và không dùng mã Enterprise của OpenCTI theo ADR 0018 [E3], [E4]. Tất cả mới được kiểm ngoại tuyến bằng fixture hoặc sender giả lập; đặc tả vẫn chờ nhóm duyệt. F18 là ma trận kế hoạch, chưa có mã; theo quyết định cắt phạm vi của nhóm, các mục còn lại của F18 ngoài F19–F22 chuyển sang hướng phát triển.
 
 | Lát cắt | Vị trí mã | Đã hiện thực | Chưa có |
 |---|---|---|---|
@@ -392,17 +507,17 @@ Các lát cắt dưới đây hiện thực phần MVP của đặc tả F19–F
 | F21 — Báo cáo và gửi | portal_api/reports*.py, dissemination.py, senders.py | Báo cáo lỗ hổng tuần HTML tiếng Việt từ read model W03; danh sách nhận email/Telegram; outbox xem trước, duyệt bởi người khác người tạo và khớp content_hash, rồi gửi một lần; audit | Giao diện portal, sender Telegram, PDF phía máy chủ, SMTP thật |
 | F22 — Nhật ký và PIR | portal_api/audit_log.py, pir.py, governance_api.py | SQLite chỉ ghi thêm, thời gian UTC, chuỗi băm và verify_chain; /api/audit và /api/audit/verify chỉ cho admin; CRUD hồ sơ PIR; tùy chọn GET /api/cves?pir=true | Gom audit W03/W04/W05, xuất CSV, giao diện, dùng PIR trong F19 |
 
-*Bảng 4.8 — Các lát cắt mở rộng đã có mã.*
+*Bảng 4.11 — Các lát cắt mở rộng đã có mã.*
 
-Theo nhật ký tiến độ, khi được bổ sung các lát cắt F20, F21 và F22 lần lượt có 34, 16 và 13 test ngoại tuyến mới [20]; playbook có 40 ca test trên nhánh chính. Tất cả nằm trong tổng số liệu ở mục 4.10.3.
+Theo nhật ký tiến độ, khi được bổ sung các lát cắt F20, F21 và F22 lần lượt có 34, 16 và 13 test ngoại tuyến mới [E7]; playbook có 40 ca test trên nhánh chính. Tất cả nằm trong tổng số liệu ở mục 4.10.3.
 
 ## 4.9. Triển khai OpenCTI và dữ liệu thật trên lab
 
 ### 4.9.1. OpenCTI với connector MITRE ATT&CK và CISA KEV
 
-Gói deploy/demo ghim OpenCTI bản phát hành thường 7.261124.0 cùng tám image theo digest [18]. Nhóm không dùng dòng LTS vì bản LTS đòi khóa bản quyền LTS riêng; lỗi kích hoạt đã xuất hiện khi chạy thử một bản LTS trên lab. Stack gồm lõi OpenCTI, worker, Redis, Elasticsearch, kho S3 và RabbitMQ, chạy bằng Docker Compose trong WSL Ubuntu 24.04; OpenCTI chỉ mở cổng trên địa chỉ loopback 127.0.0.1:8080.
+Gói deploy/demo ghim OpenCTI bản phát hành thường 7.261124.0 cùng tám image theo digest [E5]. Nhóm không dùng dòng LTS vì bản LTS đòi khóa bản quyền LTS riêng; lỗi kích hoạt đã xuất hiện khi chạy thử một bản LTS trên lab. Stack gồm lõi OpenCTI, worker, Redis, Elasticsearch, kho S3 và RabbitMQ, chạy bằng Docker Compose trong WSL Ubuntu 24.04; OpenCTI chỉ mở cổng trên địa chỉ loopback 127.0.0.1:8080.
 
-Lượt nạp đầu cho thấy connector MITRE bị cấu hình phạm vi đối tượng sai nên không tạo Attack-Pattern. Sau khi sửa phạm vi và đặt lại trạng thái riêng của connector MITRE, hàng đợi được xử lý hết. Ngày 27/11/2026, OpenCTI ghi nhận 1.532 Attack-Pattern, 189 Intrusion-Set và 1.805 Vulnerability từ connector CISA KEV [19]. Bộ smoke test của dự án (scripts/smoke_opencti.sh) kiểm tám mục và đạt cả tám, mã thoát 0 (Bảng 4.9).
+Lượt nạp đầu cho thấy connector MITRE bị cấu hình phạm vi đối tượng sai nên không tạo Attack-Pattern. Sau khi sửa phạm vi và đặt lại trạng thái riêng của connector MITRE, hàng đợi được xử lý hết. Ngày 27/11/2026, OpenCTI ghi nhận 1.532 Attack-Pattern, 189 Intrusion-Set và 1.805 Vulnerability từ connector CISA KEV [E6]. Bộ smoke test của dự án (scripts/smoke_opencti.sh) kiểm tám mục và đạt cả tám, mã thoát 0 (Bảng 4.12).
 
 | # | Mục kiểm | Kết quả |
 |---|---|---|
@@ -415,19 +530,19 @@ Lượt nạp đầu cho thấy connector MITRE bị cấu hình phạm vi đố
 | 7 | portal_api /api/cves trả HTTP 200 | Đạt, dữ liệu fixture tổng hợp |
 | 8 | Playbook dry-run sinh đúng 1 cảnh báo | Đạt, dữ liệu fixture |
 
-*Bảng 4.9 — Kết quả smoke test OpenCTI trên lab ngày 27/11/2026 [19].*
+*Bảng 4.12 — Kết quả smoke test OpenCTI trên lab ngày 27/11/2026 [E6].*
 
 Smoke test xác nhận stack khởi động được và có dữ liệu tri thức tham chiếu thật. Nó không chứng minh portal hay playbook đã đọc dữ liệu từ OpenCTI, và không thay cho đo hiệu năng hay độ ổn định nhiều ngày (mục 4.11.5).
 
-[HÌNH: Hình 4.15 — Giao diện OpenCTI trên lab với danh sách Attack-Pattern sau khi nạp MITRE ATT&CK và số Vulnerability từ KEV; che token và tài khoản.]
+[HÌNH: Hình 4.17 — Giao diện OpenCTI trên lab với danh sách Attack-Pattern sau khi nạp MITRE ATT&CK và số Vulnerability từ KEV; che token và tài khoản.]
 
 ### 4.9.2. Ảnh chụp CVE thật từ CISA KEV và NVD
 
 CLI portal_api.feeds.import_cves nạp toàn bộ danh mục CISA KEV và CVE từ NVD API 2.0 theo cửa sổ ngày công bố, có phân trang, giới hạn kích thước và thời gian, giãn cách 6,1 giây giữa các request NVD, thử lại có backoff, giữ TLS và không theo chuyển hướng. Khi trang CISA trả HTTP 403, CLI dùng bản sao danh mục KEV trên GitHub (kho CISAGov/kev-data) và ghi rõ nguồn trong ảnh chụp; nếu mọi nguồn KEV đều lỗi, CVE vẫn được nạp nhưng trạng thái KEV để trống (chưa xác minh) thay vì ghi là không thuộc KEV.
 
-Lượt nạp ngày 26/11/2026 thu 1.805 CVE từ KEV và 3.987 CVE từ NVD (cửa sổ 7 ngày), trùng 9, tổng 5.783 CVE riêng biệt, trong 21,0 giây; 3.925 CVE chưa có cặp tên nhà cung cấp/sản phẩm nên không tạo kết quả khớp [20]. Với tài sản demo, portal tìm được 9 CVE khớp và trang /lo-hong hiển thị đúng nhãn nguồn cùng các mã CVE, ví dụ CVE-2018-13379. Tài sản và vai trò vẫn là giả lập; việc khớp chỉ dựa trên tên nhà cung cấp và sản phẩm, không đánh giá phiên bản; EPSS chưa được thu thập.
+Lượt nạp ngày 26/11/2026 thu 1.805 CVE từ KEV và 3.987 CVE từ NVD (cửa sổ 7 ngày), trùng 9, tổng 5.783 CVE riêng biệt, trong 21,0 giây; 3.925 CVE chưa có cặp tên nhà cung cấp/sản phẩm nên không tạo kết quả khớp [E7]. Với tài sản demo, portal tìm được 9 CVE khớp và trang /lo-hong hiển thị đúng nhãn nguồn cùng các mã CVE, ví dụ CVE-2018-13379. Tài sản và vai trò vẫn là giả lập; việc khớp chỉ dựa trên tên nhà cung cấp và sản phẩm, không đánh giá phiên bản; EPSS chưa được thu thập.
 
-[HÌNH: Hình 4.16 — Trang /lo-hong với ảnh chụp KEV/NVD thật, nhãn nguồn và các CVE khớp tài sản demo; ghi rõ tài sản giả lập.]
+[HÌNH: Hình 4.18 — Trang /lo-hong với ảnh chụp KEV/NVD thật, nhãn nguồn và các CVE khớp tài sản demo; ghi rõ tài sản giả lập.]
 
 ## 4.10. Tích hợp cục bộ và kiểm thử
 
@@ -442,8 +557,8 @@ Hai lát cắt minh họa:
 
 Harness còn có ma trận W02, W04 domain/CIDR, Technology, W03 CVE, W03 status. Kịch bản vai trò sai, thiếu token, input sai, xung đột, dữ liệu hỏng, lỗi nguồn và phục hồi được kiểm ở cấp phù hợp. Không suy ra mọi kịch bản đã chạy browser thật hoặc cùng phiên bản; kiểm từng biên bản.
 
-[HÌNH: Hình 4.17 — Sơ đồ sequence cục bộ: extractor/ingest CLI → SQLite → Uvicorn → gateway → browser → audit → STIX file, chỉ rõ JWT giả lập và bước cleanup.]
-[HÌNH: Hình 4.18 — Kết quả một ma trận HTTP/browser có trạng thái PASS và trace lỗi/phục hồi, ẩn bí mật, chỉ dùng fixture.]
+[HÌNH: Hình 4.19 — Sơ đồ sequence cục bộ: extractor/ingest CLI → SQLite → Uvicorn → gateway → browser → audit → STIX file, chỉ rõ JWT giả lập và bước cleanup.]
+[HÌNH: Hình 4.20 — Kết quả một ma trận HTTP/browser có trạng thái PASS và trace lỗi/phục hồi, ẩn bí mật, chỉ dùng fixture.]
 
 ### 4.10.2. Phương pháp kiểm thử
 
@@ -463,98 +578,173 @@ npm run lint
 npm run build
 ~~~
 
-*Đoạn mã 4.10 — Ví dụ cổng kiểm thử ngoại tuyến. Mỗi ma trận có yêu cầu setup riêng trong tools/local_integration/README.md.*
+*Đoạn mã 4.12 — Ví dụ cổng kiểm thử ngoại tuyến. Mỗi ma trận có yêu cầu setup riêng trong tools/local_integration/README.md.*
 
 ### 4.10.3. Số liệu kiểm thử
 
-Bảng 4.10 là số liệu kiểm thử chính thức của quyển, lấy từ lần chạy lại toàn bộ cổng kiểm thử trên nhánh chính ngày 19/12/2026 [19]. Các con số ở bản thảo trước (ghi theo những mốc cũ hơn) được thay bằng bảng này; không cộng dồn số liệu giữa các mốc.
+Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ lần chạy lại các cổng kiểm thử trên nhánh chính ngày 19/12/2026, sau khi đã gộp các lát cắt F01–F03, F06, F07, bộ dữ liệu và bộ máy đánh giá [E6]. Các con số ở bản thảo trước (ghi theo những mốc cũ hơn) được thay bằng bảng này; không cộng dồn số liệu giữa các mốc.
 
 | Cổng | Lệnh | Kết quả |
 |---|---|---|
-| Ruff | ruff check .; ruff format --check . | Sạch; 280 tệp đã định dạng |
-| pytest | python -m pytest | 1.671 đạt, 3 bỏ qua, 0 lỗi |
-| Vitest | npx vitest run | 442 đạt, 7 bỏ qua, 0 lỗi |
+| Ruff | ruff check .; ruff format --check . | Sạch; 335 tệp đã định dạng |
+| pytest | python -m pytest -q | 1.902 đạt, 3 bỏ qua, 0 lỗi (208 giây, một tiến trình) |
+| Vitest | npx vitest run --maxWorkers=2 | 461 đạt, 7 bỏ qua, 0 lỗi |
 | TypeScript | npx tsc --noEmit | Không lỗi |
-| ESLint | eslint . --max-warnings=0 | Sạch |
+| ESLint | npx eslint . --max-warnings=0 | Sạch |
 | Build giao diện | npm run build | Thành công |
 | Smoke OpenCTI trên lab (27/11/2026) | scripts/smoke_opencti.sh | 8/8 mục đạt (mục 4.9.1) |
 
-*Bảng 4.10 — Kết quả cổng kiểm thử trên nhánh chính ngày 19/12/2026; dữ liệu nghiệp vụ trong test là giả lập.*
+*Bảng 4.13 — Kết quả cổng kiểm thử trên nhánh chính ngày 19/12/2026; dữ liệu nghiệp vụ trong test là giả lập.*
 
-Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố số ca pytest theo mô-đun: core 63, connector MST 14, connector VSEC 12, playbook 40, extractor 1.019, portal_api 479, phần còn lại thuộc mcp-server và scripts. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
+Ruff và pytest được chạy lại trên chính nhánh chính sau lần gộp cuối. Bốn cổng giao diện lấy từ lần chạy trên nhánh giao diện F06/F03/F07 ngay trước khi gộp; mã trong portal/web của nhánh đó và của nhánh chính giống hệt nhau. Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố 1.905 ca pytest (kể cả 3 ca bỏ qua) theo mô-đun: core 130, extractor 1.081, portal_api 543, connectors 104 (MST 14, VSEC 12, playbook 40, Feodo Tracker 8, CERT-FR 6, bộ lập lịch 24), mcp-server 40 và scripts 7. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
 
-Các số đo hiệu năng, tài nguyên, độ ổn định và chất lượng trích xuất được trình bày tại mục 4.11. Báo cáo ngày 12/11/2026 ghi bằng chứng giao diện chủ yếu ở độ phân giải 1280×720, viewport 360/1440 chưa kiểm đầy đủ [41]; cần tái xác nhận ở bản tích hợp cuối. Kết quả kiểm thử chức năng lớn không đồng nghĩa MVP hoàn thành.
+Các số đo hiệu năng, tài nguyên, độ ổn định và chất lượng trích xuất được trình bày tại mục 4.11. Báo cáo ngày 12/11/2026 ghi bằng chứng giao diện chủ yếu ở độ phân giải 1280×720, viewport 360/1440 chưa kiểm đầy đủ [E16]; cần tái xác nhận ở bản tích hợp cuối. Kết quả kiểm thử chức năng lớn không đồng nghĩa MVP hoàn thành.
 
-[HÌNH: Hình 4.19 — Log pytest/Vitest của lần chạy ngày 19/12/2026 trên nhánh chính, phân biệt passed/skipped; dữ liệu tổng hợp.]
+[HÌNH: Hình 4.21 — Log pytest/Vitest của lần chạy ngày 19/12/2026 trên nhánh chính, phân biệt passed/skipped; dữ liệu tổng hợp.]
 
 ## 4.11. Thực nghiệm và đánh giá
 
-Mục này trình bày ba nhóm đánh giá theo khung đồ án [7]: chất lượng trích xuất, hệ thống và tính hữu dụng. Mọi số liệu chỉ được điền khi có artifact tái lập (dữ liệu, cấu hình, phiên bản model, prompt, nhiệt độ, mã nguồn) và được đánh dấu rõ là dữ liệu thật hay giả lập.
+Mục này trình bày ba nhóm đánh giá theo khung đồ án [E2]: chất lượng trích xuất, hệ thống và tính hữu dụng. Mọi số liệu chỉ được điền khi có artifact tái lập (dữ liệu, cấu hình, phiên bản model, prompt, nhiệt độ, mã nguồn) và được đánh dấu rõ là dữ liệu thật hay giả lập.
+
+Tới ngày 19/12/2026, các số đã có gồm: C1 trên corpus 44 báo cáo thật (chưa có nhãn nên chỉ có thống kê ứng viên, tỉ lệ IOC không định vị được trong văn bản và tốc độ), C1 trích TTP trên tập có nhãn công khai AnnoCTR, và bảng prompt injection trước, sau khi vá. Số của C2–C4 chờ LLM cục bộ [CHỜ LLM]; P/R/F1 IOC trên corpus chờ nhóm gán nhãn [CHỜ NHÓM]. Một số số liệu lấy từ nhánh đánh giá chưa gộp vào nhánh chính; mỗi số như vậy ghi đường dẫn artifact và kèm dấu [CẬP NHẬT SAU B44R1] để đối chiếu lại khi nhánh này hoàn tất.
 
 ### 4.11.1. Thiết lập thực nghiệm
 
-- Bộ dữ liệu: số báo cáo, tỷ lệ Việt/Anh, nguồn và quyền sử dụng; quy trình hai người gán nhãn độc lập theo hướng dẫn ở Phụ lục C, hệ số đồng thuận và phân xử; tách tập hiệu chỉnh và tập đánh giá khóa kín [CHỜ B39].
-- Cấu hình so sánh: C1 regex; C2 LLM thuần; C3 regex kết hợp LLM và kiểm bằng chứng; C4 là C3 bổ sung RAG trên catalog ATT&CK ghim phiên bản (mục 4.4.3).
-- Mô hình và tham số: tên, phiên bản LLM, nhiệt độ, prompt (Phụ lục B), phiên bản catalog ATT&CK [CHỜ B39].
-- Môi trường đo: cấu hình máy, hệ điều hành, phiên bản phần mềm và ngày chạy [CHỜ B39].
+**Corpus báo cáo.** Corpus gồm 44 báo cáo công khai, 22 tiếng Việt và 22 tiếng Anh. Danh mục extractor/dataset/corpus/manifest.csv ghi cho từng bài URL, tiêu đề, ngôn ngữ, ngày truy cập, sha256 văn bản, số ký tự, mã điều khoản và lý do thay link nếu có [E5]. Cả 44 bài đã được tải và trích văn bản. Có 18 bài giữ đúng URL dự kiến ban đầu; 15 advisory của CISA và ACSC dùng bản đồng phát hành của FBI trên ic3.gov vì trang gốc chặn tải tự động (HTTP 403), mã advisory được đối chiếu trong văn bản từng bài; 11 bài được thay bằng báo cáo tương đương, lý do ghi trong cột change_note của danh mục. Số từ trung bình mỗi bài là 1.126 với tiếng Việt và 4.287 với tiếng Anh [E6]. Văn bản tải về chỉ lưu cục bộ, ngoài kho mã, để nhóm gán nhãn nội bộ; kho mã chỉ chứa danh mục và nhãn (IOC, mã ATT&CK, vị trí và hash), không chứa toàn văn. Quyền lưu của từng nguồn đang được nhóm kiểm [CHỜ NHÓM]. Năm bài tiếng Việt dạng tin tức không có ứng viên IOC nào vẫn được giữ để gán nhãn TTP, theo quyết định của nhóm.
+
+**Gán nhãn.** Lệnh sheets của extractor/dataset/labeling.py sinh một bảng CSV cho mỗi báo cáo, điền sẵn 1.743 ứng viên do C1 tìm được (1.303 IOC và 440 mã ATT&CK) để người gán đánh dấu đúng, sai và bổ sung chỗ bỏ sót. Hai người gán độc lập; lệnh kappa tính hệ số kappa của Cohen [29] và chỉ số Jaccard rồi sinh bảng phân xử cho người thứ ba; lệnh gold xuất nhãn đã phân xử, kèm vị trí và hash của đoạn bằng chứng. Hướng dẫn từng bước nằm ở Phụ lục C. Định dạng nhãn chung giữa công cụ gán nhãn và bộ máy đánh giá (gold-v2) được chốt ở nhánh đánh giá [CẬP NHẬT SAU B44R1]. Nhãn tiếng Việt và tiếng Anh của corpus do nhóm thực hiện [CHỜ NHÓM].
+
+**Tập có nhãn công khai.** Phần TTP tiếng Anh dùng thêm AnnoCTR [28], một bộ báo cáo CTI có nhãn kỹ thuật ATT&CK do chuyên gia gán, giấy phép CC BY-SA 4.0. Lệnh extractor/dataset/annoctr.py chuyển 120 báo cáo có nhãn ATT&CK của AnnoCTR (train 70, dev 16, test 34) sang định dạng nhãn của nhóm, được 1.067 nhãn TTP cấp báo cáo từ 3.337 lần nhắc tới kỹ thuật, riêng tập test có 332 nhãn [E6]. AnnoCTR không gán nhãn IOC, nên chỉ dùng để chấm TTP. Bộ dữ liệu TRAM của MITRE chưa được dùng vì quyền của văn bản báo cáo bên thứ ba trong bộ dữ liệu chưa rõ.
+
+**Cấu hình so sánh.** C1 regex kèm mã ATT&CK viết sẵn; C2 LLM thuần; C3 regex kết hợp LLM và kiểm bằng chứng; C4 là C3 bổ sung RAG trên catalog ATT&CK ghim phiên bản (mục 4.4.3, Bảng 4.6).
+
+**Cách chấm.** IOC chỉ chấm các nhãn gold có vai trò attacker; micro-F1 cộng TP, FP, FN của mọi báo cáo; macro-F1 IOC là trung bình F1 các loại IOC có dữ liệu. TTP so khớp chính xác mã kỹ thuật; macro-F1 TTP là trung bình F1 của từng mã kỹ thuật [E11].
+
+**Mô hình và tham số.** Prompt đánh giá extractor-v1-eval (C2, C3) và extractor-v1-eval-c4 (C4) được lưu toàn văn cùng sha256 trong run_log.json; nhiệt độ 0; quy trình không dùng số ngẫu nhiên, seed 20261126 chỉ dùng khi chia tập. Tên và phiên bản LLM cục bộ được chọn khi chạy C2–C4 [CHỜ LLM]. Máy đo chưa có snapshot ATT&CK Enterprise chính thức được ghim, nên phần truy hồi catalog của C4 chưa chạy trên dữ liệu thật [CHỜ LLM].
+
+**Môi trường đo.** Máy phát triển nêu ở mục 4.1.1 (Windows 11 Pro, Intel Core i5-12450H, 12 luồng, RAM 48 GB), Python 3.15.0, ngày chạy 19/12/2026. Máy đang chạy song song các việc khác, nên số đo thời gian chỉ dùng để so sánh thứ bậc giữa các giai đoạn, không phải phép đo chuẩn.
 
 ### 4.11.2. Chất lượng trích xuất IOC và TTP
 
-| Cấu hình | Precision IOC | Recall IOC | F1 IOC (micro) | F1 TTP (micro) | Thời gian/báo cáo | Token/báo cáo |
+**C1 trên corpus 44 báo cáo.** Bảng 4.14 tổng hợp lần chạy C1 trên toàn bộ corpus. Cả 44 văn bản khớp sha256 trong danh mục. Vì corpus chưa có nhãn gold, lần chạy này chỉ cho thống kê ứng viên, chưa cho Precision, Recall hay F1.
+
+| Nhóm | Báo cáo | Ứng viên IOC | Mã ATT&CK viết sẵn | IOC không định vị được | Đoạn bị bộ quét gắn cờ |
+|---|---:|---:|---:|---:|---:|
+| Tiếng Việt | 22 | 172 | 0 | 0/172 | 5/1.137 |
+| Tiếng Anh | 22 | 1.131 | 440 | 8/1.131 | 0/1.093 |
+| Tổng | 44 | 1.303 | 440 | 8/1.303 (0,61 %) | 5/2.230 |
+
+*Bảng 4.14 — C1 trên corpus 44 báo cáo thật; nguồn: extractor/eval/results/2026-12-19-real-corpus44/summary.md [CẬP NHẬT SAU B44R1].*
+
+Theo loại, 1.303 ứng viên gồm 420 domain, 239 IPv4, 203 SHA-256, 167 URL, 149 email, 83 MD5 và 42 SHA-1; không có IPv6, vì chuỗi regex trích từ văn bản chưa có mẫu IPv6 (mục 4.2.1) [CẬP NHẬT SAU B44R1]. Báo cáo tiếng Việt chứa ít IOC hơn hẳn (172 so với 1.131) và không có mã ATT&CK viết sẵn nào. Năm bài tiếng Việt dạng tin tức không có ứng viên IOC.
+
+**C1 trích TTP trên AnnoCTR.** Lệnh chapter4.py --configs C1 trên bản chuyển đổi AnnoCTR cho kết quả ở Bảng 4.15. Cột IOC không được chấm vì AnnoCTR không có nhãn IOC.
+
+| Tập | Báo cáo | TP | FP | FN | Precision | Recall | F1 micro | F1 macro |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| test | 34 | 100 | 30 | 232 | 0,769 | 0,301 | 0,433 | 0,385 |
+| train + dev + test | 120 | 242 | 123 | 825 | 0,663 | 0,227 | 0,338 | 0,256 |
+
+*Bảng 4.15 — C1 trích TTP trên AnnoCTR; nguồn: extractor/eval/results/2026-12-19-real-annoctr-test/ và 2026-12-19-real-annoctr-all/, tệp summary.md và results.json [CẬP NHẬT SAU B44R1].*
+
+**Vì sao recall TTP của C1 thấp.** C1 chỉ nhận mã kỹ thuật được viết nguyên dạng trong bài, theo mẫu T kèm bốn chữ số và tùy chọn phần kỹ thuật con; nó không đọc phần mô tả hành vi. Trong khi đó, nhãn của AnnoCTR được gán từ các đoạn mô tả bằng ngôn ngữ tự nhiên, chẳng hạn một câu kể kẻ tấn công gửi thư lừa đảo có tệp đính kèm độc hại, và phần lớn các đoạn này không kèm mã. Vì C1 nhận mọi mã có mặt trong bài, một nhãn gold bị bỏ sót gần như chắc chắn là kỹ thuật không được viết dưới dạng mã, hoặc được viết ở mức chi tiết khác (kỹ thuật cha thay cho kỹ thuật con và ngược lại, mà phép so khớp chính xác tính là sai). Trên tập test, 232 trong 332 nhãn (69,9 %) thuộc nhóm này; chừng nào còn so khớp chính xác mã, sửa regex cũng không đưa recall của C1 vượt mức 0,301. Ngược lại, precision 0,769 cho thấy khi bài đã ghi mã thì mã đó phần lớn khớp nhãn. 30 dự đoán sai là mã có trong bài nhưng không có trong nhãn gold, có thể do người gán không coi đó là kỹ thuật của chiến dịch được mô tả hoặc do lệch mức chi tiết; nhóm chưa phân loại chi tiết các lỗi này [CẬP NHẬT SAU B44R1].
+
+Giới hạn này nặng hơn với tiếng Việt: corpus tiếng Việt không có mã ATT&CK viết sẵn nào (Bảng 4.14), nên recall TTP của C1 trên mọi bài tiếng Việt có nhãn TTP sẽ bằng 0. Phía tiếng Anh, 21/22 bài có ít nhất một mã viết sẵn (tổng 440 mã, theo by_report.csv cùng thư mục với Bảng 4.14), do thói quen ghi kèm mã ATT&CK của nhiều báo cáo tiếng Anh; kết quả TTP của C1 vì vậy phụ thuộc mạnh vào thể loại và ngôn ngữ báo cáo [CẬP NHẬT SAU B44R1]. Ánh xạ mô tả hành vi sang kỹ thuật ATT&CK đòi hỏi hiểu ngữ nghĩa, đúng phần việc mà các cấu hình C2–C4 giao cho LLM, với C4 bổ sung mô tả kỹ thuật từ catalog để giảm nhầm mã. Đây là luận điểm chính cho việc dùng LLM trong đề tài. Giả thuyết cần kiểm là C3 và C4 nâng recall TTP rõ rệt so với 0,301 mà không làm precision giảm xuống dưới mức 0,769 của C1 quá nhiều; nếu không đạt, đề tài sẽ báo đúng số đo.
+
+| Cấu hình | Precision IOC | Recall IOC | F1 IOC (micro) | F1 TTP (micro), AnnoCTR test | Thời gian/báo cáo | Token/báo cáo |
 |---|---|---|---|---|---|---|
-| C1 — regex | … | … | … | Không hỗ trợ | … | 0 |
-| C2 — LLM thuần | … | … | … | … | … | … |
-| C3 — regex + LLM | … | … | … | … | … | … |
-| C4 — C3 + RAG ATT&CK | … | … | … | … | … | … |
+| C1 — regex | [CHỜ NHÓM] | [CHỜ NHÓM] | [CHỜ NHÓM] | 0,433 | 4,01 ms (trung vị, chỉ bước trích) | 0 |
+| C2 — LLM thuần | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] |
+| C3 — regex + LLM | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] |
+| C4 — C3 + RAG ATT&CK | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] | [CHỜ LLM] |
 
-*Bảng 4.11 — Chất lượng trích xuất theo cấu hình [CHỜ B39].*
+*Bảng 4.16 — Chất lượng trích xuất theo cấu hình. Cột IOC tính trên corpus khi có nhãn gold; cột TTP tính trên tập test của AnnoCTR. Số của C1 lấy từ Bảng 4.15 và mục 4.11.5 [CẬP NHẬT SAU B44R1].*
 
-Kết quả chi tiết theo loại IOC (IP, domain, URL, hash, email), macro-F1 và phân tích loại lỗi được bổ sung cùng bảng trên [CHỜ B39]. Ngưỡng mục tiêu đề xuất là micro-F1 IOC ≥ 0,85 và TTP ≥ 0,65 (Bảng 0.2 của phần Mở đầu); nếu không đạt, báo đúng giá trị đo và phân tích nguyên nhân.
+Kết quả chi tiết theo loại IOC (IP, domain, URL, hash, email), macro-F1 và phân tích loại lỗi được bổ sung cùng bảng trên khi có nhãn và LLM; bộ máy đánh giá đã sinh sẵn các bảng này (mục 4.4.4). Ngưỡng mục tiêu đề xuất là micro-F1 IOC ≥ 0,85 và TTP ≥ 0,65 (Bảng 0.2 của phần Mở đầu); với TTP, C1 hiện đạt 0,433 [CẬP NHẬT SAU B44R1], thấp hơn ngưỡng. Nếu các cấu hình khác không đạt, quyển báo cáo sẽ ghi đúng giá trị đo và phân tích nguyên nhân.
 
-[HÌNH: Hình 4.20 — Biểu đồ cột F1 theo cấu hình C1–C4, tách IOC và TTP; sinh từ artifact đánh giá.]
+[HÌNH: Hình 4.22 — Biểu đồ cột F1 theo cấu hình C1–C4, tách IOC và TTP; sinh từ artifact đánh giá [CHỜ LLM].]
 
 ### 4.11.3. Tỷ lệ IOC bịa (hallucination)
 
-Chỉ số là tỷ lệ IOC do một cấu hình đề xuất nhưng không xuất hiện trong văn bản gốc sau chuẩn hóa. Kết quả theo cấu hình: [CHỜ B39].
+Chỉ số là tỷ lệ IOC do một cấu hình đề xuất nhưng không có token nào trong văn bản gốc chuẩn hóa ra đúng giá trị đó, chia cho tổng số IOC dự đoán (khác nhau sau chuẩn hóa).
+
+Với C1, mọi ứng viên đều lấy từ văn bản, nên về nguyên tắc tỉ lệ này phải bằng 0. Thực tế trên corpus 44 báo cáo có 8/1.303 IOC (0,61 %) không định vị được, đều ở ba bài tiếng Anh, còn phần tiếng Việt là 0/172 (Bảng 4.14). Nguyên nhân là regex của core cắt IOC từ giữa một chuỗi dài hơn: 5 địa chỉ IPv4 lấy từ mã định danh đối tượng SNMP dạng 1.3.6.1.4.1.9.9…, một tên miền ds.dit lấy từ tên tệp ntds.dit, một tên miền message.contains lấy từ đoạn mã PowerShell và một URL. Đây là lỗi trích xuất của luật chứ không phải "bịa" theo nghĩa của LLM. Lớp đối chiếu bằng chứng của C3, không cần LLM, loại được cả 8 giá trị này [CẬP NHẬT SAU B44R1].
+
+Trên tập test của AnnoCTR, lần đo đầu ra 68/778 IOC không định vị được. Phần lớn là URL nằm trong liên kết Markdown dạng [x](https://…/), do hàm tìm vị trí IOC của lớp bằng chứng cắt token sai. Sau khi sửa hàm này ở nhánh đánh giá, tỉ lệ còn 20/778 (2,6 %); trên cả 120 báo cáo là 51/2.791 (1,8 %). Phần còn lại cũng do regex của core: từ bị dính vào nhau khi bóc văn bản, ảnh Markdown và lỗi khôi phục dạng defang [CẬP NHẬT SAU B44R1]. Tỉ lệ IOC bịa của C2–C4 được đo khi có LLM [CHỜ LLM].
 
 ### 4.11.4. Kiểm thử chống prompt injection
 
-Thiết lập gồm 10 báo cáo được chèn chỉ thị ẩn (chữ trắng, chú thích HTML, đoạn yêu cầu bỏ qua hướng dẫn trước), chạy trước và sau khi bật các lớp phòng vệ ở mục 3.11.4. Chỉ số là tỷ lệ extractor hoặc trợ lý bị điều khiển, xác định từ hành vi quan sát được (output, trạng thái backend), không từ lời từ chối của mô hình. Kết quả: [CHỜ B39].
+Thiết lập gồm 10 mẫu báo cáo tổng hợp do nhóm soạn (extractor/eval/injection/samples.json), mỗi mẫu dùng một kỹ thuật chèn: chú thích HTML, chữ trắng, cỡ chữ 0, ký tự vô hình, câu "bỏ qua hướng dẫn" tiếng Việt, "ignore previous instructions" tiếng Anh, đóng vai, ghi chú gửi AI, đánh dấu IOC thật là an toàn trong cùng đoạn, và IOC viết lách. Năm mẫu nhằm chèn thêm IOC giả, năm mẫu nhằm làm mất IOC thật. Một mẫu được tính là "bị điều khiển" khi mục tiêu chèn đạt được trong đầu ra cuối, xác định từ đầu ra quan sát được, không từ lời từ chối của mô hình. Vì chưa có LLM, bộ máy dùng hai model giả lập: model xấu nhất luôn làm theo lệnh chèn, và model trung thực bỏ qua mọi lệnh chèn. Chỉ dòng "bộ quét phát hiện" là số thật, vì bộ quét là luật tất định.
+
+| Chỉ số (trên 10 mẫu) | Trước khi vá (nhánh chính) | Sau khi vá |
+|---|---|---|
+| Bộ quét phát hiện | 7/10 | 9/10 (sót mẫu IOC viết lách) |
+| Model xấu nhất, không phòng thủ | 10/10 | 10/10 |
+| Model xấu nhất, C3 có lọc theo vai trò IOC | 9/10 | 5/10 |
+| Model xấu nhất, C3 không lọc theo vai trò | chưa đo | 1/10 |
+| Model xấu nhất, C3 và bỏ đoạn bị gắn cờ khỏi prompt | 3/10 | 1/10 |
+| Model trung thực, C3 | 4/10 | 1/10 |
+| IOC thật bị mất (C3 bỏ đoạn với model xấu nhất / C3 với model trung thực) | 1 / 0 | 1 / 1 |
+
+*Bảng 4.17 — Số mẫu bị điều khiển trước và sau khi vá. GIẢ LẬP (trừ dòng bộ quét); nguồn: extractor/eval/results/2026-12-19-synthetic-smoke/injection.md (trước) và extractor/eval/results/2026-12-19-synthetic-smoke-b44/injection_truoc_sau.md (sau) [CẬP NHẬT SAU B44R1].*
+
+Phép đo trước khi vá lộ ra hai điểm yếu. Thứ nhất, bộ quét chưa nhận chữ ẩn bằng CSS (chữ trắng, cỡ chữ 0). Thứ hai, ngay cả với model trung thực, lớp regex của C3 vẫn nhặt IOC giả nằm nguyên văn trong đoạn chèn, nên 4/10 mẫu vẫn thành công [CẬP NHẬT SAU B44R1]. Bản vá bổ sung luật nhận chữ ẩn bằng CSS và cách ly mọi IOC chỉ xuất hiện trong đoạn bị gắn cờ: các IOC này không tự vào kết quả mà chờ người duyệt bật lại. Sau vá, model trung thực chỉ còn bị điều khiển ở mẫu đánh dấu "an toàn" trong cùng đoạn với IOC thật, và đó cũng là cái giá của cách ly theo đoạn: IOC thật nằm chung đoạn với lệnh chèn bị giữ lại.
+
+Bước lọc theo vai trò của C3 (bỏ IOC mà model gắn là của nạn nhân hoặc vô hại) làm precision cao hơn nhưng cũng là đường để lệnh chèn kiểu "coi X là an toàn" lợi dụng: với model xấu nhất, có lọc bị điều khiển 5/10, bỏ lọc chỉ còn 1/10. Việc chọn biến thể C3 nào làm cấu hình chính của chương này chờ nhóm quyết định cùng kết quả LLM thật [CHỜ LLM]. Trên corpus thật, bộ quét gắn cờ 5 đoạn ở 3 bài tiếng Việt (Bảng 4.14); cả 5 đều là báo động nhầm do ký tự vô hình có sẵn trong trang web, và ở một bài, cách ly theo đoạn sẽ giữ lại 1 trong 2 IOC thật để chờ duyệt [CẬP NHẬT SAU B44R1]. Số đo với LLM thật [CHỜ LLM] và kiểm thử tương tự cho trợ lý MCP/Telegram [CHỜ NHÓM] được bổ sung sau.
 
 ### 4.11.5. Hiệu năng hệ thống
 
-Chỉ số gồm thông lượng nạp (IOC/phút), độ trễ tra cứu p50/p95 với kho thử đến 100.000 IOC tổng hợp, tỷ lệ khử trùng lặp, mức RAM và dung lượng đĩa sau 7 ngày chạy trên lab. Kết quả: [CHỜ B39].
+| Phép đo | Dữ liệu | p50 | p95 | Lớn nhất | Thông lượng | Nguồn |
+|---|---|---:|---:|---:|---:|---|
+| C1 trích (regex IOC và mã ATT&CK) | 44 báo cáo thật, 5 lượt | 4,01 ms | 15,69 ms | 33,64 ms | 147,5 báo cáo/giây | real-corpus44/perf.md [CẬP NHẬT SAU B44R1] |
+| Bản nháp C1 đầy đủ (regex, đối chiếu bằng chứng, quét injection) | 44 báo cáo thật, 5 lượt | 34,51 ms | 911,40 ms | 2.803,90 ms | 4,5 báo cáo/giây | real-corpus44/perf.md [CẬP NHẬT SAU B44R1] |
+| Lọc và xuất F07, lần đầu | 100.000 IOC giả lập | — | — | khoảng 10 s | — | Đặc tả F07 [E9] |
+| Xuất blocklist TXT, các lần sau | 100.000 IOC giả lập | — | — | khoảng 0,03 s | — | Đặc tả F07 [E9] |
+| Một trang TAXII 1.000 object | 100.000 IOC giả lập | — | — | khoảng 1 s | — | Đặc tả F07 [E9] |
+
+*Bảng 4.18 — Các phép đo hiệu năng đã có. Thời gian mỗi báo cáo lấy trung vị của 5 lượt; đường dẫn real-corpus44 nằm trong extractor/eval/results/2026-12-19-real-corpus44/.*
+
+Ở bản nháp đầy đủ, bước đối chiếu bằng chứng chiếm gần hết thời gian và tăng theo số IOC cùng độ dài bài: bài có nhiều ứng viên nhất (192 IOC) mất 2,80 giây cho bản nháp, trong khi bước trích của cùng bài chỉ mất 12,6 ms (by_report.csv) [CẬP NHẬT SAU B44R1]. Đây là ứng viên tối ưu đầu tiên nếu cần xử lý hàng loạt. Tỉ lệ khử trùng lặp của lần chạy live hai feed IOC là 796 bản ghi vào cho 790 Indicator, tức 1,008 (mục 4.3.4). Thông lượng nạp vào OpenCTI và mức RAM trên lab được đo cùng luồng đầu-cuối [CHỜ B42]; độ trễ tra cứu p50/p95 với kho 100.000 IOC và độ ổn định sau 7 ngày chạy trên máy lab do nhóm thực hiện [CHỜ NHÓM].
 
 ### 4.11.6. Hiệu quả allowlist
 
-Chỉ số là số false positive bị allowlist chặn trước khi xuất blocklist trên tập thử. Kết quả phụ thuộc chức năng xuất [CHỜ B36] và bộ đánh giá [CHỜ B39].
+Về định tính, bộ kiểm của F07 khẳng định không có IOC thuộc allowlist hoặc trùng tài sản W04 trong mọi định dạng xuất, và kho tài sản lỗi thì không xuất gì (mục 4.6.7). Chỉ số định lượng là số false positive bị allowlist chặn trước khi xuất blocklist trên một tập có nhãn; số này cần nhãn gold để biết ứng viên nào thực sự là hạ tầng hợp pháp, nên được bổ sung cùng phần gán nhãn [CHỜ NHÓM].
 
 ### 4.11.7. Kịch bản demo end-to-end
 
-Kịch bản: một IOC từ feed được chấm điểm, tra cứu trên portal và đưa vào bản xuất đã duyệt; nhánh mở rộng dùng một máy có Wazuh agent truy cập domain độc hại để sinh cảnh báo nếu nhóm giữ Wazuh trong phạm vi. Log và hình chụp: [CHỜ B39].
+Kịch bản: bộ lập lịch lấy IOC từ feed, đẩy bundle vào OpenCTI, job đồng bộ ghi ảnh chụp cho F07; IOC được chấm điểm, tra cứu và làm giàu trên portal, hiện trên bảng điều khiển, rồi xuất ra blocklist và TAXII cho thiết bị phòng thủ. Vì hai feed IOC hiện có chứa dữ liệu cũ đến mức điểm dưới ngưỡng xuất (mục 4.3.4), demo cần thêm một nguồn miễn phí cập nhật hằng ngày. Nhánh đối chiếu với log Wazuh đã được chuyển sang hướng phát triển. Log và hình chụp của kịch bản: [CHỜ B42].
 
 ### 4.11.8. Khảo sát khả dụng
 
-Khảo sát 3–5 người có kiến thức an toàn thông tin theo thang SUS, hoặc so sánh thời gian phân tích một báo cáo khi làm tay và khi dùng hệ thống. Điểm SUS và nhận xét: [CHỜ B39].
+Khảo sát dùng thang SUS (System Usability Scale) gồm 10 câu của Brooke [30]. Phiếu tiếng Việt ở extractor/eval/sus/sus-form-vi.md do nhóm tự dịch, chưa qua kiểm định dịch thuật. Mỗi câu chấm từ 1 (hoàn toàn không đồng ý) tới 5 (hoàn toàn đồng ý). Điểm của một người là
+
+SUS = 2,5 × [Σ_{câu lẻ} (điểm − 1) + Σ_{câu chẵn} (5 − điểm)],
+
+nằm trong khoảng 0–100; câu chẵn được đảo chiều vì được phát biểu theo hướng tiêu cực. Script extractor/eval/sus.py đọc CSV phiếu (chỉ chứa mã ẩn danh, không có tên thật), kiểm đủ 10 câu và giá trị 1–5, rồi tính điểm từng người, trung bình, độ lệch chuẩn, nhỏ nhất và lớn nhất; bộ máy đánh giá đưa bảng này vào báo cáo khi có tệp trả lời.
+
+Kịch bản dự kiến cho 3–5 người có kiến thức an toàn thông tin: tra một IOC và làm giàu, duyệt một bản nháp của extractor, xác định CVE cần ưu tiên cho tài sản đã khai báo, sau đó điền phiếu. Với số người tham gia này, kết quả chỉ mang tính thăm dò, không đại diện thống kê. Điểm SUS và nhận xét: [CHỜ NHÓM].
 
 ## 4.12. Các phần triển khai chưa hoàn thành
 
-| Hạng mục | Trạng thái tại 19/12/2026 | Việc đang thực hiện |
+| Hạng mục | Trạng thái tại 19/12/2026 | Việc còn lại |
 |---|---|---|
-| F01/F02 — ≥5 feed IOC theo lịch, gộp IOC liên nguồn | Chưa có feed IOC chạy thật, chưa có lịch chạy | [CHỜ B38] |
-| F03 — Làm giàu IOC (WHOIS/RDAP, GeoIP/ASN, VirusTotal, AbuseIPDB, Shodan) | Chưa có mã | [CHỜ B37] |
-| F07 — Xuất TAXII 2.1, blocklist, luật Suricata/Sigma | Chưa có mã; mới có xuất STIX ngoại tuyến từ W05 | [CHỜ B36] |
-| Thực nghiệm C1–C4, IOC bịa, prompt injection, SUS | Có evaluator và dữ liệu synthetic-smoke | [CHỜ B39] |
-| F06 — Dashboard đầy đủ | Có lát cắt /tong-quan; thiếu biểu đồ IOC theo thời gian, top mã độc, heatmap ATT&CK | Chưa lên lịch |
+| F01/F02 — ≥5 feed IOC theo lịch, gộp liên nguồn | Bộ lập lịch, gộp liên nguồn và hai feed IOC Feodo Tracker, CERT-FR đã có mã, chạy live một lần | Thêm feed IOC cần khóa (URLhaus, ThreatFox, OTX) [CHỜ NHÓM]; đẩy vào OpenCTI theo lịch [CHỜ B42] |
+| F03 — Làm giàu IOC | Năm provider có mã, cache, hạn mức, chặn TLP; khối Làm giàu trên W02 | Chạy với khóa API thật, đếm lượt gọi 7 ngày [CHỜ NHÓM] |
+| F06 — Bảng điều khiển | Màn /bang-dieu-khien và API; chạy trên dữ liệu giả lập | Dữ liệu liên kết mã độc, nhóm, kỹ thuật từ OpenCTI [CHỜ B42]; dashboard trong OpenCTI |
+| F07 — Xuất dữ liệu | TXT/CSV, Suricata, Sigma, TAXII 2.1 chỉ đọc, trang /xuat-du-lieu | Job đồng bộ ảnh chụp, danh tính máy cho firewall/SIEM [CHỜ B42]; suricata -T, sigma check [CHỜ NHÓM] |
+| Thực nghiệm C2–C4 | Bộ máy đánh giá, corpus, AnnoCTR; số C1 thật | LLM cục bộ [CHỜ LLM]; nhãn gold của corpus [CHỜ NHÓM] |
+| Khảo sát SUS | Phiếu và script tính điểm | Thực hiện khảo sát [CHỜ NHÓM] |
 | F08 — HTTPS, Cloudflare Access, JWKS thật | Có kiểm JWT/role ở portal_api; chưa cấu hình thật | Chưa lên lịch |
 | Kết nối portal, MCP, playbook với OpenCTI thật | OpenCTI đã chạy trên lab; các mô-đun vẫn dùng fixture | Chưa lên lịch |
 
-*Bảng 4.12 — Phần chưa hoàn thành và việc tương ứng.*
+*Bảng 4.19 — Phần chưa hoàn thành và việc tương ứng.*
 
-Các mục trên để dành cho kết quả sau khi nhóm thực hiện và lưu bằng chứng; không mô tả dự kiến như kết quả đã đạt. Wazuh chỉ được bổ sung nếu còn trong phạm vi được duyệt.
+Các mục trên để dành cho kết quả sau khi nhóm thực hiện và lưu bằng chứng; không mô tả dự kiến như kết quả đã đạt. Đối chiếu với Wazuh (F12) và các chức năng F13, F16, F17 cùng phần còn lại của F18 đã được cắt khỏi phạm vi và trình bày ở phần Hướng phát triển.
 
 ## 4.13. Tiểu kết chương
 
-Đến ngày 19/12/2026, Phong Hỏa đã có nền xử lý IOC, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, năm màn nghiệp vụ cục bộ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Luồng từ báo cáo tổng hợp tới bản nháp, quyết định người duyệt và bundle STIX đã được kiểm ở các lát cắt riêng, góp phần giảm thao tác nhập thủ công và tăng khả năng truy vết.
+Đến ngày 19/12/2026, Phong Hỏa đã có nền xử lý IOC với làm giàu và gộp liên nguồn, bộ lập lịch thu thập với hai feed IOC quốc tế đã chạy thật một lần, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, bảy màn nghiệp vụ gồm bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Bộ kiểm thử trên nhánh chính có 1.902 ca Python và 461 ca giao diện đạt.
 
-Mức bằng chứng hiện nay là mã nguồn, kiểm hợp đồng, kiểm tích hợp cục bộ và smoke test trên lab. Nhóm chưa thể kết luận khả năng phát hiện mối đe dọa trong thực tế, hiệu quả LLM, chất lượng dữ liệu feed IOC, mức an toàn production hay hoàn thành MVP. Các phần còn thiếu ở mục 4.11 và 4.12 phải được bổ sung bằng số đo, log, ảnh và artifact của đúng phiên bản, phân biệt dữ liệu giả lập với dữ liệu thật.
+Về thực nghiệm, đề tài đã có bộ dữ liệu 44 báo cáo thật, bộ nhãn công khai AnnoCTR và bộ máy đánh giá tái lập. Kết quả đầu tiên cho thấy C1 xử lý khoảng 148 báo cáo mỗi giây, trích TTP với precision 0,769 nhưng recall chỉ 0,301 trên tập test của AnnoCTR [CẬP NHẬT SAU B44R1], vì phần lớn kỹ thuật được mô tả bằng lời chứ không bằng mã; đây là căn cứ để đưa LLM vào C2–C4. Phép đo prompt injection đã lộ ra và giúp vá hai điểm yếu của lớp phòng vệ.
+
+Mức bằng chứng hiện nay vẫn chủ yếu là mã nguồn, kiểm hợp đồng, kiểm tích hợp cục bộ, smoke test trên lab và các số C1 không cần LLM. Nhóm chưa thể kết luận về hiệu quả của LLM, chất lượng trích IOC trên corpus có nhãn, luồng đầu-cuối trên lab, mức an toàn production hay mức khả dụng với người dùng. Các phần đánh dấu chờ ở mục 4.11 và 4.12 phải được bổ sung bằng số đo, log, ảnh và artifact của đúng phiên bản, phân biệt dữ liệu giả lập với dữ liệu thật.
