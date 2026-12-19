@@ -21,7 +21,13 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 
 from portal_api.audit_log import AuditLog
-from portal_api.auth import AccessJwtVerifier, AuthenticationError, AuthenticationUnavailable, Principal
+from portal_api.auth import (
+    SERVICE_ROLE,
+    AccessJwtVerifier,
+    AuthenticationError,
+    AuthenticationUnavailable,
+    Principal,
+)
 from portal_api.export import (
     ALL_TYPES,
     BLOCKLIST_TYPES,
@@ -46,7 +52,7 @@ from portal_api.ioc_lookup import AssetStorePort
 from portal_api.service import ApiFailure
 
 JWT_HEADER = "Cf-Access-Jwt-Assertion"
-EXPORT_ROLES = frozenset({"it", "analyst", "admin"})
+EXPORT_ROLES = frozenset({"it", "analyst", "admin", SERVICE_ROLE})
 UNAVAILABLE = ("export_unavailable", "Dịch vụ xuất dữ liệu tạm thời không sẵn sàng")
 TAXII_MEDIA = "application/taxii+json;version=2.1"
 STIX_MEDIA = "application/stix+json;version=2.1"

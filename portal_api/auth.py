@@ -10,9 +10,8 @@ import jwt
 
 from portal_api.settings import Settings
 
-# Vai duy nhất của service token Cloudflare Access (firewall/SIEM kéo dữ liệu F07). Route người dùng không
-# nhận vai này nên token máy không có quyền it/analyst/admin; route xuất F07 phải có vai này trong
-# EXPORT_ROLES thì máy mới kéo được.
+# Vai duy nhất của service token Cloudflare Access (firewall/SIEM kéo dữ liệu F07). Chỉ route xuất F07
+# (EXPORT_ROLES) nhận vai này; route người dùng không nhận, nên token máy không có quyền it/analyst/admin.
 SERVICE_ROLE = "export"
 SERVICE_SUBJECT_PREFIX = "service:"
 

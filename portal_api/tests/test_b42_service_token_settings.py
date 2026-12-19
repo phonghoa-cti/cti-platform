@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 from phonghoa_extractor import store
 from portal_api.app import create_app
 from portal_api.auth import SERVICE_ROLE, AccessJwtVerifier, AuthenticationError
+from portal_api.export_api import COLLECTION_ID, TAXII_MEDIA
 from portal_api.settings import Settings, SettingsError
 from portal_api.tests.test_w05_api import (
     AUDIENCE,
@@ -33,6 +34,7 @@ from portal_api.tests.test_w05_api import (
 )
 
 CLIENT_ID = "e367826f93b8d71185e03fe518aff3b4.access"
+F07_FIXTURE = Path(__file__).with_name("fixtures") / "f07-export-snapshot.json"
 
 
 def service_token(private_key, *, client_id: str = CLIENT_ID, **kwargs) -> str:
@@ -98,8 +100,13 @@ def test_user_tokens_are_checked_exactly_as_before(verifier) -> None:
             check.verify(bad)
 
 
-def test_service_role_never_reaches_user_routes(tmp_path: Path, rsa_keys) -> None:  # noqa: F811
+def test_service_token_reaches_export_routes_but_never_user_routes(
+    tmp_path: Path,
+    rsa_keys,  # noqa: F811
+    monkeypatch,
+) -> None:
     private_key, jwk = rsa_keys
+    monkeypatch.setenv("F07_EXPORT_SNAPSHOT_PATH", str(F07_FIXTURE))
     # Cấu hình sai cố ý: gán vai admin cho đúng chuỗi Client ID; service token vẫn không được vai đó.
     settings = replace(
         make_settings(tmp_path / "db.sqlite", {CLIENT_ID: frozenset({"admin"}), "it-sub": frozenset({"it"})}),
@@ -117,6 +124,14 @@ def test_service_role_never_reaches_user_routes(tmp_path: Path, rsa_keys) -> Non
         assert_error(client.request(method.upper(), path, headers=headers), 403, "forbidden")
     response = client.post("/api/assets", headers=headers, json={"type": "domain", "value": "corp.example"})
     assert_error(response, 403, "forbidden")
+
+    blocklist = client.get("/api/export/blocklist.txt?type=domain&min_score=20", headers=headers)
+    assert blocklist.status_code == 200 and "evil.example" in blocklist.text.splitlines()
+    taxii = client.get(
+        f"/taxii2/phonghoa/collections/{COLLECTION_ID}/objects/?limit=1",
+        headers={**headers, "Accept": TAXII_MEDIA},
+    )
+    assert taxii.status_code == 200 and len(taxii.json()["objects"]) == 1
 
 
 def base_env(tmp_path: Path) -> dict[str, str]:

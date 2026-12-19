@@ -1,6 +1,6 @@
 # Hướng dẫn 06 — Chạy đầu-cuối trên lab: nguồn → OpenCTI → ảnh chụp F07 → blocklist/TAXII
 
-**Mục tiêu:** dữ liệu thật đi hết một vòng: scheduler tải IOC (Feodo, CERT-FR), đẩy vào OpenCTI, đồng bộ
+**Mục tiêu:** dữ liệu thật đi hết một vòng: scheduler tải IOC (Feodo, CERT-FR, IPsum), đẩy vào OpenCTI, đồng bộ
 ra ảnh chụp F07, rồi firewall/SIEM lấy được blocklist và TAXII có IOC thật.
 
 **Vì sao:** từng phần (scheduler B38, xuất F07 B36) đã có test trên dữ liệu giả lập. Chỉ chạy cả vòng trên lab
@@ -41,7 +41,7 @@ python3.12 -m venv .venv                       # môi trường Python riêng c�
 DEMO_DIR=$PWD/deploy/demo PYTHON=.venv/bin/python make smoke-e2e
 ```
 Lệnh đọc token trong `.env` ngay trong tiến trình (không in ra), rồi:
-1. chạy scheduler ở chế độ fixture và live (Feodo, CERT-FR) với `--publish` → đẩy bundle vào OpenCTI;
+1. chạy scheduler ở chế độ fixture và live (Feodo, CERT-FR, IPsum) với `--publish` → đẩy bundle vào OpenCTI;
 2. chờ worker nhập xong (số Indicator đứng yên 30 giây), kiểm mẫu ID đã có trong OpenCTI;
 3. đồng bộ OpenCTI → `data/smoke-e2e/f07-snapshot.json`;
 4. gọi route F07 thật của portal_api: blocklist 4 loại và TAXII `objects`;
@@ -51,8 +51,11 @@ Kết quả: các dòng `PASS ...`/`FAIL ...`, dòng cuối `SMOKE PASS`. Số l
 trong ảnh chụp, 5 dòng blocklist đầu, 1 object TAXII) ở `data/smoke-e2e/evidence.json`.
 
 ### 5. Chạy scheduler định kỳ (sau khi smoke đạt)
-Nên tạo **tài khoản connector riêng** trong OpenCTI (nhóm có quyền "Connectors"/CONNECTORAPI) và dùng token của
-tài khoản đó, không dùng token admin [CẦN KIỂM: đường dẫn menu tạo tài khoản trên OpenCTI 7.261124.0].
+Smoke ở bước 4 dùng token admin trong `.env` của lab (`CONNECTOR_PHONGHOA_TOKEN` nếu có, nếu không thì
+`OPENCTI_ADMIN_TOKEN`); chỉ chấp nhận trên lab. **Khi chạy thật bắt buộc tạo tài khoản connector riêng** trong
+OpenCTI, quyền tối thiểu: chỉ nhóm có quyền "Connectors"/CONNECTORAPI (đủ cho `registerConnector`,
+`stixBundlePush`) và quyền đọc Indicator (cho `--sync-snapshot`), không quyền quản trị; đặt token đó vào
+`CONNECTOR_PHONGHOA_TOKEN` hoặc `OPENCTI_TOKEN`. [CẦN KIỂM: đường dẫn menu tạo tài khoản trên OpenCTI 7.261124.0.]
 ```bash
 export OPENCTI_URL=http://127.0.0.1:8080       # OpenCTI chỉ mở ở loopback
 read -rs OPENCTI_TOKEN && export OPENCTI_TOKEN # dán token, không hiện ra màn hình, không lưu vào lịch sử lệnh
@@ -76,15 +79,14 @@ Firewall kéo blocklist qua Cloudflare Access bằng service token:
 curl -fsS -H "CF-Access-Client-Id: $CF_ID" -H "CF-Access-Client-Secret: $CF_SECRET" \
   "https://<portal>/api/export/blocklist.txt?type=ipv4"   # Cloudflare đổi cặp khóa thành JWT cho portal
 ```
-Service token chỉ nhận vai `export`, không bao giờ có quyền của người dùng it/analyst/admin. **Chưa xong:**
-route xuất F07 hiện chỉ nhận vai it/analyst/admin, cần thêm `export` vào `EXPORT_ROLES` trong
-`portal_api/export_api.py` thì máy mới kéo được (chờ chủ duyệt).
+Service token chỉ nhận vai `export`: vào được route xuất F07 (`EXPORT_ROLES` trong `portal_api/export_api.py`),
+không bao giờ có quyền của người dùng it/analyst/admin (tra IOC, nháp, nhật ký, sửa tài sản trả 403).
 
 ## Kiểm tra
 - `make smoke-e2e` kết thúc bằng `SMOKE PASS`.
 - `docker ps` sau khi chạy: các container vẫn "healthy".
 - Mở OpenCTI → Observations → Indicators: thấy Indicator do "Phong Hỏa" tạo, mỗi cái có external reference
-  ghi nguồn (Feodo Tracker, CERT-FR) và marking TLP.
+  ghi nguồn (Feodo Tracker, CERT-FR, IPsum) và marking TLP.
 
 ## Gỡ lỗi nhanh
 | Triệu chứng | Nguyên nhân hay gặp | Cách xử lý |
@@ -92,7 +94,7 @@ route xuất F07 hiện chỉ nhận vai it/analyst/admin, cần thêm `export` 
 | `FAIL scheduler --publish ... lỗi: ['feodo']` | mạng không tới nguồn | chạy lại sau; scheduler tự chờ 5→10→20 phút |
 | Indicator không tăng, mẫu ID thiếu | worker chưa nhập xong hoặc lỗi | `docker logs --since 10m phonghoa-f01-demo-worker-1` |
 | `sync: ảnh chụp F07 có 0 IOC` | IOC đều cũ (điểm giảm theo thời gian) hoặc không phải TLP:CLEAR/GREEN | xem `evidence.json`, kiểm marking trong OpenCTI |
-| `blocklist: {...0...}` dù ảnh chụp có IOC | điểm dưới ngưỡng | hạ `min_score` (tối thiểu 20) |
+| `blocklist: {...0...}` dù ảnh chụp có IOC | điểm dưới ngưỡng | hạ `min_score` (tối thiểu 20); 1 nguồn mức C mới tải chỉ khoảng 30 điểm |
 
 ## Học thêm
 - **Bundle STIX:** một tệp JSON gom nhiều object (Indicator, nguồn, marking) để gửi một lần.

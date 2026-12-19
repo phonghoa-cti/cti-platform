@@ -1,6 +1,6 @@
 """Smoke đầu-cuối trên lab (B42): scheduler -> OpenCTI -> ảnh chụp F07 -> blocklist/TAXII.
 
-CẢNH BÁO: GHI dữ liệu vào OpenCTI lab (Indicator giả lập gắn nhãn "synthetic" và IOC thật từ Feodo/CERT-FR).
+CẢNH BÁO: GHI dữ liệu vào OpenCTI lab (Indicator giả lập gắn nhãn "synthetic" và IOC thật từ các nguồn live).
 Chỉ chạy trên lab, qua `SMOKE_E2E=1 bash scripts/smoke_opencti.sh` (hoặc `make smoke-e2e`).
 Token đọc trong tiến trình từ .env của lab (CONNECTOR_PHONGHOA_TOKEN nếu có, nếu không là token admin
 của lab), không bao giờ in ra. Mỗi dòng stdout là "PASS ..." hoặc "FAIL ..."; số liệu chi tiết ghi vào
@@ -28,11 +28,11 @@ from connectors.scheduler import opencti  # noqa: E402
 from connectors.scheduler import run as scheduler  # noqa: E402
 from connectors.scheduler.jobs import SOURCE_RELIABILITY  # noqa: E402
 
-SOURCES = ("feodo", "certfr")
+SOURCES = ("feodo", "certfr", "ipsum")
 SAMPLE = 10  # số ID đầu và cuối mỗi bundle dùng để kiểm Indicator đã vào OpenCTI
 POLL_SECONDS = 10
 STABLE_POLLS = 3
-WAIT_LIMIT_SECONDS = 900
+WAIT_LIMIT_SECONDS = 1800  # IPsum thêm khoảng 4.300 Indicator mỗi lần
 FIND = "query Find($id: String!) { indicator(id: $id) { standard_id } }"
 TAXII_ACCEPT = "application/taxii+json;version=2.1"
 
