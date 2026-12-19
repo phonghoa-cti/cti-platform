@@ -22,8 +22,30 @@ export type LookupResponse = LookupResult | {
   assetMatch?: { matched: boolean; assets: string[] };
 };
 
+export type EnrichmentProviderStatus = "ok" | "not_found" | "disabled" | "blocked_tlp" | "rate_limited" | "error";
+export type EnrichmentProvider = {
+  provider: string;
+  label: string;
+  status: EnrichmentProviderStatus;
+  cached: boolean;
+  message: string;
+  facts: { key: string; value: string }[];
+};
+export type EnrichmentResult = {
+  state: "result";
+  status: "ok" | "disabled" | "allowlisted";
+  providers: EnrichmentProvider[];
+  confirmations: string[];
+  score: { value: number; level: LookupLevel; reason: string } | null;
+};
+export type EnrichmentResponse = EnrichmentResult | {
+  state: "invalid" | "private-ip" | "unavailable" | "forbidden" | "authentication-required";
+};
+
 export interface LookupDataSource {
   lookup(value: string): Promise<LookupResponse>;
+  /** Khối "Làm giàu" (F03); chỉ gọi khi người dùng bấm vì mỗi lần gọi tính vào hạn mức API. */
+  enrich?(value: string): Promise<EnrichmentResponse>;
 }
 
 const fixtures: Readonly<Record<string, LookupResult>> = {
@@ -57,9 +79,34 @@ const fixtures: Readonly<Record<string, LookupResult>> = {
   },
 };
 
+// GIẢ LẬP: phản hồi làm giàu mẫu cho fixture URL; giá trị khác minh họa trạng thái "chưa bật".
+const sampleEnrichment: EnrichmentResult = {
+  state: "result",
+  status: "ok",
+  providers: [{
+    provider: "virustotal",
+    label: "VirusTotal",
+    status: "ok",
+    cached: true,
+    message: "",
+    facts: [
+      { key: "malicious", value: "12" },
+      { key: "suspicious", value: "2" },
+      { key: "engines", value: "90" },
+      { key: "last_analysis", value: "2026-10-22" },
+    ],
+  }],
+  confirmations: ["VirusTotal"],
+  score: { value: 81, level: "high", reason: "Ba nguồn tổng hợp và VirusTotal xác nhận IOC (dữ liệu mẫu)." },
+};
+
 export const sampleLookupSource: LookupDataSource = {
   async lookup(value) {
     if (value.length === 0 || value.trim().length === 0) return { state: "invalid" };
     return Object.hasOwn(fixtures, value) ? fixtures[value] : { state: "not-found" };
+  },
+  async enrich(value) {
+    if (value === "hxxp://Evil[.]COM/a") return sampleEnrichment;
+    return { state: "result", status: "disabled", providers: [], confirmations: [], score: null };
   },
 };

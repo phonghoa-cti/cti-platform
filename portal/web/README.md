@@ -38,6 +38,17 @@ Parser W02 nhận `asset_match` ở cả `found`, `allowlisted` và `not_found`.
 fixture lỗi được sao chép nguyên byte từ gói Backend candidate đã được Leader đối chiếu SHA-256; đây là regression
 schema, chưa phải bằng chứng API/backend hoặc browser toàn luồng đã chạy.
 
+## F06 / F03 / F07 — Bảng điều khiển, làm giàu, xuất dữ liệu
+
+`/bang-dieu-khien` gửi đúng một `GET /api/dashboard`: số IOC theo loại, nguồn, ngày thấy lần đầu (30 ngày, giờ Việt
+Nam), mã độc/nhóm tấn công/kỹ thuật ATT&CK nổi bật và 5 CVE ưu tiên. API chỉ đếm IOC tài khoản được xem theo TLP
+(IT/leader không thấy AMBER/RED). Khối nào thiếu nguồn hiện "chưa sẵn sàng", không hiện số 0. `/bang-dieu-khien/mau`
+dùng `data/fixtures/f06-dashboard.json` (GIẢ LẬP), không gọi mạng.
+
+Khối **Làm giàu** dưới kết quả `/tra-cuu` chỉ gọi `GET /api/ioc/enrichment?value=...` khi người dùng bấm "Làm giàu
+ngay"; chưa cấu hình `PHONGHOA_ENRICH_DB` thì hiện "chưa bật", không báo lỗi. `/xuat-du-lieu` tải blocklist TXT, CSV,
+luật Suricata/Sigma từ `/api/export/...` và hướng dẫn cấu hình TAXII 2.1.
+
 ## Chạy cục bộ
 
 Yêu cầu Node.js 22.12 trở lên (đã kiểm với Node.js 24.22.1).

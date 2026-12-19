@@ -1,0 +1,122 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { DashboardApp } from "@/components/dashboard-app";
+import {
+  createDashboardHttpProvider,
+  createSampleDashboardProvider,
+  DashboardError,
+  parseDashboard,
+  type Dashboard,
+} from "@/data/dashboard";
+import sample from "@/data/fixtures/f06-dashboard.json";
+
+const copy = () => structuredClone(sample.response) as unknown as Dashboard;
+
+function json(value: unknown, status = 200) {
+  return new Response(JSON.stringify(value), { status, headers: { "Content-Type": "application/json" } });
+}
+
+function provider(load: () => Promise<Dashboard>) {
+  return { load: vi.fn(load) };
+}
+
+describe("F06 dashboard data", () => {
+  it("accepts the synthetic sample fixture and rejects contract drift", () => {
+    expect(sample.note).toContain("GIẢ LẬP");
+    const parsed = parseDashboard(copy());
+    expect(parsed.iocs?.timeline).toHaveLength(30);
+    expect(() => parseDashboard({ ...copy(), extra: true })).toThrow();
+    const badTactic = copy();
+    badTactic.iocs!.techniques[0] = { ...badTactic.iocs!.techniques[0], tactic: "magic" as never };
+    expect(() => parseDashboard(badTactic)).toThrow();
+    expect(() => parseDashboard({ iocs: { ...copy().iocs, total: -1 }, cves: null })).toThrow();
+  });
+
+  it("calls only same-origin GET /api/dashboard and maps API errors", async () => {
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(json(copy()))
+      .mockResolvedValueOnce(json({ error: { code: "forbidden", message: "Không có quyền" } }, 403))
+      .mockResolvedValueOnce(new Response("<html>", { status: 502, headers: { "Content-Type": "text/html" } }));
+    const http = createDashboardHttpProvider({ fetcher });
+
+    expect((await http.load()).iocs?.total).toBe(sample.response.iocs.total);
+    expect(fetcher).toHaveBeenCalledWith("/api/dashboard", expect.objectContaining({ method: "GET", credentials: "same-origin" }));
+    await expect(http.load()).rejects.toMatchObject({ kind: "forbidden" });
+    await expect(http.load()).rejects.toMatchObject({ kind: "unavailable" });
+  });
+});
+
+describe("F06 dashboard page", () => {
+  it("shows loading, then KPIs, timeline, heatmap and labelled sample data", async () => {
+    render(<DashboardApp mode="sample" provider={createSampleDashboardProvider()} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Đang tải số liệu");
+
+    const total = await screen.findByRole("heading", { name: "IOC đang theo dõi" });
+    expect(within(total.closest("section")!).getByText(String(sample.response.iocs.total))).toBeInTheDocument();
+    expect(screen.getByText(/Dữ liệu mẫu GIẢ LẬP/)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Biểu đồ cột chồng số IOC mới mỗi ngày trong 30 ngày/ })).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "Số IOC mới theo ngày và loại" })).toBeInTheDocument();
+    const initialAccess = screen.getByRole("region", { name: "Xâm nhập ban đầu" });
+    const top = sample.response.iocs.techniques.find((item) => item.tactic === "initial-access")!;
+    expect(within(initialAccess).getByLabelText(`${top.technique}, Xâm nhập ban đầu: ${top.count} IOC`)).toBeInTheDocument();
+    expect(screen.getByText(sample.response.cves.top[0].cve_id)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Về trang API" })).toHaveAttribute("href", "/bang-dieu-khien");
+  });
+
+  it("keeps the CVE block when the IOC snapshot is missing, and says empty is not safe", async () => {
+    render(<DashboardApp mode="api" provider={provider(async () => ({ ...copy(), iocs: null }))} />);
+
+    expect((await screen.findAllByText(/Khối trống không có nghĩa là an toàn/)).length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { name: "Ảnh chụp IOC (F07)" })).toBeInTheDocument();
+    expect(screen.getByText(sample.response.cves.top[0].cve_id)).toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("renders a valid empty snapshot and a missing CVE source distinctly", async () => {
+    const empty = copy();
+    Object.assign(empty.iocs!, { total: 0, high: 0, new_24h: 0, malware: [], actors: [], techniques: [], by_source: [] });
+    render(<DashboardApp mode="api" provider={provider(async () => ({ iocs: empty.iocs, cves: null }))} />);
+
+    expect((await screen.findAllByText("Chưa có IOC nào trong ảnh chụp hiện tại.")).length).toBeGreaterThan(0);
+    expect(screen.getByText("Chưa có kỹ thuật ATT&CK nào gắn với IOC trong 30 ngày.")).toBeInTheDocument();
+    expect(screen.getAllByText("Chưa đọc được dữ liệu lỗ hổng.").length).toBeGreaterThan(0);
+  });
+
+  it("shows an error with the reason and retries from the keyboard", async () => {
+    const load = vi.fn()
+      .mockRejectedValueOnce(new DashboardError("forbidden"))
+      .mockResolvedValue(copy());
+    const user = userEvent.setup();
+    render(<DashboardApp mode="api" provider={{ load }} />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Tài khoản chưa được cấp quyền xem bảng điều khiển.");
+    const refresh = screen.getByRole("button", { name: "Làm mới" });
+    while (document.activeElement !== refresh) await user.tab();
+    await user.keyboard("{Enter}");
+
+    expect(await screen.findByRole("heading", { name: "Heatmap ATT&CK" })).toBeInTheDocument();
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("is keyboard navigable through the sidebar and switches language", async () => {
+    const user = userEvent.setup();
+    render(<DashboardApp mode="api" provider={createSampleDashboardProvider()} />);
+    await screen.findByRole("heading", { name: "Heatmap ATT&CK" });
+
+    const nav = screen.getByRole("navigation", { name: "Điều hướng chính" });
+    expect(within(nav).getByText("Bảng điều khiển")).toHaveAttribute("aria-current", "page");
+    await user.tab();
+    expect(document.activeElement).toBe(within(nav).getByRole("link", { name: "Tổng quan" }));
+    await user.tab();
+    expect(document.activeElement).toBe(within(nav).getByRole("link", { name: "Điều tra IOC" }));
+    expect(within(nav).getByRole("link", { name: "Xuất dữ liệu" })).toHaveAttribute("href", "/xuat-du-lieu");
+
+    const english = screen.getByRole("button", { name: "English" });
+    english.focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("heading", { level: 1, name: "Dashboard" })).toBeInTheDocument();
+    expect(english).toHaveAttribute("aria-pressed", "true");
+  });
+});

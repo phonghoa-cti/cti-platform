@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { CveDataError, createSampleCveProvider, type CveProvider, type CveResponse } from "@/data/cves";
 import { createCvesHttpProvider } from "@/data/cves-http";
 import found from "@/data/fixtures/w04-fixture-found-url-asset.json";
+import enMessages from "@/messages/en.json";
+import viMessages from "@/messages/vi.json";
 import allowlisted from "@/data/fixtures/w04-fixture-allowlisted-asset.json";
 
 type Locale = "vi" | "en";
@@ -97,12 +99,14 @@ export function OverviewApp({ mode, provider }: { mode: "sample" | "api"; provid
       <div className="brand-mark"><span className="brand-glyph" aria-hidden="true">PH</span>Phong Hỏa</div>
       <p className="nav-group">{m.navigation}</p>
       <div className="nav-active" aria-current="page">{m.title}</div>
+      <Link className="nav-link" href={route("/bang-dieu-khien")}>{(locale === "vi" ? viMessages : enMessages).nav.dashboard}</Link>
       <Link className="nav-link" href={route("/tra-cuu")}>{m.ioc}</Link>
       <p className="nav-group">{m.risk}</p>
       <Link className="nav-link" href={route("/lo-hong")}>{m.cves}</Link>
       <Link className="nav-link" href={route("/tai-san")}>{m.assets}</Link>
       <p className="nav-group">{m.operations}</p>
       <Link className="nav-link" href={route("/duyet")}>{m.drafts}</Link>
+      <Link className="nav-link" href="/xuat-du-lieu">{(locale === "vi" ? viMessages : enMessages).nav.export}</Link>
     </aside>
     <main className="main-content overview">
       <header className="topbar overview-topbar">
