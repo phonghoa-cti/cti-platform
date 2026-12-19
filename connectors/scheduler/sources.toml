@@ -1,0 +1,34 @@
+# Lịch thu thập F01. Mỗi mục [sources.<tên>] phải có job cùng tên trong jobs.py.
+# interval_minutes: khoảng cách giữa hai lần chạy thành công (tối thiểu 5 phút).
+# terms_confirmed: đã kiểm điều khoản nguồn; chế độ live BỎ QUA nguồn có giá trị false.
+# fixture: tệp mẫu dùng ở chế độ mặc định (không gọi mạng); không có fixture = chỉ chạy live.
+
+[sources.feodo]
+# abuse.ch Feodo Tracker, CC0 theo abuse.ch Terms of Use mục 3.4; nguồn sinh lại mỗi 5 phút.
+interval_minutes = 30
+terms_confirmed = true
+fixture = "connectors/feodo/tests/fixtures/feodo_synthetic.json"
+
+[sources.certfr]
+# Feed MISP CERT-FR: IOC gắn TLP:CLEAR "diffusion libre" (CERTFR-2022-IOC-001), nội dung site etalab-2.0.
+# Mỗi lần chạy tải manifest + tối đa 10 sự kiện mới nhất, nên giãn 6 giờ.
+interval_minutes = 360
+terms_confirmed = true
+fixture = "connectors/certfr/tests/fixtures/certfr_synthetic.json"
+
+[sources.mst]
+# RSS Bộ KH&CN; [CẦN KIỂM] điều khoản lưu/chia sẻ (xem connectors/mst/SOURCE.md).
+interval_minutes = 60
+terms_confirmed = false
+fixture = "connectors/mst/tests/fixtures/synthetic.rss"
+
+[sources.vsec]
+# Trang tin VSEC; [CẦN KIỂM] điều khoản thu thập tự động (xem connectors/vsec/SOURCE.md).
+interval_minutes = 60
+terms_confirmed = false
+fixture = "connectors/vsec/tests/fixtures/synthetic.html"
+
+[sources.cve_feed]
+# CISA KEV (CC0 1.0) + NVD 7 ngày (kèm NVD notice); ghi snapshot cho portal W03.
+interval_minutes = 1440
+terms_confirmed = true
