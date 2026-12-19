@@ -76,6 +76,9 @@ describe("F07 export page", () => {
     expect(within(taxii).getByText(TAXII_COLLECTION_ID)).toBeInTheDocument();
     expect(within(taxii).getByText("application/taxii+json;version=2.1")).toBeInTheDocument();
     expect(within(taxii).getByText(/\/taxii2\/$/)).toBeInTheDocument();
+    // Máy kéo dữ liệu dùng service token (vai export), không dùng danh tính người có vai IT/Analyst/Admin.
+    expect(screen.getByText(/service token của Cloudflare Access/)).toHaveTextContent("CF-Access-Client-Secret");
+    expect(document.body).not.toHaveTextContent(/vai IT, Analyst/);
     expect(screen.getByRole("navigation", { name: "Điều hướng chính" })).toBeInTheDocument();
 
     const input = screen.getByRole("textbox", { name: "Ngưỡng điểm tối thiểu" });

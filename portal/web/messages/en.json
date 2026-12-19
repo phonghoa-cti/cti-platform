@@ -392,12 +392,12 @@
     "steps": [
       "In your SIEM/TIP (OpenCTI, MISP, Splunk…), add a TAXII 2.1 feed using the Discovery URL above.",
       "Select the “Phong Hoa scored indicators” collection (Collection ID above); it is read-only.",
-      "The pulling machine must pass Cloudflare Access with an identity holding the IT, Analyst or Admin role. Ask an administrator for machine credentials; do not use a personal account.",
+      "The pulling machine uses a Cloudflare Access service token: send the CF-Access-Client-Id and CF-Access-Client-Secret headers. An administrator creates the token and adds its Client ID to CF_ACCESS_SERVICE_CLIENT_IDS; the token only has the export role and can read only the blocklist and TAXII. Do not use a personal account.",
       "Poll hourly with added_after to fetch only new indicators; each page holds up to 1,000 objects, use next for the following page.",
       "Re-pull everything periodically (for example daily): IOCs that drop below the threshold are not revoked over TAXII yet."
     ],
     "firewall": "Firewalls reading a blocklist URL",
     "firewallBody": "Firewalls that read block lists from a URL (for example pfSense URL Table or FortiGate Threat Feed) can pull the TXT blocklist hourly from the address below. The X-Generated-At header shows the snapshot time; if it is too old, the sync job may have stopped.",
-    "firewallAuth": "If the device cannot send credentials, use an internal relay machine that pulls the list and serves it to the firewall."
+    "firewallAuth": "Firewalls use a service token too (the CF-Access-Client-Id and CF-Access-Client-Secret headers). If the device cannot send custom headers, use an internal relay machine that pulls the list and serves it to the firewall."
   }
 }

@@ -1,7 +1,8 @@
 """Route F07: blocklist TXT/CSV, luật Suricata/Sigma và TAXII 2.1 chỉ đọc.
 
-Mọi route bắt buộc JWT Cloudflare Access như các API khác (vai it/analyst/admin), chỉ xuất
-TLP:CLEAR/GREEN, luôn áp allowlist và ghi nhật ký F22 mỗi lần xuất (nếu app có ``audit_log``).
+Mọi route bắt buộc JWT Cloudflare Access như các API khác (vai it/analyst/admin, hoặc vai ``export`` của
+service token cho firewall/SIEM), chỉ xuất TLP:CLEAR/GREEN, luôn áp allowlist và ghi nhật ký F22 mỗi lần
+xuất (nếu app có ``audit_log``).
 Nguồn dữ liệu: ``F07_EXPORT_SNAPSHOT_PATH`` (ảnh chụp JSON); thiếu thì trả 503 (fail-closed).
 Ngưỡng điểm mặc định: ``F07_EXPORT_MIN_SCORE`` (20–100, mặc định 60); client có thể nâng/hạ trong
 cùng khoảng bằng ``?min_score=``.

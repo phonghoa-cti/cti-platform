@@ -12,7 +12,12 @@ Ba endpoint W05 đã triển khai cục bộ chỉ nhận JWT từ `Cf-Access-Jw
 claim role/email, email header trần, API key, query và dev user không tạo danh tính cho W05. Thiếu cấu hình làm
 app từ chối khởi tạo; lỗi JWKS tạm thời fail closed.
 
-Các endpoint ngoài W05 trong tài liệu này vẫn là đề xuất lịch sử và chưa được triển khai/xác minh auth.
+Các route F03 (`/api/ioc/enrichment`), F06 (`/api/dashboard`) và F07 (`/api/export/*`, `/taxii2/*`) dùng cùng
+verifier. Riêng máy (firewall, SIEM) đi qua Cloudflare Access bằng **service token** (header
+`CF-Access-Client-Id`, `CF-Access-Client-Secret`): JWT của token có `sub` rỗng và `common_name` = Client ID; chỉ
+Client ID trong `CF_ACCESS_SERVICE_CLIENT_IDS` được nhận và chỉ mang vai `export` (chỉ gọi được route F07).
+
+Các endpoint còn lại không ghi "đã triển khai" trong tài liệu này vẫn là đề xuất lịch sử.
 
 ## 2. Ma trận quyền
 | Endpoint | Lãnh đạo | IT | Analyst | Admin |
@@ -26,7 +31,11 @@ Các endpoint ngoài W05 trong tài liệu này vẫn là đề xuất lịch s�
 | POST /actions (đề xuất) | — | ✓ | ✓ | ✓ |
 | GET /actions, POST /actions/{id}/decision | — | — | ✓ | ✓ |
 | /drafts (mọi phương thức) | — | — | ✓ | ✓ |
-| GET /blocklist.txt | API key loại "export" | | | |
+| GET /dashboard | ✓ | ✓ (chỉ TLP CLEAR/GREEN) | ✓ | ✓ |
+| GET /ioc/enrichment | — | ✓ (bị chặn TLP thì nhận câu trung tính) | ✓ | ✓ |
+| GET /export/*, /taxii2/* | — | ✓ | ✓ | ✓ |
+
+Vai máy `export` (service token): chỉ `GET /api/export/*` và `/taxii2/*`; mọi route khác → 403.
 
 ## 3. Endpoint
 
@@ -139,8 +148,68 @@ Mọi integer public v1 nằm trong `0..9007199254740991` (ID bắt đầu từ 
 contract trả 503; draft ID không tồn tại trong DB hợp lệ trả 404. API v1 không tự migrate, không nhận subject/role
 từ client và chưa nối UI/OpenCTI.
 
-### GET /api/blocklist.txt?type=ipv4|domain|url&min_score=60
-Văn bản thuần, mỗi dòng một giá trị (không defang), đã loại allowlist. Header `X-Generated-At`.
+### GET /api/ioc/enrichment?value=<IOC> (F03, đã triển khai B43/B45)
+Khối "Làm giàu" của W02, chỉ gọi khi người dùng bấm. Bật khi có `PHONGHOA_ENRICH_DB`; gọi mạng thật cần thêm
+`PHONGHOA_ENRICH_LIVE=1` và khóa API. Chỉ nhận đúng một tham số `value`.
+```json
+{
+  "ioc": {"type": "ipv4", "value": "45.137.21.9", "display": "45[.]137[.]21[.]9"},
+  "status": "ok",
+  "providers": [{"provider": "virustotal", "label": "VirusTotal", "status": "ok", "cached": false, "message": "", "facts": [{"key": "malicious", "value": "12"}]}],
+  "confirmations": ["VirusTotal"],
+  "score": {"value": 72, "level": "high", "reason": "... (có 1 xác nhận từ làm giàu: VirusTotal)", "parts": {"reliability": 0.75, "confirmation": 0.75, "freshness": 0.96, "asset": 1.0}}
+}
+```
+- `status`: `ok` | `disabled` (chưa cấu hình hoặc mọi provider tắt; không phải lỗi) | `allowlisted` (không làm giàu).
+- `providers[].status`: `ok` | `not_found` | `disabled` | `blocked_tlp` | `rate_limited` | `error`; tối đa 20 `facts`.
+- IOC mang AMBER/RED ở bất kỳ đâu trong kho thì không gửi ra ngoài, kể cả khi người hỏi không thấy dữ liệu đó.
+  Analyst/admin nhận `blocked_tlp` kèm câu không nêu mức TLP. **Vai IT nhận đúng phản hồi của một IOC mà nguồn
+  chưa có dữ liệu** (`not_found`, hoặc `disabled` với provider chưa bật), giống từng byte; có test so sánh.
+- Lỗi: 401 `authentication_required`, 403 `forbidden` (lãnh đạo, vai `export`), 422 `invalid_ioc` / `private_ip`,
+  503 `lookup_unavailable`. Header `Cache-Control: no-store`, `Vary: Cf-Access-Jwt-Assertion`.
+
+### GET /api/dashboard (F06, đã triển khai B43)
+Không nhận tham số (có tham số → 422 `invalid_dashboard_query`). Khối nào lỗi nguồn thì `null`.
+```json
+{
+  "iocs": {
+    "generated_at": "2026-12-19T00:00:00Z", "window_days": 30,
+    "total": 6, "high": 2, "new_24h": 1,
+    "by_type": [{"type": "ip", "count": 1}, {"type": "domain", "count": 3}],
+    "by_source": [{"name": "Synthetic Alpha", "count": 4}],
+    "timeline": [{"date": "2026-12-19", "ip": 1, "domain": 0, "url": 0, "hash": 0, "email": 0}],
+    "malware": [{"name": "SyntheticLoader", "count": 2}],
+    "actors": [{"name": "Synthetic Group Green", "count": 1}],
+    "techniques": [{"technique": "T1071.001", "tactic": "command-and-control", "count": 2}]
+  },
+  "cves": {"matched": 3, "kev": 1, "top": [{"cve_id": "CVE-2024-0001", "title": "...", "kev": true, "priority": 1}]}
+}
+```
+- `by_type` luôn đủ 5 loại; `by_source` tối đa 10; `timeline` 30 ngày theo giờ Việt Nam; `malware`, `actors`
+  tối đa 5; `techniques` tối đa 200; `cves.top` tối đa 5. Ví dụ trên là dữ liệu GIẢ LẬP.
+- Số IOC đếm theo quyền TLP của người hỏi (quy tắc ở `F06-dashboard.md`).
+- Lỗi: 401, 403 (vai `export`, vai lạ), 503 `dashboard_unavailable` khi không xác thực được.
+
+### GET /api/export/* (F07, đã triển khai B36/B42)
+| Route | Tham số | Nội dung |
+|---|---|---|
+| `/api/export/blocklist.txt` | `type=ipv4\|domain\|url\|hash`, `min_score` | mỗi dòng một giá trị, không defang |
+| `/api/export/blocklist.csv` | `type`, `min_score` | `type,value,score,tlp,first_seen,last_seen,sources` |
+| `/api/export/suricata.rules` | `min_score` | luật Suricata |
+| `/api/export/sigma.yml` | `min_score` | luật Sigma YAML |
+
+- Chỉ IOC TLP:CLEAR/GREEN, đã loại allowlist và tài sản W04. `min_score` trong [20, 100]; mặc định
+  `F07_EXPORT_MIN_SCORE` (60). Tham số lạ hoặc lặp → 422 `invalid_export_query`.
+- Header `X-Generated-At` (thời điểm ảnh chụp). Thiếu `F07_EXPORT_SNAPSHOT_PATH` → 503 (fail-closed).
+- Mỗi lần xuất ghi một dòng nhật ký F22; ghi nhật ký lỗi → 500, không trả dữ liệu.
+
+### TAXII 2.1 /taxii2/* (F07, chỉ đọc)
+- Discovery `/taxii2/` → API root `/taxii2/phonghoa/` → `collections/` → `collections/{id}/` →
+  `collections/{id}/objects/`. Collection duy nhất `3a892cfa-9587-5c8d-ac1e-9f98db4a1033`
+  ("Phong Hoa scored indicators").
+- Header `Accept: application/taxii+json;version=2.1` (Accept khác → 406). Tham số `added_after`, `limit`
+  (1–1000, mặc định 100), `next`, `match[type]`; sai → 400. Envelope `{"more", "next", "objects"}`, header
+  `X-TAXII-Date-Added-First/Last`. Chưa có thu hồi: client nên định kỳ kéo lại toàn bộ.
 
 ### GET /api/health
 `{"status": "ok", "opencti": "ok", "db": "ok"}` — dùng cho Docker healthcheck.

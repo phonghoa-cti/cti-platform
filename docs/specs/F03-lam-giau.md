@@ -1,6 +1,6 @@
 # F03 — Làm giàu IOC (enrichment)
 
-- Vai: Hạ tầng & Dữ liệu · Mốc: v0.5 · Trạng thái: Đang làm (B37: có mã + test ngoại tuyến, chưa chạy với khóa thật)
+- Vai: Hạ tầng & Dữ liệu · Mốc: v0.5 · Trạng thái: Nháp (khớp mã ngày 19/12/2026: B37 lõi, B43 khối portal, B45 câu trung tính cho IT; chưa chạy với khóa thật)
 - Mã: `core/phonghoa_core/enrich/` · Test: `core/tests/test_enrich*.py`, `portal_api/tests/test_ioc_lookup_enrich.py`
 
 ## Mục tiêu
@@ -57,6 +57,9 @@ Hàm riêng `phonghoa_core.enrich.score_with_enrichment(inp, report)`; công th�
   Trả về `EnrichedLookup(response, enrichment, enriched_score)`; `response` giữ nguyên như `lookup()`.
   Mức TLP để chặn lấy từ bản ghi đầy đủ (mọi TLP) và các nguồn của IOC, không theo vai trò người hỏi; không đọc
   được mức TLP → coi như `TLP:RED`. IOC trong allowlist không được làm giàu.
+- Portal: `GET /api/ioc/enrichment?value=...` (`portal_api/enrichment_api.py`, hợp đồng ở `api-portal.md`).
+  Analyst/admin thấy `blocked_tlp`; vai IT nhận đúng phản hồi của IOC mà nguồn chưa có dữ liệu (`not_found`,
+  hoặc `disabled` nếu provider chưa bật), để không suy ra được kho có dữ liệu AMBER/RED về IOC đó.
 
 ## Tiêu chí chấp nhận
 - [x] 5 provider, mỗi provider có fixture giả lập và test parse.
@@ -65,7 +68,8 @@ Hàm riêng `phonghoa_core.enrich.score_with_enrichment(inp, report)`; công th�
 - [x] Khóa API chỉ đọc từ biến môi trường, không có trong repo; test không gọi mạng.
 - [ ] ≥ 3 nguồn chạy thật trên IP, domain, hash (cần khóa thật + `PHONGHOA_ENRICH_LIVE=1`).
 - [ ] Không vượt giới hạn miễn phí trong 7 ngày chạy (ghi số lượt gọi vào devlog; đếm bằng bảng `calls`).
-- [ ] Portal hiển thị khối "Làm giàu" (cần thêm trường vào schema API và route; ngoài phạm vi B37).
+- [x] Portal hiển thị khối "Làm giàu" (B43); IT không phân biệt được IOC bị chặn TLP với IOC không có dữ liệu,
+      có test so phản hồi giống hệt (B45).
 
 ## Không làm
 - Không tự động làm giàu toàn bộ IOC từ feed (vượt hạn mức API); chỉ làm khi analyst yêu cầu.

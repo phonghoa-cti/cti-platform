@@ -5,16 +5,20 @@ allowlist không làm giàu, cache 24 giờ và hạn mức nằm trong ``phongh
 Bật bằng ``PHONGHOA_ENRICH_DB`` (tệp SQLite cache/hạn mức). Thiếu biến này, hoặc mọi provider đều tắt
 (thiếu khóa, chưa đặt ``PHONGHOA_ENRICH_LIVE=1``), thì trả ``status: "disabled"``: giao diện ghi "chưa bật",
 không coi là lỗi. ``/api/ioc`` giữ nguyên hợp đồng cũ; khối này là route riêng, chỉ gọi khi người dùng bấm.
+
+IOC bị chặn vì TLP: analyst/admin thấy trạng thái ``blocked_tlp``. Vai IT nhận đúng phản hồi của một IOC mà
+nguồn chưa có dữ liệu (hoặc nguồn chưa bật), để không suy ra được là kho có dữ liệu AMBER/RED về IOC đó.
 """
 
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
 from fastapi import Depends, FastAPI, Request
 
 from phonghoa_core.enrich import PROVIDERS, Enricher, EnrichStore, ProviderResult, external_confirmations
+from phonghoa_core.enrich.engine import LIVE_ENV
 from portal_api.auth import AccessJwtVerifier, AuthenticationError, AuthenticationUnavailable, Principal
 from portal_api.ioc_lookup import (
     AssetStorePort,
@@ -40,6 +44,10 @@ ENRICH_ROLES = frozenset({"it", "analyst", "admin"})
 DB_ENV = "PHONGHOA_ENRICH_DB"
 UNAVAILABLE = ("lookup_unavailable", "Dịch vụ tra cứu tạm thời không sẵn sàng")
 LABELS = {provider.name: provider.label for provider in PROVIDERS}
+KEY_ENVS = {provider.name: provider.key_env for provider in PROVIDERS}
+SEES_TLP_REASON = frozenset({"analyst", "admin"})
+# Phải trùng từng chữ với phonghoa_core.enrich.engine (test so phản hồi giống hệt sẽ báo nếu lệch).
+NO_DATA_MESSAGE = "nguồn chưa có dữ liệu về IOC này"
 # Không nêu mức TLP trong thông báo: vai IT không được biết IOC có dữ liệu AMBER/RED ở mức nào.
 BLOCKED_MESSAGE = "Không gửi IOC này ra dịch vụ bên ngoài theo quy tắc TLP"
 MAX_FACTS = 20
@@ -62,10 +70,39 @@ def _provider_view(item: ProviderResult) -> EnrichmentProviderView:
     )
 
 
-def enrichment_view(result: EnrichedLookup) -> IocEnrichmentResponse:
-    """Chuyển kết quả ``lookup_enriched`` thành hợp đồng JSON của khối "Làm giàu"."""
+def neutral_result(env: Mapping[str, str]) -> Callable[[ProviderResult], ProviderResult]:
+    """Kết quả thay cho ``blocked_tlp`` với vai IT: như khi IOC thường gặp nguồn chưa có dữ liệu.
+
+    Lặp lại đúng thứ tự kiểm của ``Enricher._run`` (thiếu khóa, rồi tắt gọi mạng) để nguồn chưa bật vẫn hiện
+    "chưa bật" như mọi IOC khác. Enricher ở đây luôn dựng từ ``env``, nên gọi mạng bật khi và chỉ khi
+    ``PHONGHOA_ENRICH_LIVE=1``.
+    """
+    # ponytail: không giả lập cache/hạn mức; IT bấm lại IOC thường thấy "từ cache", IOC bị chặn thì không.
+    # Cần kín hơn thì nhớ thời điểm trả kết quả trung tính theo IOC trong 24 giờ.
+
+    def neutral(item: ProviderResult) -> ProviderResult:
+        key_env = KEY_ENVS.get(item.provider)
+        if key_env and not (env.get(key_env) or "").strip():
+            return ProviderResult(item.provider, "disabled", message=f"thiếu biến môi trường {key_env}")
+        if env.get(LIVE_ENV) != "1":
+            return ProviderResult(item.provider, "disabled", message=f"gọi mạng thật đang tắt ({LIVE_ENV}=1)")
+        return ProviderResult(item.provider, "not_found", message=NO_DATA_MESSAGE)
+
+    return neutral
+
+
+def enrichment_view(
+    result: EnrichedLookup, *, mask_blocked: Callable[[ProviderResult], ProviderResult] | None = None
+) -> IocEnrichmentResponse:
+    """Chuyển kết quả ``lookup_enriched`` thành hợp đồng JSON của khối "Làm giàu".
+
+    ``mask_blocked`` (vai IT) thay mọi kết quả ``blocked_tlp`` bằng kết quả trung tính.
+    """
     report = result.enrichment
-    providers = [] if report is None else [_provider_view(item) for item in report.results]
+    results = () if report is None else report.results
+    if mask_blocked is not None:
+        results = tuple(mask_blocked(item) if item.status == "blocked_tlp" else item for item in results)
+    providers = [_provider_view(item) for item in results]
     if result.response.state == "allowlisted":
         status = "allowlisted"
     elif report is None or (providers and all(item.status == "disabled" for item in providers)):
@@ -104,6 +141,7 @@ def register_enrichment_routes(
     if enricher is None and env.get(DB_ENV):
         enricher = Enricher(EnrichStore(env[DB_ENV]), env=env)
     service = LookupService(lookup_port, asset_store=asset_store, enricher=enricher)
+    mask_for_it = neutral_result(env)
 
     @app.middleware("http")
     async def enrichment_headers(request: Request, call_next):
@@ -138,4 +176,5 @@ def register_enrichment_routes(
             raise ApiFailure(422, "invalid_ioc", "IOC không hợp lệ") from exc
         except Exception as exc:  # LookupUnavailable, lỗi cache SQLite...: không trả dữ liệu dở dang
             raise ApiFailure(503, *UNAVAILABLE) from exc
-        return enrichment_view(result)
+        hide_reason = not principal.roles.intersection(SEES_TLP_REASON)
+        return enrichment_view(result, mask_blocked=mask_for_it if hide_reason else None)
