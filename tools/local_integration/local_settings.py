@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 
-from portal_api.settings import Settings, SettingsError
+from portal_api.settings import IOC_SNAPSHOT_MAX_AGE_HOURS, Settings, SettingsError
 
 
 def make_local_settings(
@@ -13,6 +13,9 @@ def make_local_settings(
     temp_root: Path,
     gateway_port: int,
     roles_by_subject: Mapping[str, frozenset[str]],
+    *,
+    ioc_snapshot_path: Path | None = None,
+    ioc_snapshot_max_age_hours: int = IOC_SNAPSHOT_MAX_AGE_HOURS,
 ) -> Settings:
     """Tạo Settings HTTP chỉ cho DB chưa tồn tại nằm trong temp root do run sở hữu."""
 
@@ -35,4 +38,6 @@ def make_local_settings(
         db_path=database,
         portal_origin=f"http://127.0.0.1:{gateway_port}",
         roles_by_subject=roles_by_subject,
+        ioc_snapshot_path=ioc_snapshot_path,
+        ioc_snapshot_max_age_hours=ioc_snapshot_max_age_hours,
     )

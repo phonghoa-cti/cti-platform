@@ -71,6 +71,8 @@ PYTHONPATH=core .venv/bin/python -m connectors.scheduler.run --live --publish \
 Thêm vào môi trường của portal_api (xem `deploy/.env.example`):
 ```bash
 F07_EXPORT_SNAPSHOT_PATH=/duong/dan/data/f07-snapshot.json   # cùng tệp scheduler ghi
+W02_IOC_SNAPSHOT_PATH=/duong/dan/data/f07-snapshot.json      # tra cứu /api/ioc đọc cùng tệp đó
+W02_IOC_SNAPSHOT_MAX_AGE_HOURS=24   # ảnh chụp cũ hơn thì /api/ioc trả 503, không trả "không thấy"
 F07_EXPORT_MIN_SCORE=60        # 20–100; 1 nguồn Admiralty B chỉ đạt tối đa 40 điểm, lab có thể hạ về 20
 CF_ACCESS_SERVICE_CLIENT_IDS=<client-id>.access   # service token Cloudflare Access của firewall/SIEM
 ```
@@ -81,6 +83,73 @@ curl -fsS -H "CF-Access-Client-Id: $CF_ID" -H "CF-Access-Client-Secret: $CF_SECR
 ```
 Service token chỉ nhận vai `export`: vào được route xuất F07 (`EXPORT_ROLES` trong `portal_api/export_api.py`),
 không bao giờ có quyền của người dùng it/analyst/admin (tra IOC, nháp, nhật ký, sửa tài sản trả 403).
+
+### 7. Chạy demo portal (tra cứu W02, dashboard F06, xuất F07, làm giàu F03)
+Demo chạy trên máy của nhóm, đọc ảnh chụp thật do bước 5 ghi (`data/f07-snapshot.json`), và chỉ nghe ở
+`127.0.0.1`. Cần venv ở bước 3 và Node.js 22.12 trở lên.
+
+**Bước 1 — build portal web (một lần, hoặc sau mỗi lần đổi mã `portal/web`):**
+```bash
+cd portal/web && npm ci && npm run build && cd ../..   # cài đúng thư viện theo lock rồi build bản chạy
+```
+
+**Bước 2 — terminal thứ nhất: chạy portal web ở loopback, cổng 3002:**
+```bash
+cd portal/web && npx next start -H 127.0.0.1 -p 3002   # giao diện; chưa có API thì các trang báo "chưa sẵn sàng"
+```
+
+**Bước 3 — terminal thứ hai: chạy API và gateway trên ảnh chụp thật:**
+```bash
+make demo-portal                       # vai analyst, ảnh chụp data/f07-snapshot.json
+make demo-portal VAI=it                # xem như nhân viên IT: không thấy nguồn/quan hệ AMBER/RED
+make demo-portal SNAPSHOT=data/smoke-e2e/f07-snapshot.json   # dùng ảnh chụp do make smoke-e2e ghi
+```
+`make demo-portal` gọi `.venv/bin/python scripts/chay_portal.py --snapshot ... --vai ...`. Trên Windows gọi
+thẳng: `.venv\Scripts\python.exe scripts\chay_portal.py --snapshot data\f07-snapshot.json`. Tham số thêm khi gọi
+thẳng: `--cong` (cổng gateway, mặc định 8790), `--cong-ui` (cổng portal web, mặc định 3002), `--phut` (thời hạn
+phiên, mặc định 120, tối đa 480), `--tuoi-toi-da-gio` (mặc định 24).
+
+Khi thấy dòng `READY http://127.0.0.1:8790 (vai analyst, N IOC, ảnh chụp ...)`, mở trình duyệt:
+- `http://127.0.0.1:8790/tra-cuu`: tra cứu IOC (W02); bấm "Làm giàu ngay" để chạy F03;
+- `http://127.0.0.1:8790/bang-dieu-khien`: dashboard F06;
+- `http://127.0.0.1:8790/xuat-du-lieu`: tải blocklist, luật Suricata/Sigma (F07);
+- `http://127.0.0.1:8790/tai-san`: thêm tài sản của doanh nghiệp (W04), IOC trùng tài sản không bị xuất.
+
+Phải gõ đúng `127.0.0.1`. Gõ `localhost` thì gateway từ chối (400 `invalid_host`).
+
+**Đăng nhập demo:** không có trang đăng nhập và không có công tắc tắt xác thực. Mỗi lần chạy, script sinh một
+khóa RSA tạm và ký một JWT cho tài khoản `demo-<vai>`, hết hạn sau `--phut` phút. API kiểm JWT bằng đúng bộ kiểm
+của production (`AccessJwtVerifier`), chỉ khác là tin khóa tạm thay vì khóa Cloudflare. Gateway
+(`tools/local_integration/gateway.mjs`) gắn JWT đó vào mọi yêu cầu `/api/*`. Gọi thẳng cổng API mà không có JWT sẽ
+nhận 401. Muốn đổi vai thì dừng rồi chạy lại với `VAI` khác.
+
+**Làm giàu F03:** gọi mạng thật mặc định TẮT, khối làm giàu hiện "chưa bật". Muốn gọi thật, đặt biến trước bước 3:
+```bash
+export PHONGHOA_ENRICH_LIVE=1                         # bật gọi VirusTotal/AbuseIPDB/Shodan thật
+read -rs VIRUSTOTAL_API_KEY && export VIRUSTOTAL_API_KEY   # dán khóa, không hiện ra màn hình
+read -rs ABUSEIPDB_API_KEY && export ABUSEIPDB_API_KEY
+export PHONGHOA_ENRICH_DB=$PWD/data/enrich-cache.sqlite    # giữ cache giữa các lần chạy (mặc định: thư mục tạm)
+```
+IOC mang TLP:AMBER/RED không bao giờ được gửi ra ngoài, kể cả khi đã bật.
+
+**Dừng:**
+1. Terminal thứ hai: `Ctrl+C`. Script in `STOPPED`, dừng API và gateway, xóa thư mục tạm (nháp, tài sản và cache
+   làm giàu mặc định của phiên demo đều mất). Hết `--phut` phút script cũng tự dừng như vậy.
+2. Terminal thứ nhất: `Ctrl+C` để dừng portal web.
+
+Script không đụng stack Docker/OpenCTI; dừng demo không ảnh hưởng lab.
+
+**Tự kiểm ngoại tuyến (không cần lab):**
+```bash
+make smoke-demo-portal   # dựng API + gateway thật trên ảnh chụp GIẢ LẬP, gọi tra cứu/dashboard/blocklist/làm giàu
+```
+Kết quả đạt: năm dòng `PASS ...` (có dòng "gọi thẳng API không JWT HTTP 401") và dòng cuối `SMOKE PASS`.
+
+Giới hạn hiện tại:
+- Ảnh chụp chỉ chứa IOC TLP:CLEAR/GREEN (scheduler bỏ IOC AMBER/RED khi đồng bộ). Vì vậy trên lab, vai analyst
+  cũng không thấy IOC AMBER/RED; chỉ quan hệ (mã độc, nhóm, kỹ thuật) có thể mang AMBER.
+- Khối CVE trên dashboard hiện "chưa sẵn sàng" vì demo chưa nối nguồn CVE W03.
+- Nhãn trên trang `/tra-cuu` vẫn ghi "Dữ liệu tổng hợp cục bộ" dù đang đọc ảnh chụp thật (chưa sửa `portal/web`).
 
 ## Kiểm tra
 - `make smoke-e2e` kết thúc bằng `SMOKE PASS`.
@@ -94,10 +163,14 @@ không bao giờ có quyền của người dùng it/analyst/admin (tra IOC, nh�
 | `FAIL scheduler --publish ... lỗi: ['feodo']` | mạng không tới nguồn | chạy lại sau; scheduler tự chờ 5→10→20 phút |
 | Indicator không tăng, mẫu ID thiếu | worker chưa nhập xong hoặc lỗi | `docker logs --since 10m phonghoa-f01-demo-worker-1` |
 | `sync: ảnh chụp F07 có 0 IOC` | IOC đều cũ (điểm giảm theo thời gian) hoặc không phải TLP:CLEAR/GREEN | xem `evidence.json`, kiểm marking trong OpenCTI |
+| `FAIL ảnh chụp ... thiếu, hỏng hoặc cũ hơn 24 giờ` | chưa chạy bước 5 hoặc scheduler đã ngừng | chạy lại `--sync-snapshot`; demo ảnh chụp cũ thì thêm `--tuoi-toi-da-gio 168` |
+| Trang tra cứu báo "nguồn không khả dụng" giữa buổi demo | ảnh chụp vừa quá tuổi tối đa, hoặc JWT demo hết hạn (401) | đồng bộ lại ảnh chụp, hoặc dừng và chạy lại `make demo-portal` |
+| `400 invalid_host` | mở bằng `localhost` | mở `http://127.0.0.1:8790` |
 | `blocklist: {...0...}` dù ảnh chụp có IOC | điểm dưới ngưỡng | hạ `min_score` (tối thiểu 20); 1 nguồn mức C mới tải chỉ khoảng 30 điểm |
 
 ## Học thêm
 - **Bundle STIX:** một tệp JSON gom nhiều object (Indicator, nguồn, marking) để gửi một lần.
 - **Idempotent:** chạy lại bao nhiêu lần kết quả vẫn như chạy một lần; ở đây nhờ ID tất định và so SHA-256.
 - **Ghi atomic:** ghi ra tệp tạm rồi đổi tên, nên người đọc không bao giờ thấy tệp ghi dở.
+- **JWT:** chuỗi đã ký số ghi "ai, vai gì, hết hạn lúc nào"; API kiểm chữ ký nên không giả được nếu không có khóa.
 - **Service token:** cặp Client ID/Secret cho máy (firewall) đăng nhập qua Cloudflare Access thay cho người dùng.

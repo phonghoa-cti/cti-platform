@@ -13,6 +13,15 @@ const TECHNOLOGY_API_PATH = /^\/api\/assets\/technologies(?:\/[1-9][0-9]*)?$/;
 const CVE_API_PATH = "/api/cves";
 const CVE_STATUS_VIEW_PATH = "/api/cves/status-view";
 const CVE_STATUS_API_PATH = /^\/api\/cves\/CVE-[0-9]{4}-[0-9]{4,}\/technologies\/[1-9][0-9]*\/status(?:-history)?$/;
+// Demo portal (scripts/chay_portal.py): F06 dashboard, F03 làm giàu, F07 tải về; chỉ GET, đúng từng đường dẫn.
+const READ_ONLY_API_PATHS = new Set([
+  "/api/dashboard",
+  "/api/ioc/enrichment",
+  "/api/export/blocklist.txt",
+  "/api/export/blocklist.csv",
+  "/api/export/suricata.rules",
+  "/api/export/sigma.yml",
+]);
 
 function dynamicHopHeaders(headers) {
   const names = new Set(HOP_BY_HOP);
@@ -122,9 +131,10 @@ export async function startGateway({ apiPort, uiPort, port, jwt, requestTimeoutM
     const isStatus = CVE_STATUS_API_PATH.test(url.pathname);
     const isStatusHistory = isStatus && url.pathname.endsWith("/status-history");
     const statusMethodAllowed = isStatusHistory ? request.method === "GET" : ["GET", "PUT"].includes(request.method ?? "");
-    if (isCve && request.method !== "GET") return safeError(response, 404, "not_found");
+    const isReadOnly = READ_ONLY_API_PATHS.has(url.pathname);
+    if ((isCve || isReadOnly) && request.method !== "GET") return safeError(response, 404, "not_found");
     if (isStatus && !statusMethodAllowed) return safeError(response, 404, "not_found");
-    if (isApi && !isV1 && !isAsset && !isTechnology && !isCve && !isStatus && url.pathname !== IOC_API_PATH && !LEGACY_API_PATH.test(url.pathname)) {
+    if (isApi && !isV1 && !isAsset && !isTechnology && !isCve && !isStatus && !isReadOnly && url.pathname !== IOC_API_PATH && !LEGACY_API_PATH.test(url.pathname)) {
       return safeError(response, 404, "not_found");
     }
     if (isCve && cveGetFailurePending) {
