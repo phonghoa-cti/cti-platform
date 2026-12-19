@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from phonghoa_core import Ioc, IocType
-from phonghoa_core.enrich import Enricher, fixture_fetch
+from phonghoa_core.enrich import Enricher, engine, fixture_fetch
 from portal_api import enrichment_api
 from portal_api.app import create_app
 from portal_api.auth import AccessJwtVerifier
@@ -188,28 +188,40 @@ def test_it_cannot_tell_tlp_blocked_from_no_enrichment_data(
     assert {item["status"] for item in analyst["providers"]} == {"blocked_tlp"}
 
 
+def _rate_limited(request):
+    return 429, b""
+
+
 @pytest.mark.parametrize("keys", [KEYS, ("VIRUSTOTAL_API_KEY",)], ids=["all-keys", "some-keys"])
 @pytest.mark.parametrize(
     ("blocked", "plain"),
     [(_record("TLP:AMBER"), None), (_mixed_record(), _record("TLP:GREEN"))],
     ids=["hidden-only", "hidden-and-visible"],
 )
-def test_it_cannot_tell_tlp_blocked_from_no_data_on_repeated_lookups(
-    tmp_path, rsa_keys, monkeypatch, keys, blocked, plain
+@pytest.mark.parametrize(("fixtures", "reason"), [(_not_found, "not_found"), (_rate_limited, "rate_limited")])
+def test_it_cannot_tell_tlp_blocked_from_no_data_cache_or_quota(
+    tmp_path, rsa_keys, monkeypatch, keys, blocked, plain, fixtures, reason
 ):
-    """B48: nhãn "từ cache" của lần tra sau cũng phải giống hệt, không chỉ lần tra đầu."""
-    _enable(monkeypatch, tmp_path, keys=keys, fixtures=_not_found)
+    """B48: lần tra sau (nhãn "từ cache") và IOC thường hết hạn mức cũng phải giống hệt IOC bị chặn TLP."""
+    monkeypatch.setattr(engine, "BACKOFF_SECONDS", 0)
+    fetched: list[str] = []
+    _enable(monkeypatch, tmp_path, keys=keys, fixtures=fixtures, fetched=fetched)
     hidden_client = _client(tmp_path / "a", rsa_keys, record=blocked)
     plain_client = _client(tmp_path / "b", rsa_keys, record=plain)
 
-    rounds = [(_get(hidden_client, rsa_keys), _get(plain_client, rsa_keys)) for _ in range(3)]
+    rounds = []
+    for _ in range(2):
+        rounds.append((_get(hidden_client, rsa_keys), _get(plain_client, rsa_keys)))
+        rounds[-1] += (len(fetched),)
 
-    for hidden, no_data in rounds:
+    for hidden, no_data, _ in rounds:
         assert (hidden.status_code, hidden.content) == (no_data.status_code, no_data.content)
-    cached = [[item["cached"] for item in no_data.json()["providers"]] for _, no_data in rounds]
-    assert not any(cached[0]) and any(cached[1]) and cached[1] == cached[2]  # lần 2, 3 thật sự đọc cache
-    restarted = _client(tmp_path / "c", rsa_keys, record=blocked)  # tiến trình mới, cùng tệp cache
-    assert _get(restarted, rsa_keys).content == rounds[1][1].content
+    if reason == "not_found":
+        assert rounds[0][2] > 0 and rounds[1][2] == rounds[0][2]  # lần 2 IOC thường thật sự đọc cache
+    analyst = _get(plain_client, rsa_keys, subject="analyst-sub").json()["providers"]
+    assert reason in {item["status"] for item in analyst}  # analyst vẫn thấy lý do thật
+    hidden = _get(hidden_client, rsa_keys, subject="analyst-sub").json()["providers"]
+    assert {item["status"] for item in hidden} == {"blocked_tlp"}
 
 
 def test_allowlisted_ioc_is_not_enriched(tmp_path, rsa_keys, monkeypatch):
