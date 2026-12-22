@@ -11,6 +11,8 @@ import {
 } from "@/data/assets";
 import type { TechnologyProvider } from "@/data/technologies";
 import { TechnologyPanel } from "@/components/technology-panel";
+import { PortalShell } from "@/components/portal-sidebar";
+import { Skeleton } from "@/components/skeleton";
 import { AssetsCsvButton } from "@/components/assets-csv-button";
 import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
@@ -54,6 +56,8 @@ export function AssetsApp({
   const [loadError, setLoadError] = useState<AssetErrorKind | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [valueInvalid, setValueInvalid] = useState(false);
+  const [savedId, setSavedId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AssetItem | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -122,6 +126,7 @@ export function AssetsApp({
   const startCreate = () => {
     setForm({ mode: "create", value: "", note: "" });
     setFormError(null);
+    setValueInvalid(false);
     setDeleteTarget(null);
     setNotice(null);
   };
@@ -129,6 +134,7 @@ export function AssetsApp({
   const startEdit = (item: AssetItem) => {
     setForm({ mode: "edit", item, value: item.value, note: item.note });
     setFormError(null);
+    setValueInvalid(false);
     setDeleteTarget(null);
     setNotice(null);
   };
@@ -139,17 +145,22 @@ export function AssetsApp({
     const invalid = validate(type, form.value, messages);
     if (invalid) {
       setFormError(invalid);
+      setValueInvalid(true);
+      document.getElementById("asset-value")?.focus();
       return;
     }
     setSaving(true);
+    setSavedId(null);
     const context = contextRef.current;
     setFormError(null);
+    setValueInvalid(false);
     setNotice(null);
     try {
+      let saved: AssetItem;
       if (form.mode === "create") {
-        await source.create({ type, value: form.value, note: form.note });
+        saved = await source.create({ type, value: form.value, note: form.note });
       } else {
-        await source.update(form.item!.id, {
+        saved = await source.update(form.item!.id, {
           type,
           value: form.value,
           note: form.note,
@@ -158,6 +169,7 @@ export function AssetsApp({
       }
       if (context !== contextRef.current) return;
       setForm(null);
+      setSavedId(saved.id);
       setNotice({ kind: "success", message: messages.saved });
       const refreshed = await load(type, true);
       if (context !== contextRef.current) return;
@@ -214,15 +226,12 @@ export function AssetsApp({
   const loadErrorMessage = loadError ? messages.errors[loadError] ?? messages.errors.unavailable : "";
 
   return (
+    <PortalShell current="assets" locale={locale} sample={sourceMode === "sample"} onLocaleChange={setLocale}>
     <main className="assets-app">
       <header className="assets-app__topbar">
         <div>
           <h1>{messages.title}</h1>
           <p>{messages.description}</p>
-        </div>
-        <div className="assets-app__locale" aria-label={messages.language}>
-          <button type="button" aria-pressed={locale === "vi"} onClick={() => setLocale("vi")}>Tiếng Việt</button>
-          <button type="button" aria-pressed={locale === "en"} onClick={() => setLocale("en")}>English</button>
         </div>
       </header>
       <p className="assets-app__sample-label">
@@ -260,9 +269,12 @@ export function AssetsApp({
                 id="asset-value"
                 autoFocus
                 autoComplete="off"
+                aria-invalid={valueInvalid}
+                aria-describedby={valueInvalid ? "asset-value-error" : undefined}
                 value={form.value}
-                onChange={(event) => setForm({ ...form, value: event.target.value })}
+                onChange={(event) => { setForm({ ...form, value: event.target.value }); setValueInvalid(false); if (valueInvalid) setFormError(null); }}
               />
+              {formError && valueInvalid && <p id="asset-value-error" className="assets-app__form-error" role="alert">{formError}</p>}
               <span>{type === "domain" ? messages.domainHelp : messages.cidrHelp}</span>
             </div>
             <div className="assets-app__field">
@@ -270,12 +282,12 @@ export function AssetsApp({
               <input id="asset-note" maxLength={500} value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} />
             </div>
             <div className="assets-app__form-actions">
-              <button className="assets-app__primary" type="submit" disabled={saving}>
+              <button className="assets-app__primary" type="submit" disabled={saving} aria-busy={saving}>
                 {saving ? messages.saving : form.mode === "create" ? messages.save : messages.saveChanges}
               </button>
               <button className="assets-app__secondary" type="button" disabled={saving} onClick={() => setForm(null)}>{messages.cancel}</button>
             </div>
-            {formError && <p className="assets-app__form-error" role="alert">{formError}</p>}
+            {formError && !valueInvalid && <p className="assets-app__form-error" role="alert">{formError}</p>}
           </form>
         )}
 
@@ -288,7 +300,8 @@ export function AssetsApp({
           </div>
         )}
 
-        {loading && <div className="assets-app__state" role="status"><span className="loading-bar" />{messages.loading}</div>}
+        {loading && items.length === 0 && <div className="assets-app__state" role="status"><span className="loading-bar" />{messages.loading}</div>}
+        {loading && items.length === 0 && <Skeleton rows={3} />}
         {!loading && loadError && (
           <div className="assets-app__state assets-app__state--error" role="alert">
             <p>{loadErrorMessage}</p>
@@ -296,13 +309,13 @@ export function AssetsApp({
           </div>
         )}
         {!loading && !loadError && items.length === 0 && <p className="assets-app__empty">{empty}</p>}
-        {!loading && !loadError && items.length > 0 && (
+        {!loadError && items.length > 0 && (
           <div className="assets-app__table-wrap">
             <table className="assets-app__table">
               <caption className="sr-only">{messages.tableCaption} {typeLabel}</caption>
               <thead><tr><th>{typeLabel}</th><th>{messages.note}</th><th>{messages.version}</th><th>{messages.actions}</th></tr></thead>
               <tbody>{items.map((item) => (
-                <tr key={item.id}>
+                <tr key={item.id} className={savedId === item.id ? "is-saved" : undefined}>
                   <td><code>{item.value}</code></td>
                   <td>{item.note || messages.noNote}</td>
                   <td><span className="assets-app__version">v{item.version}</span></td>
@@ -328,5 +341,6 @@ export function AssetsApp({
         </>}
       </section>
     </main>
+    </PortalShell>
   );
 }

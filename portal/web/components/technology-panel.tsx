@@ -7,6 +7,7 @@ import {
   type TechnologyItem,
   type TechnologyProvider,
 } from "@/data/technologies";
+import { Skeleton } from "@/components/skeleton";
 import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
 
@@ -19,6 +20,8 @@ type TechnologyForm = {
   softwareVersion: string;
   note: string;
 };
+type TechnologyField = "vendor" | "product" | "softwareVersion" | "note";
+const FIELD_IDS: Record<TechnologyField, string> = { vendor: "technology-vendor", product: "technology-product", softwareVersion: "technology-software-version", note: "technology-note" };
 type Notice = { kind: "error" | "success" | "committed-refresh" | "unknown"; message: string };
 type LoadMode = "normal" | "background" | "mutation-refresh" | "committed-retry" | "unknown-reconcile";
 
@@ -36,10 +39,13 @@ function invalidText(value: string, label: string, maximum: number, messages: ty
 }
 
 function validate(form: TechnologyForm, messages: typeof vi.w04Technology) {
-  return invalidText(form.vendor, messages.vendor, 128, messages)
-    ?? invalidText(form.product, messages.product, 256, messages)
-    ?? invalidText(form.softwareVersion, messages.softwareVersion, 128, messages)
-    ?? (Array.from(form.note).length > 500 ? messages.noteMaximum : null);
+  const errors: [TechnologyField, string | null][] = [
+    ["vendor", invalidText(form.vendor, messages.vendor, 128, messages)],
+    ["product", invalidText(form.product, messages.product, 256, messages)],
+    ["softwareVersion", invalidText(form.softwareVersion, messages.softwareVersion, 128, messages)],
+    ["note", Array.from(form.note).length > 500 ? messages.noteMaximum : null],
+  ];
+  return errors.find((entry): entry is [TechnologyField, string] => entry[1] !== null) ?? null;
 }
 
 export function TechnologyPanel({
@@ -56,6 +62,8 @@ export function TechnologyPanel({
   const [loadError, setLoadError] = useState<AssetErrorKind | null>(null);
   const [form, setForm] = useState<TechnologyForm | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [invalidField, setInvalidField] = useState<TechnologyField | null>(null);
+  const [savedId, setSavedId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<TechnologyItem | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -132,6 +140,7 @@ export function TechnologyPanel({
     if (locked) return;
     setForm({ mode: "create", vendor: "", product: "", softwareVersion: "", note: "" });
     setFormError(null);
+    setInvalidField(null);
     setDeleteTarget(null);
     setNotice(null);
   };
@@ -147,6 +156,7 @@ export function TechnologyPanel({
       note: item.note,
     });
     setFormError(null);
+    setInvalidField(null);
     setDeleteTarget(null);
     setNotice(null);
   };
@@ -156,12 +166,16 @@ export function TechnologyPanel({
     if (!form || saving || locked) return;
     const invalid = validate(form, messages);
     if (invalid) {
-      setFormError(invalid);
+      setFormError(invalid[1]);
+      setInvalidField(invalid[0]);
+      document.getElementById(FIELD_IDS[invalid[0]])?.focus();
       return;
     }
     setSaving(true);
+    setSavedId(null);
     const context = contextRef.current;
     setFormError(null);
+    setInvalidField(null);
     setNotice(null);
     const input = {
       vendor: form.vendor,
@@ -170,13 +184,15 @@ export function TechnologyPanel({
       note: form.note,
     };
     try {
+      let saved: TechnologyItem;
       if (form.mode === "create") {
-        await provider.create(input);
+        saved = await provider.create(input);
       } else {
-        await provider.update(form.item!.id, { ...input, expectedVersion: form.item!.version });
+        saved = await provider.update(form.item!.id, { ...input, expectedVersion: form.item!.version });
       }
       if (context !== contextRef.current) return;
       setForm(null);
+      setSavedId(saved.id);
       setNotice({ kind: "success", message: messages.saved });
       const refreshed = await load("mutation-refresh");
       if (context !== contextRef.current) return;
@@ -230,6 +246,16 @@ export function TechnologyPanel({
 
   const loadErrorMessage = loadError ? messages.errors[loadError] ?? messages.errors.unavailable : "";
 
+  const edit = (key: TechnologyField, value: string) => {
+    if (form) setForm({ ...form, [key]: value });
+    if (invalidField === key) {
+      setInvalidField(null);
+      setFormError(null);
+    }
+  };
+  const fieldError = (key: TechnologyField) => formError && invalidField === key
+    && <p id="technology-field-error" className="assets-app__form-error" role="alert">{formError}</p>;
+
   if (!active) return null;
 
   return (
@@ -254,22 +280,26 @@ export function TechnologyPanel({
                 id={id}
                 autoFocus={key === "vendor"}
                 autoComplete="off"
+                aria-invalid={invalidField === key}
+                aria-describedby={invalidField === key ? "technology-field-error" : undefined}
                 value={form[key]}
-                onChange={(event) => setForm({ ...form, [key]: event.target.value })}
+                onChange={(event) => edit(key, event.target.value)}
               />
+              {fieldError(key)}
             </div>
           ))}
           <div className="assets-app__field">
             <label htmlFor="technology-note">{messages.note}</label>
-            <input id="technology-note" value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} />
+            <input id="technology-note" aria-invalid={invalidField === "note"} aria-describedby={invalidField === "note" ? "technology-field-error" : undefined} value={form.note} onChange={(event) => edit("note", event.target.value)} />
+            {fieldError("note")}
           </div>
           <div className="assets-app__form-actions">
-            <button className="assets-app__primary" type="submit" disabled={saving}>
+            <button className="assets-app__primary" type="submit" disabled={saving} aria-busy={saving}>
               {saving ? messages.saving : form.mode === "create" ? messages.save : messages.saveChanges}
             </button>
             <button className="assets-app__secondary" type="button" disabled={saving} onClick={() => setForm(null)}>{messages.cancel}</button>
           </div>
-          {formError && <p className="assets-app__form-error" role="alert">{formError}</p>}
+          {formError && !invalidField && <p className="assets-app__form-error" role="alert">{formError}</p>}
         </form>
       )}
 
@@ -288,7 +318,8 @@ export function TechnologyPanel({
         </div>
       )}
 
-      {loading && <div className="assets-app__state" role="status"><span className="loading-bar" />{messages.loading}</div>}
+      {loading && items.length === 0 && <div className="assets-app__state" role="status"><span className="loading-bar" />{messages.loading}</div>}
+      {loading && items.length === 0 && <Skeleton rows={3} />}
       {!loading && loadError && (
         <div className="assets-app__state assets-app__state--error" role="alert">
           <p>{loadErrorMessage}</p>
@@ -296,15 +327,15 @@ export function TechnologyPanel({
         </div>
       )}
       {!loading && !loadError && items.length === 0 && <p className="assets-app__empty">{messages.empty}</p>}
-      {!loading && !loadError && items.length > 0 && (
+      {!loadError && items.length > 0 && (
         <div className="assets-app__table-wrap">
-          <table className="assets-app__table">
+          <table className="assets-app__table assets-app__table--technology">
             <caption className="sr-only">{messages.tableCaption}</caption>
             <thead><tr><th>{messages.vendor}</th><th>{messages.product}</th><th>{messages.softwareVersion}</th><th>{messages.note}</th><th>{messages.recordVersion}</th><th>{messages.actions}</th></tr></thead>
             <tbody>{items.map((item) => {
               const identity = `${item.vendor} ${item.product}`;
               return (
-                <tr key={item.id}>
+                <tr key={item.id} className={savedId === item.id ? "is-saved" : undefined}>
                   <td>{item.vendor}</td>
                   <td>{item.product}</td>
                   <td><code>{item.softwareVersion}</code></td>

@@ -44,6 +44,8 @@
   "noEvidence": "Không có span bằng chứng",
   "copyOriginal": "Sao chép IOC gốc",
   "copied": "Đã sao chép",
+  "copyShort": "Sao chép",
+  "updating": "Đang cập nhật…",
   "copyError": "Không thể sao chép IOC. Hãy thử lại.",
   "selected": "Đang chọn",
   "notSelected": "Bỏ chọn",
@@ -92,6 +94,12 @@
   ,"selectionNoop": "Lựa chọn đã khớp trạng thái được lưu."
   ,"selectionRefreshFailed": "Lựa chọn đã được lưu nhưng chưa tải lại được trạng thái. Tải lại trạng thái trước khi quyết định."
   ,"w02": {
+    "allowlistNote": "Yếu tố giảm nhẹ: hạ tầng này thường hợp pháp, nhưng có thể bị lợi dụng. Vẫn cần xem bối cảnh.",
+    "sourceCount": "{count} nguồn báo",
+    "lastSeen": "Thấy gần nhất",
+    "nextSteps": "Bước tiếp theo",
+    "nextFormat": "Kiểm lại định dạng: thử giá trị gốc, bỏ khoảng trắng hoặc phần đường dẫn thừa.",
+    "nextEnrich": "Dùng khối Làm giàu bên dưới để hỏi thêm nguồn ngoài.",
     "title": "Tra cứu một IOC",
     "description": "Kiểm tra thông tin đã biết, nguồn và lý do đánh giá cho một giá trị mỗi lần.",
     "sampleLabel": "Dữ liệu tổng hợp · Không gọi mạng · Không phải kết quả vận hành",

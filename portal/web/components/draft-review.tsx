@@ -61,7 +61,7 @@ export function DraftReview({
     if (!draft.text) return <p className="empty-state">{messages.emptyText}</p>;
     if (!activeSpan) return <p className="source-copy">{draft.text}</p>;
     const segments = getEvidenceSegments(draft.text, activeSpan);
-    return <p className="source-copy">{segments.before}<mark ref={evidenceRef} tabIndex={-1} className="evidence-highlight">{segments.match}</mark>{segments.after}</p>;
+    return <p className="source-copy">{segments.before}<mark key={activeItem} ref={evidenceRef} tabIndex={-1} className="evidence-highlight">{segments.match}</mark>{segments.after}</p>;
   };
 
   return <div className="draft-detail">
@@ -93,7 +93,7 @@ export function DraftReview({
             const eligible = item.kind === "ioc" && item.keep && item.status === "ok";
             const checked = mode === "api" ? selected.has(index) : sampleKept[index];
             const atLimit = editingIndices.length >= 1024 && !checked;
-            return <article className={`ioc-item status-${item.status}`} key={`${item.type}-${item.value}-${index}`}>
+            return <article className={`ioc-item status-${item.status}${activeItem === index ? " is-active" : ""}`} key={`${item.type}-${item.value}-${index}`}>
               <div className="ioc-heading"><label className="keep-control">
                 <input type="checkbox" aria-label={`${messages.selectionLabel}: ${item.value}`} checked={checked}
                   disabled={mode === "api" ? !eligible || mutationLocked || review?.status !== "pending" || atLimit : false}
@@ -119,7 +119,7 @@ export function DraftReview({
           {selectionNotice && <p className="decision-message success-text" role="status">{selectionNotice}</p>}
           {selectionError && <p className="decision-message error-text" role="alert">{selectionError}</p>}
           <div className="selection-actions">
-            <button type="button" disabled={!dirty || mutationLocked || editingIndices.length > 1024} onClick={() => void onSaveSelection?.()}>{selectionPhase === "saving" ? messages.savingSelection : messages.saveSelection}</button>
+            <button type="button" disabled={!dirty || mutationLocked || editingIndices.length > 1024} aria-busy={selectionPhase === "saving"} onClick={() => void onSaveSelection?.()}>{selectionPhase === "saving" ? messages.savingSelection : messages.saveSelection}</button>
             <button type="button" disabled={!dirty || mutationLocked} onClick={onDiscardSelection}>{messages.discardSelection}</button>
           </div>
           {(["save-unknown", "reload-required"] as SelectionPhase[]).includes(selectionPhase) && <button className="decision-reload" type="button" onClick={() => void onRecover?.()}>{messages.discardAndReload}</button>}
@@ -128,7 +128,7 @@ export function DraftReview({
         <div className="decision-copy"><p>{messages.localDecisionTitle}</p><span>{messages.localDecisionHelp}</span></div>
         <label className="reason-field"><span>{messages.rejectReason}</span><textarea aria-label={messages.rejectReason} value={reason} disabled={!canReject} onChange={(event) => { setReason(event.target.value); setReasonError(false); }} /></label>
         <div className="decision-actions">
-          <button type="button" disabled={!canApprove} onClick={() => void onDecide?.({ decision: "approve", expected_version: selection?.review_version ?? 0 })}>{selectionPhase === "deciding" ? messages.sendingDecision : messages.approveDraft}</button>
+          <button type="button" disabled={!canApprove} aria-busy={selectionPhase === "deciding"} onClick={() => void onDecide?.({ decision: "approve", expected_version: selection?.review_version ?? 0 })}>{selectionPhase === "deciding" ? messages.sendingDecision : messages.approveDraft}</button>
           <button className="reject-button" type="button" disabled={!canReject} onClick={() => { const trimmed = reason.trim(); if (!trimmed) { setReasonError(true); return; } void onDecide?.({ decision: "reject", expected_version: selection?.review_version ?? 0, reason: trimmed }); }}>{selectionPhase === "deciding" ? messages.sendingDecision : messages.rejectDraft}</button>
         </div>
         {reasonError && <p className="decision-message error-text" role="alert">{messages.rejectReasonRequired}</p>}
