@@ -12,7 +12,7 @@ Quy tắc:
 - Quan hệ cho dashboard F06 (`related`): Indicator `indicates` Malware/Intrusion-Set/Attack-Pattern, cộng
   Attack-Pattern mà Malware/Intrusion-Set đó `uses`. TLP của mỗi quan hệ là marking chặt nhất trên cả chuỗi
   (quan hệ và đối tượng), không có marking TLP thì TLP:RED. F07 bỏ qua trường này; dashboard lọc theo vai.
-- Indicator có nhãn "compromised" (tài sản hợp pháp bị chiếm quyền) và mọi domain/URL cùng host được ghi
+- Indicator có nhãn "compromised" (tài sản hợp pháp bị chiếm quyền) và mọi domain/URL cùng tên miền được ghi
   `no_export: true`: tra cứu và dashboard vẫn thấy, F07 không xuất để không chặn trang của nạn nhân.
 - Ghi tệp tạm rồi đổi tên (atomic), nên portal không bao giờ đọc tệp dở.
 """
@@ -263,10 +263,25 @@ def _host(value: str) -> str:
     return (urlsplit(value).hostname or value) if "://" in value else value
 
 
+def _suffixes(host: str) -> set[str]:
+    """www.a.example -> {www.a.example, a.example}; không tính riêng TLD."""
+    labels = host.split(".")
+    return {host, *(".".join(labels[i:]) for i in range(1, len(labels) - 1))}
+
+
 def _block_export_by_host(rows: dict[str, dict]) -> int:
-    """Nguồn thường chỉ đánh dấu domain bị chiếm, không đánh dấu URL trên domain đó (và ngược lại)."""
+    """Lan cờ sang URL trên host bị chiếm, tên miền con (www.) và tên miền cha của nó.
+
+    Nguồn thường chỉ đánh dấu một trong các dạng đó. Tên miền cha cũng bị giữ lại vì luật Suricata/Sigma
+    của F07 khớp cả tên miền con.
+    """
     hosts = {_host(value) for value, row in rows.items() if row.get("no_export")}
-    blocked = [row for value, row in rows.items() if _host(value) in hosts]
+    parents = set().union(*map(_suffixes, hosts))
+    blocked = [
+        row
+        for value, row in rows.items()
+        if _host(value) in parents or not hosts.isdisjoint(_suffixes(_host(value)))
+    ]
     for row in blocked:
         row["no_export"] = True
     return len(blocked)

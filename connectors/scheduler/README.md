@@ -76,7 +76,8 @@ python -m connectors.scheduler.run --live --publish --dry-run --state-dir data/s
   OpenCTI gộp theo ID tất định nên đẩy lại không tạo bản trùng. Worker nhập bất đồng bộ, vài phút mới thấy đủ.
 - `--sync-snapshot <tệp>`: đọc mọi Indicator từ OpenCTI, ghi ảnh chụp cho F07 (`F07_EXPORT_SNAPSHOT_PATH`) theo kiểu
   ghi tệp tạm rồi đổi tên. Chạy khi vừa đẩy xong hoặc tệp cũ hơn 1 giờ. Chỉ giữ TLP:CLEAR/GREEN, bỏ Indicator
-  thu hồi/hết hạn/nhãn `synthetic`. Quy tắc chi tiết ở đầu `opencti_sync.py`.
+  thu hồi/hết hạn/nhãn `synthetic`. IOC có nhãn `compromised` (trang hợp pháp bị chiếm, từ ThreatFox) và domain/URL
+  cùng tên miền được ghi `no_export: true`: tra cứu và dashboard thấy, F07 không xuất. Quy tắc chi tiết ở đầu `opencti_sync.py`.
 - Lỗi OpenCTI làm lệnh thoát mã 1 và chỉ ghi tên lỗi, không ghi URL hay token.
 
 Hướng dẫn chạy cả vòng trên lab: `docs/huong-dan/chay-lab-dau-cuoi.md`.

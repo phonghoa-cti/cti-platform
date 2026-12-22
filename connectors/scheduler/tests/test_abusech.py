@@ -104,8 +104,11 @@ def test_compromised_sites_stay_searchable_but_are_never_exported(tmp_path):
         "malware_printable": "SyntheticBot",
     }
     rows = [
-        {"ioc": "www.victim.example", "ioc_type": "domain", "is_compromised": True},
-        {"ioc": "https://www.victim.example/wp/x.js", "ioc_type": "url", "is_compromised": False},
+        {"ioc": "shop.victim.example", "ioc_type": "domain", "is_compromised": True},
+        {"ioc": "https://shop.victim.example/wp/x.js", "ioc_type": "url", "is_compromised": False},
+        {"ioc": "www.shop.victim.example", "ioc_type": "domain", "is_compromised": False},
+        {"ioc": "victim.example", "ioc_type": "domain", "is_compromised": False},
+        {"ioc": "notshop.synthetic.example", "ioc_type": "domain", "is_compromised": False},
         {"ioc": "c2.synthetic.example", "ioc_type": "domain", "is_compromised": False},
     ]
     raw = json.dumps({"query_status": "ok", "data": [{**base, **row} for row in rows]}).encode()
@@ -117,11 +120,11 @@ def test_compromised_sites_stay_searchable_but_are_never_exported(tmp_path):
     objects = merged(tmp_path / "state")["objects"]
     labels = {i["name"]: i.get("labels") for i in objects if i["type"] == "indicator"}
     relations = [i for i in objects if i["type"] == "relationship"]
-    assert len(relations) == 3 and not any("labels" in i for i in relations)
-    assert labels == {rows[0]["ioc"]: ["compromised"], rows[1]["ioc"]: None, rows[2]["ioc"]: None}
+    assert len(relations) == len(rows) and not any("labels" in i for i in relations)
+    assert labels == {row["ioc"]: ["compromised"] if row["is_compromised"] else None for row in rows}
 
     exported = select_iocs(JsonSnapshotPort(snapshot).snapshot().records, min_score=20)
-    assert [item.ioc.value for item in exported] == ["c2.synthetic.example"]
+    assert [item.ioc.value for item in exported] == ["c2.synthetic.example", "notshop.synthetic.example"]
     lookup = SnapshotLookupPort(snapshot, max_age=timedelta(hours=1), clock=lambda: NOW)
     assert all(lookup.lookup(normalize(row["ioc"]), frozenset({"TLP:CLEAR"})) for row in rows)
-    assert len(DashboardSnapshotPort(snapshot).snapshot().records) == 3
+    assert len(DashboardSnapshotPort(snapshot).snapshot().records) == len(rows)
