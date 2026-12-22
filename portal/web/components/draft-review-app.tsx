@@ -6,10 +6,10 @@ import { Skeleton } from "@/components/skeleton";
 import { DraftReview, type SelectionPhase } from "@/components/draft-review";
 import { ApiClientError, draftApi, type DecisionRequest, type DraftApi, type DraftDetail, type DraftSummary, type SelectionView } from "@/data/api-client";
 import { loadFixtureDrafts, type Draft } from "@/data/draft-adapter";
+import { useLocale, type Locale } from "@/lib/locale";
 import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
 
-type Locale = "vi" | "en";
 type Loader = () => Promise<Draft[]>;
 type Mode = "api" | "sample";
 type Freshness = { draftId: number; reviewVersion: number; selectionVersion: number; status: DraftDetail["review"]["status"]; selectedIndices: number[]; selectedSha256: string };
@@ -57,7 +57,7 @@ function sampleSummary(draft: Draft): DraftSummary {
 }
 
 export function DraftReviewApp({ mode = "api", api = draftApi, loadDrafts = loadFixtureDrafts }: { mode?: Mode; api?: DraftApi; loadDrafts?: Loader }) {
-  const [locale, setLocale] = useState<Locale>("vi");
+  const [locale, setLocale] = useLocale();
   const [queue, setQueue] = useState<DraftSummary[] | null>(null);
   const [nextBeforeId, setNextBeforeId] = useState<number | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);

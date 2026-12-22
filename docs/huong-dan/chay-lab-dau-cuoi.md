@@ -135,7 +135,7 @@ phiên, mặc định 120, tối đa 480), `--tuoi-toi-da-gio` (mặc định 24
 
 Khi thấy dòng `READY http://127.0.0.1:8790 (vai analyst, N IOC, ảnh chụp ...)`, mở trình duyệt:
 - `http://127.0.0.1:8790/tra-cuu`: tra cứu IOC (W02); bấm "Làm giàu ngay" để chạy F03;
-- `http://127.0.0.1:8790/bang-dieu-khien`: dashboard F06;
+- `http://127.0.0.1:8790/bang-dieu-khien`: dashboard F06; mở `http://127.0.0.1:8790/` cũng vào trang này;
 - `http://127.0.0.1:8790/xuat-du-lieu`: tải blocklist, luật Suricata/Sigma (F07);
 - `http://127.0.0.1:8790/tai-san`: thêm tài sản của doanh nghiệp (W04), IOC trùng tài sản không bị xuất; tab
   Công nghệ khai báo nhà cung cấp/sản phẩm;

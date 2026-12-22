@@ -59,7 +59,7 @@ npm ci
 npm run dev -- --port 3002
 ```
 
-Mở `http://localhost:3002/duyet`; `/` tự chuyển tới route này. Dùng `/duyet/mau` khi chỉ cần xem fixture duyệt,
+Mở `http://localhost:3002/`: trang gốc tự chuyển tới `/bang-dieu-khien`; hàng chờ duyệt ở `/duyet`. Dùng `/duyet/mau` khi chỉ cần xem fixture duyệt,
 hoặc `/tai-san/mau` để thử quản lý tài sản tổng hợp.
 
 ## Kiểm tra

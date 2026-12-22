@@ -410,5 +410,38 @@
     "firewall": "Firewall đọc blocklist qua URL",
     "firewallBody": "Firewall có chức năng đọc danh sách chặn từ URL (ví dụ URL Table của pfSense, Threat Feed của FortiGate) có thể kéo blocklist TXT mỗi giờ từ địa chỉ dưới đây. Header X-Generated-At cho biết thời điểm ảnh chụp; nếu mốc này quá cũ, job đồng bộ có thể đã dừng.",
     "firewallAuth": "Firewall cũng dùng service token (hai header CF-Access-Client-Id và CF-Access-Client-Secret). Nếu thiết bị không gửi được header tùy chỉnh, dùng một máy trung gian trong mạng nội bộ kéo hộ rồi phục vụ lại cho firewall."
+  },
+  "cveStatus": {
+    "region": "Trạng thái {cve} cho công nghệ {technology}",
+    "title": "Trạng thái xử lý",
+    "technology": "công nghệ #",
+    "pending": "Đang chờ kết quả lưu; thao tác này không được gửi lại.",
+    "committed": "Đã lưu trạng thái. Việc đối soát lại không gửi lại thay đổi.",
+    "unknown": "Kết quả lưu chưa xác định. Chỉ đối soát bằng GET; không tự gửi lại.",
+    "conflict": "Bối cảnh đã thay đổi. Hãy nhập lại ghi chú và xác nhận trên phiên bản mới.",
+    "loading": "Đang tải bối cảnh trạng thái…",
+    "readError": "Không đối soát được trạng thái hiện tại.",
+    "recheck": "Đối soát lại",
+    "technologyVersion": "Phiên bản công nghệ",
+    "reviewRequired": "Trạng thái đã lưu thuộc snapshot cũ; cần xem lại trước khi ghi quyết định mới.",
+    "empty": "Chưa có trạng thái do người dùng ghi nhận.",
+    "note": "Ghi chú xác minh",
+    "saving": "Đang lưu…",
+    "save": "Lưu trạng thái",
+    "boundary": "Trạng thái do người dùng ghi nhận; không phải bằng chứng kỹ thuật đã vá hoặc không bị ảnh hưởng.",
+    "staleHistory": "Chuỗi lịch sử cũ",
+    "reloadHistory": "Tải lại lịch sử",
+    "viewHistory": "Xem lịch sử",
+    "historyLoading": "Đang tải lịch sử…",
+    "historyChanged": "Lịch sử đã thay đổi; chuỗi trang cũ đã bỏ.",
+    "historyError": "Không tải được lịch sử; trạng thái đã xác nhận vẫn được giữ.",
+    "entry": "Lần ghi #",
+    "nextHistory": "Trang lịch sử sau",
+    "labels": {
+      "open": "Đang mở",
+      "patching": "Đang xử lý",
+      "patched": "Đã ghi nhận vá",
+      "not_affected": "Đã ghi nhận không ảnh hưởng"
+    }
   }
 }

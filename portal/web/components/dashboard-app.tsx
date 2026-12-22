@@ -17,10 +17,10 @@ import {
   type DashboardType,
 } from "@/data/dashboard";
 import { fill } from "@/lib/fill";
+import { useLocale, type Locale } from "@/lib/locale";
 import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
 
-type Locale = "vi" | "en";
 type Messages = typeof vi.f06;
 type LoadState = { kind: "loading" } | { kind: "error"; reason: DashboardError["kind"] } | { kind: "ready"; data: Dashboard };
 
@@ -150,7 +150,7 @@ function IocBlocks({ iocs, m, locale }: { iocs: DashboardIocs; m: Messages; loca
 }
 
 export function DashboardApp({ mode, provider }: { mode: "sample" | "api"; provider: DashboardProvider }) {
-  const [locale, setLocale] = useState<Locale>("vi");
+  const [locale, setLocale] = useLocale();
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [refreshing, setRefreshing] = useState(false);
   const [revision, setRevision] = useState(0);
