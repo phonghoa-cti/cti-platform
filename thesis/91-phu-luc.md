@@ -122,7 +122,7 @@ Các tài liệu dưới đây là hồ sơ nội bộ của nhóm, được tr�
 
 [E5] Nhóm đồ án Phong Hỏa, “Kho mã nguồn cti-platform,” nhánh main, trạng thái ngày 19/12/2026. Tài liệu nội bộ của nhóm đồ án.
 
-[E6] Nhóm đồ án Phong Hỏa, “Biên bản vận hành và nghiệm thu”: nghiệm thu OpenCTI trên lab (27/11/2026); chạy lại bộ kiểm thử trên nhánh main, chạy live hai feed IOC, thu thập corpus 44 báo cáo, chuyển đổi AnnoCTR và chạy C1 trên dữ liệu thật (19/12/2026). Tài liệu nội bộ của nhóm đồ án.
+[E6] Nhóm đồ án Phong Hỏa, “Biên bản vận hành và nghiệm thu”: nghiệm thu OpenCTI trên lab (27/11/2026); chạy lại bộ kiểm thử trên nhánh main, chạy live hai feed IOC, thu thập corpus 44 báo cáo, chuyển đổi AnnoCTR và chạy C1 trên dữ liệu thật (19/12/2026); chạy ThreatFox và IPsum trên lab, kiểm bản sửa mốc thời gian và chạy lại bộ kiểm thử (23/12/2026). Tài liệu nội bộ của nhóm đồ án.
 
 [E7] Nhóm đồ án Phong Hỏa, “Nhật ký tiến độ dự án,” docs/PROGRESS.md, bản trên nhánh main ngày 19/12/2026. Tài liệu nội bộ của nhóm đồ án.
 

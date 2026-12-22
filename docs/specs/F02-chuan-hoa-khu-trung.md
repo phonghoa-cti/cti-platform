@@ -14,7 +14,7 @@ OpenCTI tự gộp object có cùng ID STIX. Vì vậy chỉ cần: (1) chuẩn 
 - `merge()` gom các Sighting theo IOC. Một nguồn báo cùng IOC nhiều lần thì vẫn tính là một nguồn. Kết quả xếp theo (loại, giá trị) nên chạy lại cho ra cùng thứ tự.
 - Mỗi IOC sau khi gộp thành một Indicator STIX 2.1:
   - `id` = `indicator--uuid5(namespace STIX, {"pattern": ...})`, theo cùng cách `pycti.Indicator.generate_id`. [CẦN KIỂM] chạy đối chiếu trực tiếp với pycti trên lab.
-  - `external_references`: mỗi nguồn một mục, gồm tên nguồn, URL và first/last seen của nguồn đó.
+  - `external_references`: mỗi nguồn một mục, gồm tên nguồn, URL và first/last seen của nguồn đó. URL có đuôi `#<ID Indicator>`, `external_id` = ID Indicator: OpenCTI gộp các tham chiếu trùng URL, nên dùng chung URL feed sẽ làm mốc của IOC này đè IOC khác.
   - `valid_from` = `created` = first_seen sớm nhất; `modified` = `x_phonghoa_last_seen` = last_seen muộn nhất. Không dùng giờ chạy, nên chạy lại ra object y hệt.
   - `confidence` = công thức F04 với độ nguội bằng 0: 100 × R trung bình × (1 − e^(−0,7 × số nguồn)). Độ nguội được tính lúc tra cứu, không tính lúc gộp.
   - TLP là mức chặt nhất trong các nguồn (CLEAR < GREEN < AMBER < RED). Nhãn lạ bị từ chối để không hạ mức chia sẻ.

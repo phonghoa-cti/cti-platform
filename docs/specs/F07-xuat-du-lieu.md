@@ -59,7 +59,8 @@ Mọi đầu ra blocklist có header `X-Generated-At` (thời điểm ảnh ch�
   `process_creation` (`Hashes|contains` dạng Sysmon `SHA256=...`). Mọi giá trị là chuỗi có ngoặc kép.
 - **TAXII 2.1:** chỉ đọc (`can_write: false`), một collection; media type `application/taxii+json;version=2.1`
   (Accept khác → 406); object là `indicator` STIX 2.1 có `id` UUIDv5 ổn định theo IOC, `pattern` STIX, marking TLP
-  chuẩn STIX 2.1 (CLEAR = TLP:WHITE cũ). `date_added` = `modified` = lần cuối thấy IOC. Hỗ trợ `added_after`,
+  chuẩn STIX 2.1 (CLEAR = TLP:WHITE cũ). `modified` = lần cuối thấy IOC. `date_added` = lúc hệ thống nhận IOC
+  hoặc nhận lần thấy mới (`added_at` trong ảnh chụp), nên IOC nhập muộn vẫn tới máy khách. Hỗ trợ `added_after`,
   `limit` (1–1000, mặc định 100), `next` (khóa phân trang mờ), `match[type]`; tham số lạ → 400. Header
   `X-TAXII-Date-Added-First/Last`. Indicator không chứa điểm (điểm decay hằng ngày mà `modified` không đổi).
 

@@ -1,19 +1,19 @@
-# Bàn giao — Phong Hỏa (19/12/2026)
+# Bàn giao — Phong Hỏa (23/12/2026)
 
 Từ khoảng 02/01/2027 nhóm tự làm tiếp, không còn trợ lý AI. Đóng băng 31/01/2027, nộp 27/02/2027.
 Việc còn lại, ai làm, lệnh và cổng kiểm: [docs/huong-dan/viec-con-lai.md](huong-dan/viec-con-lai.md).
 Đọc thêm: `AGENTS.md`, `docs/LUONG-HE-THONG.md`, `thesis/README.md`.
 
-## Tình trạng tính năng (kiểm trên mã `main` ngày 19/12/2026)
+## Tình trạng tính năng (dòng F01, F02, F05, F06, F07 kiểm ngày 23/12/2026; còn lại 19/12/2026)
 | Mã | Đã có | Chưa có / giới hạn |
 |---|---|---|
-| F01 Thu thập | `connectors/scheduler`: lịch, khóa, ETag, backoff; nguồn Feodo, CERT-FR, IPsum (IOC), MST, VSEC (tin Việt), CVE. Đã chạy live và đẩy vào OpenCTI lab | Mới 3 feed IOC (yêu cầu ≥5; URLhaus/ThreatFox/OTX cần khóa). MST/VSEC mới chạy fixture. Chưa chạy cron nhiều ngày |
-| F02 Chuẩn hóa, khử trùng | `core/phonghoa_core` (`ioc.py`, `dedup.py`), ID tất định, gộp liên nguồn | — |
+| F01 Thu thập | `connectors/scheduler`: lịch, khóa, ETag, backoff; nguồn Feodo, CERT-FR, IPsum, ThreatFox (IOC), MST, VSEC (tin Việt), CVE. Đã chạy live và đẩy vào OpenCTI lab | Mới 4 feed IOC (yêu cầu ≥5; URLhaus có connector nhưng đang tắt chờ duyệt điều khoản, OTX cần khóa). ThreatFox chỉ dùng trong lab. MST/VSEC mới chạy fixture. Chưa chạy cron nhiều ngày |
+| F02 Chuẩn hóa, khử trùng | `core/phonghoa_core` (`ioc.py`, `dedup.py`), ID tất định, gộp liên nguồn; mỗi IOC có tham chiếu và mốc thời gian riêng (kiểm trên lab) | IOC nạp trước bản sửa mà không còn trong feed dùng `valid_from` làm mốc |
 | F03 Làm giàu | `core/phonghoa_core/enrich`: rdap, geoip, virustotal, abuseipdb, shodan; cache, hạn mức, chặn TLP; khối trên `/tra-cuu` | Chưa chạy với khóa API thật |
 | F04 Chấm điểm | `scoring.py`: điểm 0–100, suy giảm, allowlist | `penalize_false_positive` có hàm nhưng chưa nối vào luồng nào |
-| F05 Tra cứu, API | `GET /api/ioc`, hậu kiểm TLP theo vai | Chỉ có adapter fixture (`tools/local_integration/w02_fixture.py`); chưa có adapter đọc OpenCTI/ảnh chụp; chưa giới hạn 60 lượt/phút; chưa tra theo lô |
-| F06 Bảng điều khiển | `GET /api/dashboard`, `/bang-dieu-khien`; đọc ảnh chụp F07; khối mã độc/nhóm/kỹ thuật (cửa sổ 30 ngày) | Quan hệ mã độc, heatmap mới kiểm trên fixture, chưa kiểm trên OpenCTI thật |
-| F07 Xuất | Blocklist TXT/CSV, Suricata, Sigma, TAXII 2.1 chỉ đọc, `/xuat-du-lieu`; lab xuất 4.290 IOC | Chưa chạy `suricata -T`, `sigma check`; chưa thử service token Cloudflare thật; TAXII chưa có manifest/versions |
+| F05 Tra cứu, API | `GET /api/ioc`, hậu kiểm TLP theo vai | Có adapter đọc ảnh chụp F07 (`portal_api/snapshot_lookup.py`), chưa truy vấn OpenCTI trực tiếp; chưa giới hạn 60 lượt/phút; chưa tra theo lô |
+| F06 Bảng điều khiển | `GET /api/dashboard`, `/bang-dieu-khien`; đọc ảnh chụp F07; khối mã độc/nhóm/kỹ thuật (cửa sổ 30 ngày) | Khối mã độc và heatmap đã có dữ liệu thật; khối nhóm tấn công phụ thuộc nguồn có ghi nhóm. Heatmap thật có 139 kỹ thuật nên trang rất dài |
+| F07 Xuất | Blocklist TXT/CSV, Suricata, Sigma, TAXII 2.1 chỉ đọc, `/xuat-du-lieu`; lab xuất 6.750 IOC ở ngưỡng 20 | Chưa chạy `suricata -T`, `sigma check`; chưa thử service token Cloudflare thật; TAXII chưa có manifest/versions |
 | F08 Phân quyền, TLP | `portal_api/auth.py`: JWT Cloudflare Access, vai it/analyst/admin/export, chặn TLP:AMBER/RED với IT | Chưa cấu hình Cloudflare Access, HTTPS, JWKS thật |
 | W01 `/tong-quan` | Trang chỉ đọc `/api/cves`, có bản `/mau` | Chưa có số IOC theo thời gian, Wazuh, top ATT&CK |
 | W02 `/tra-cuu` | Tra cứu + làm giàu, bản `/mau` | Phụ thuộc giới hạn F05 |

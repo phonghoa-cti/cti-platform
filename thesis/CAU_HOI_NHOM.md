@@ -22,7 +22,7 @@ Tệp gom các mục "Câu hỏi cho nhóm" ở cuối bốn bản thảo chươ
 10. Ngưỡng M3 (micro-F1 IOC ≥ 0,85, TTP ≥ 0,65), M6 (100.000 IOC, p95 < 1 giây, 7 ngày) và phạm vi bộ test M5: nhóm và giảng viên xác nhận trước khi khóa dữ liệu đánh giá.
 11. Phiên bản ATT&CK cho corpus chính và quy tắc chấm parent/sub-technique.
 12. Phạm vi người nhận của từng nguồn; xử lý TLP:GREEN khi dùng nhà cung cấp LLM; chính sách mặc định khi thiếu hoặc sai nhãn TLP (đề xuất: từ chối mặc định cho luồng ra ngoài).
-13. Feed IOC: đã có Feodo Tracker, CERT-FR và IPsum (không cần khóa). Còn: duyệt mức Admiralty C và mức 5 của IPsum, có đưa dải IP máy quét nghiên cứu vào allowlist không; đăng ký Auth-Key abuse.ch (URLhaus, ThreatFox) và khóa OTX để đủ ≥5 feed IOC.
+13. Feed IOC: đã có Feodo Tracker, CERT-FR, IPsum (không cần khóa) và ThreatFox (đã có khóa, chỉ dùng trong lab). Còn: duyệt mức Admiralty C và mức 5 của IPsum, có đưa dải IP máy quét nghiên cứu vào allowlist không; duyệt điều khoản URLhaus hoặc đăng ký khóa OTX để đủ ≥5 feed IOC; hỏi abuse.ch về quyền phát lại IOC.
 14. Quyền thu thập, lưu và chia sẻ nội dung MST và VSEC; robots/quota; lịch chạy live.
 15. Đã chốt: R là trung bình độ tin cậy các nguồn, Feodo và CERT-FR mức B, ngưỡng xuất mặc định 60 (chỉnh 20–100), làm giàu VT ≥ 3 / AbuseIPDB ≥ 75 tính một nguồn mức C. Còn: tiêu chuẩn nhận diện nguồn trùng xuất xứ, cơ chế phạt báo nhầm.
 16. Đã chốt: corpus 44 bài (22 vi, 22 en), rubric, cách tính micro/macro, AnnoCTR cho TTP tiếng Anh, giữ 5 bài tiếng Việt không có IOC để gán TTP, commit nhãn gold không kèm văn bản. Còn: kiểm quyền lưu văn bản của từng nguồn (bản sao 44 bài đang giữ cục bộ); chia việc gán nhãn hai người và phân xử; chọn LLM cục bộ (tên, phiên bản) cho C2–C4; quyền gửi dữ liệu lên cloud.
