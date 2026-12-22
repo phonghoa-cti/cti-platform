@@ -801,7 +801,7 @@ Bằng chứng của lần chạy (evidence.json) lưu cục bộ ngoài kho mã
 
 Trong ảnh chụp có 415 IOC mang cờ no_export: 320 IOC do ThreatFox đánh dấu và 95 URL hoặc tên miền liên quan. Đối chiếu với tập 322 IOC bị chiếm của phản hồi gốc, không dòng nào của blocklist và không object nào trong 6.299 object TAXII thuộc tập này hoặc cùng tên miền với nó.
 
-Lần chạy này cũng lộ một lỗi chưa sửa. OpenCTI gộp các external reference có cùng tên nguồn và URL thành một đối tượng dùng chung, trong khi F02 ghi mốc first_seen và last_seen của từng IOC vào phần mô tả của tham chiếu đó. Kết quả là 1.172 cặp mốc khác nhau của ThreatFox chỉ còn một, và mọi IOC của IPsum mang mốc của lượt mới nhất, kể cả 2.165 IP không còn trong danh sách mới. Vì vậy điểm của IOC cũ không suy giảm đúng, blocklist có thể giữ IP lâu hơn cần thiết, và số IOC mới trên bảng điều khiển bị thổi lên. Cách sửa là lưu mốc thời gian riêng cho từng Indicator.
+Lần chạy này cũng lộ một lỗi chưa sửa. OpenCTI gộp các external reference có cùng tên nguồn và URL thành một đối tượng dùng chung, trong khi F02 ghi mốc first_seen và last_seen của từng IOC vào phần mô tả của tham chiếu đó. Kết quả là 1.172 cặp mốc khác nhau của ThreatFox chỉ còn một, và mọi IOC của IPsum mang mốc của lượt mới nhất, kể cả 2.165 IP không có trong lượt đẩy mới. Vì vậy điểm của IOC cũ không suy giảm đúng, blocklist có thể giữ IP lâu hơn cần thiết, và số IOC mới trên bảng điều khiển bị thổi lên. Cách sửa là lưu mốc thời gian riêng cho từng Indicator.
 
 ### 4.11.8. Khảo sát khả dụng
 
