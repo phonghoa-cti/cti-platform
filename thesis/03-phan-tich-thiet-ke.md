@@ -357,11 +357,11 @@ Feed cấu trúc được nhập theo chính sách nguồn; báo cáo văn bản
 
 ### 3.5.2. Nguồn dữ liệu và F01
 
-| Nguồn ứng viên | Vai trò thiết kế | Kết quả lựa chọn tại 19/12/2026 |
+| Nguồn ứng viên | Vai trò thiết kế | Kết quả lựa chọn tại 23/12/2026 |
 |---|---|---|
 | AlienVault OTX | Feed IOC và ngữ cảnh theo nguồn. | Cần khóa API; chờ nhóm đăng ký. |
-| URLhaus | IOC URL liên quan mã độc. | Cần Auth-Key của abuse.ch; chờ nhóm đăng ký. |
-| ThreatFox | Chỉ báo IOC liên quan mối đe dọa. | Cần Auth-Key của abuse.ch; chờ nhóm đăng ký. |
+| URLhaus | IOC URL liên quan mã độc. | Đã có connector; đang tắt, chờ nhóm duyệt điều khoản truy cập tự động. |
+| ThreatFox | Chỉ báo IOC liên quan mối đe dọa. | Đã có connector, lịch 60 phút, cần Auth-Key; đã chạy trên lab, chỉ dùng trong lab theo điều khoản. |
 | Feodo Tracker | Feed IOC IP máy chủ điều khiển botnet. | Đã có connector tự viết, chạy theo lịch 30 phút; CC0, không cần khóa. |
 | OpenPhish hoặc MISP feed | Feed IOC bổ sung để đạt phạm vi tối thiểu. | Chọn feed MISP công khai của CERT-FR; đã có connector, lịch 6 giờ; không chạy instance MISP riêng. |
 | MITRE ATT&CK | Catalog chiến thuật/kỹ thuật. | Ghim release, hash và điều kiện sử dụng; không tính feed IOC. |
@@ -374,7 +374,7 @@ Cấu hình nguồn gồm định danh, địa chỉ/API, lịch, giới hạn t
 
 Giữ checkpoint theo nguồn, chỉ tiến sau xử lý thành công; retry giới hạn, log số lượng/lỗi/thời gian và bảo đảm nhập lặp an toàn.
 
-Bảng 3.8 là nguồn ứng viên. Tới 19/12/2026, connector MITRE ATT&CK và CISA KEV đã chạy trên lab; hai feed IOC Feodo Tracker và CERT-FR đã có connector, được bộ lập lịch chung chạy theo chu kỳ riêng và đã chạy live một lần (mục 4.3.4). Các nguồn cần khóa (OTX, URLhaus, ThreatFox) được bật khi nhóm đăng ký tài khoản.
+Bảng 3.8 là nguồn ứng viên. Tới 23/12/2026, connector MITRE ATT&CK và CISA KEV đã chạy trên lab; bốn feed IOC Feodo Tracker, CERT-FR, IPsum và ThreatFox đã có connector, được bộ lập lịch chung chạy theo chu kỳ riêng và đã chạy live (mục 4.3.4, 4.11.7). URLhaus và OTX được bật khi nhóm duyệt điều khoản hoặc đăng ký tài khoản.
 
 ### 3.5.3. Chuẩn hóa, khử trùng lặp và lưu nguồn (F02)
 
@@ -870,15 +870,15 @@ ADR trùng số 0006/0008/0017 được gọi theo nhánh chức năng. Phân bi
 
 ### 3.12.2. Phân biệt thiết kế và phần đã triển khai
 
-| Hạng mục | Minh chứng hiện có đến 19/12/2026 | Phần cần hoàn thành/kiểm chứng |
+| Hạng mục | Minh chứng hiện có đến 23/12/2026 | Phần cần hoàn thành/kiểm chứng |
 |---|---|---|
 | Lõi CTI | Thư viện normalize, extract, scoring/allowlist, gộp liên nguồn và làm giàu IOC; OpenCTI 7.261124.0 chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV. | Chạy theo lịch nhiều ngày trên lab (đẩy bundle vào OpenCTI, đồng bộ ảnh chụp cho F07 đã chạy đạt một lần); GraphQL từ portal, làm giàu với khóa API thật. |
-| Feed/connector | Bộ lập lịch; feed IOC Feodo Tracker và CERT-FR đã chạy live; IPsum cập nhật hằng ngày chạy trên lab; connector MST và VSEC ở mức mã, fixture và validator STIX. | Thêm feed IOC cần khóa để đủ ≥5 feed IOC, nguồn Việt Nam chạy live sau khi xác nhận quyền. |
+| Feed/connector | Bộ lập lịch; feed IOC Feodo Tracker và CERT-FR đã chạy live; IPsum và ThreatFox chạy trên lab; connector MST và VSEC ở mức mã, fixture và validator STIX. | Thêm một feed IOC nữa để đủ ≥5 feed IOC, nguồn Việt Nam chạy live sau khi xác nhận quyền. |
 | Extractor | TXT/PDF, C1, adapter fake_offline C2–C4, catalog pin/audit/retrieval, evaluator, bộ máy đánh giá chương 4, corpus 44 báo cáo, AnnoCTR; số C1 thật đầu tiên. | LLM thật, nhãn gold của corpus, semantic TTP, P/R/F1 của C2–C4 và injection với LLM thật. |
 | Portal | Next.js/FastAPI cục bộ; W01 tổng quan, bảng điều khiển F06, W02 có khối làm giàu, W04 có xuất CSV, W03 với ảnh chụp CVE thật, status/history, W05, trang xuất dữ liệu F07, audit, các hợp đồng JWT/SQLite và harness tổng hợp. | Kết nối OpenCTI thật, HTTPS thật. |
 | STIX và xuất | Xuất bundle offline IOC đã duyệt; Indicator gộp liên nguồn; TAXII 2.1 chỉ đọc, blocklist TXT/CSV, luật Suricata/Sigma; validator theo profile có giới hạn. | Mapping TTP đầy đủ, OpenCTI import, danh tính máy cho firewall/SIEM, kiểm luật bằng Suricata và pySigma thật. |
 | Hermes | Máy chủ MCP tám công cụ đọc; bot Telegram với đề xuất cục bộ chờ duyệt; dữ liệu fixture. | Chạy với OpenCTI/portal và Telegram thật, lịch bản tin, nối W05, kiểm thử hành động nhạy cảm. |
-| Kiểm thử | Nhánh chính ngày 19/12/2026: 2.056 test Python đạt (3 bỏ qua), 464 test giao diện đạt (7 bỏ qua); smoke đầu-cuối trên lab 12/12; dữ liệu nghiệp vụ fixture/tổng hợp. | Phần portal của kịch bản đầu-cuối, hiệu năng 100.000 IOC, ổn định 7 ngày và khảo sát người dùng [CHỜ NHÓM]. |
+| Kiểm thử | Nhánh chính ngày 23/12/2026: 2.151 test Python đạt (3 bỏ qua), 475 test giao diện đạt (7 bỏ qua); smoke đầu-cuối trên lab 12/12; dữ liệu nghiệp vụ fixture/tổng hợp. | Phần portal của kịch bản đầu-cuối, hiệu năng 100.000 IOC, ổn định 7 ngày và khảo sát người dùng [CHỜ NHÓM]. |
 | Mở rộng F18–F22 | Đặc tả chờ duyệt; MVP ngoại tuyến F19–F22. | Giao diện, sender Telegram, nối API/MCP, chạy trên dữ liệu thật; phần còn lại của F18 chuyển sang hướng phát triển. |
 
 *Bảng 3.21 — Phân loại minh chứng hiện trạng và công việc còn lại.*

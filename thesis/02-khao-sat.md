@@ -54,13 +54,13 @@ Các nguồn CTI có thể cung cấp dữ liệu cấu trúc (feed IOC, JSON, C
 
 Danh sách ứng viên trong đề tài gồm URLhaus, ThreatFox, Feodo Tracker, AlienVault OTX, OpenPhish và MISP feed; các cảnh báo NCSC/VNCERT hoặc blog bảo mật Việt Nam là ứng viên cho nguồn báo cáo tiếng Việt. Danh mục IntelMQ là tài liệu tham khảo để khảo sát feed [25], không phải cam kết mọi feed miễn phí, còn hoạt động hoặc cho phép phân phối lại.
 
-Khi hiện thực F01, nhóm chọn trước các feed không cần khóa và có điều khoản cho phép phân phối: Feodo Tracker của abuse.ch (CC0) [26] và feed MISP công khai của CERT-FR, gồm IOC gắn TLP:CLEAR được phân phối tự do [27]. URLhaus và ThreatFox cần khóa Auth-Key, OTX cần khóa API, nên được bật sau khi nhóm đăng ký tài khoản; feed SSL Blacklist của abuse.ch bị loại vì đã ngừng cập nhật từ 03/01/2025. Vì IOC của hai feed đầu đã cũ, nhóm bổ sung IPsum, một danh sách IP miễn phí, không cần tài khoản, cập nhật hằng ngày, giấy phép The Unlicense (mục 4.3.4). ATT&CK là catalog TTP; NVD, CISA KEV và EPSS cung cấp tri thức lỗ hổng, không được tính thay feed IOC.
+Khi hiện thực F01, nhóm chọn trước các feed không cần khóa và có điều khoản cho phép phân phối: Feodo Tracker của abuse.ch (CC0) [26] và feed MISP công khai của CERT-FR, gồm IOC gắn TLP:CLEAR được phân phối tự do [27]. ThreatFox cần khóa Auth-Key của abuse.ch và đã được bật sau khi nhóm có khóa; dữ liệu chỉ dùng trong lab vì điều khoản hạn chế sao chép (mục 4.3.4). URLhaus dùng cùng loại khóa nhưng đang tắt, chờ nhóm duyệt điều khoản truy cập tự động; OTX cần khóa API riêng; feed SSL Blacklist của abuse.ch bị loại vì đã ngừng cập nhật từ 03/01/2025. Vì IOC của hai feed đầu đã cũ, nhóm bổ sung IPsum, một danh sách IP miễn phí, không cần tài khoản, cập nhật hằng ngày, giấy phép The Unlicense (mục 4.3.4). ATT&CK là catalog TTP; NVD, CISA KEV và EPSS cung cấp tri thức lỗ hổng, không được tính thay feed IOC.
 
 Provenance mô tả xuất xứ và quá trình hình thành dữ liệu: URL hoặc định danh nguồn, thời điểm lấy, hash snapshot nếu phù hợp, phương thức xử lý và bằng chứng. Dữ liệu thiếu provenance cần được cách ly hoặc đánh dấu, không tự nhập như bản ghi đã kiểm chứng. Một connector khi gặp dữ liệu mới có thể tạo sự kiện thu nhận; nếu gặp dữ liệu đã biết, cần ghi lần xuất hiện mới theo hợp đồng mà không nhân bản không cần thiết.
 
 ### 2.2.2. Nguồn đã khai thác trong nguyên mẫu
 
-Bảng 2.2 phân loại các nguồn theo mức minh chứng tại ngày 19/12/2026. Chỉ các nguồn có dòng "lab" hoặc "lượt nạp" đã được khai thác với dữ liệu thật.
+Bảng 2.2 phân loại các nguồn theo mức minh chứng tại ngày 23/12/2026. Chỉ các nguồn có dòng "lab" hoặc "lượt nạp" đã được khai thác với dữ liệu thật.
 
 | Nguồn | Loại dữ liệu | Cách khai thác | Mức minh chứng |
 |---|---|---|---|
@@ -71,8 +71,9 @@ Bảng 2.2 phân loại các nguồn theo mức minh chứng tại ngày 19/12/2
 | VSEC (vsec.com.vn) | Tin tiếng Việt, trang HTML | Connector của nhóm | Chỉ fixture, chưa chạy live |
 | Feodo Tracker (abuse.ch) | IOC: IP máy chủ điều khiển botnet | Connector của nhóm, bộ lập lịch 30 phút | Chạy live 19/12/2026: 5 IP [E6] |
 | CERT-FR, feed MISP công khai | IOC: IP, domain, URL, hash | Connector của nhóm, bộ lập lịch 6 giờ | Chạy live 19/12/2026: 791 IOC từ 10 sự kiện [E6] |
-| IPsum (stamparm) | IOC: IP có mặt trên ít nhất 5 blacklist công khai, cập nhật hằng ngày | Connector của nhóm, bộ lập lịch 6 giờ | Chạy trên lab 19/12/2026: 4.290 IP [E6] |
-| OTX, URLhaus, ThreatFox | IOC | Cần khóa API hoặc Auth-Key | Chưa chạy; chờ nhóm đăng ký tài khoản |
+| IPsum (stamparm) | IOC: IP có mặt trên ít nhất 5 blacklist công khai, cập nhật hằng ngày | Connector của nhóm, bộ lập lịch 6 giờ | Chạy trên lab 19/12/2026: 4.290 IP; 23/12/2026: 3.935 IP [E6] |
+| ThreatFox (abuse.ch) | IOC: IP, domain, URL, hash kèm tên mã độc | Connector của nhóm, bộ lập lịch 60 phút, cần Auth-Key | Chạy trên lab 23/12/2026: 1.919 dòng ở lượt gần nhất; chỉ dùng trong lab [E6] |
+| OTX, URLhaus | IOC | Cần khóa API hoặc Auth-Key; URLhaus đã có connector | Chưa chạy; URLhaus chờ nhóm duyệt điều khoản, OTX chờ đăng ký tài khoản |
 
 *Bảng 2.2 — Nguồn dữ liệu đã khai thác hoặc dự kiến, theo mức minh chứng.*
 

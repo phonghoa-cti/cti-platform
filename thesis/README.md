@@ -4,7 +4,7 @@
 
 | Tệp | Nội dung |
 |---|---|
-| `00-mo-dau.md` | Mở đầu: bối cảnh, bài toán, câu hỏi nghiên cứu, mục tiêu, phạm vi, phương pháp, kết quả tới 19/12/2026, bố cục |
+| `00-mo-dau.md` | Mở đầu: bối cảnh, bài toán, câu hỏi nghiên cứu, mục tiêu, phạm vi, phương pháp, kết quả tới 23/12/2026, bố cục |
 | `01-co-so-ly-thuyet.md` | Chương 1. Cơ sở lý thuyết |
 | `02-khao-sat.md` | Chương 2. Khảo sát: TIP, nguồn dữ liệu, nghiên cứu liên quan, khoảng trống |
 | `03-phan-tich-thiet-ke.md` | Chương 3. Phân tích và thiết kế hệ thống (kể cả F18–F22) |
@@ -40,11 +40,23 @@ Bản thảo theo chương cũ (`chuong-*.md`) vẫn nằm ngoài git ở thư m
 
 | Tệp | Hình | Ảnh |
 |---|---|---|
+| 04-trien-khai-thuc-nghiem.md | Hình 4.8 | `hinh/duyet-ban-nhap.png` |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.10 | `hinh/tra-cuu-lam-giau-mau.png` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.10a | `hinh/tra-cuu-that-tim-thay.png` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.10b | `hinh/tra-cuu-that-khong-thay.png` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.10c | `hinh/tra-cuu-that-allowlist.png` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.10d | `hinh/tra-cuu-loi-nguon.png` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.11a | `hinh/tai-san-dai-ip.png` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.11b | `hinh/tai-san-cong-nghe.png` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.12 | `hinh/lo-hong-chi-tiet.png` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.13 | `hinh/lo-hong-trang-thai.png` |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.14 | `hinh/bang-dieu-khien-mau.png` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.14a | `hinh/bang-dieu-khien-that.png` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.14b | `hinh/bang-dieu-khien-that-ma-doc.png` |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.15 | `hinh/xuat-du-lieu.png` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.18 | `hinh/lo-hong-kev-nvd-that.png` |
 
-Cả ba ảnh chụp trên dữ liệu giả lập; chú thích trong quyển đã ghi rõ.
+Ảnh giao diện chụp lại ngày 23/12/2026. Hình 4.10a–c, 4.14a–b và 4.18 dùng dữ liệu thật, các hình còn lại dùng dữ liệu giả lập; chú thích trong quyển đã ghi rõ.
 
 ## Hình còn thiếu
 
@@ -86,18 +98,12 @@ Các hình dưới đây mới là mô tả, chưa vẽ hoặc chụp. Danh sác
 | 04-trien-khai-thuc-nghiem.md | Hình 4.5 | Pipeline X01 C1–C4 |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.6 | JSON draft mẫu có source SHA-256, evidence/span, mục keep=true, mục bị allowlist hoặc thiếu bằng chứng và injection_warning |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.7 | Ví dụ báo cáo evaluator synthetic-smoke, bảng TP/FP/FN và metric có nhãn dữ liệu giả lập |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.8 | Màn /duyet với evidence, mục bị loại và hai thao tác Lưu lựa chọn/Duyệt hoặc Từ chối |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.9 | Đối chiếu bản ghi draft/audit (ẩn định danh nhạy cảm) và bundle STIX final selection, checksum, số object |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.10 (bổ sung) | /tra-cuu ở các trạng thái allowlisted, not_found và lỗi nguồn |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.11 | /tai-san với tab domain/CIDR và tab công nghệ, thêm/sửa một bản ghi giả lập |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.12 | /lo-hong với KEV, điểm EPSS/CVSS, chi tiết công nghệ và cảnh báo chưa đánh giá phiên bản |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.13 | Panel trạng thái CVE–technology và lịch sử thay đổi cục bộ |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.16 | Bot Telegram trả lời /ioc và /dexuat chan với dữ liệu fixture, có nút Duyệt/Từ chối |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.17 | Giao diện OpenCTI trên lab với danh sách Attack-Pattern sau khi nạp MITRE ATT&CK và số Vulnerability từ KEV |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.18 | Trang /lo-hong với ảnh chụp KEV/NVD thật, nhãn nguồn và các CVE khớp tài sản demo |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.19 | Sơ đồ sequence cục bộ: extractor/ingest CLI → SQLite → Uvicorn → gateway → browser → audit → STIX file, chỉ rõ JWT giả lập và bước cleanup. |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.20 | Kết quả một ma trận HTTP/browser có trạng thái PASS và trace lỗi/phục hồi, ẩn bí mật, chỉ dùng fixture. |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.21 | Log pytest/Vitest của lần chạy ngày 19/12/2026 trên nhánh chính, phân biệt passed/skipped |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.21 | Log pytest/Vitest của lần chạy ngày 23/12/2026 trên nhánh chính, phân biệt passed/skipped |
 | 04-trien-khai-thuc-nghiem.md | Hình 4.22 | Biểu đồ cột F1 theo cấu hình C1–C4, tách IOC và TTP |
 
-Tổng cộng 47 hình còn thiếu.
+Tổng cộng 41 hình còn thiếu.

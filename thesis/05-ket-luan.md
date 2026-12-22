@@ -2,18 +2,18 @@
 
 ## 1. Kết quả đạt được so với mục tiêu
 
-Đề tài đặt mục tiêu xây dựng nguyên mẫu nền tảng tình báo mối đe dọa cho doanh nghiệp vừa và nhỏ, lấy OpenCTI bản Community làm lõi và bổ sung bốn thành phần: connector nguồn tin tiếng Việt, AI extractor có kiểm bằng chứng, trợ lý qua MCP/Telegram và portal nghiệp vụ. Bảng KL.1 đối chiếu kết quả tại ngày 19/12/2026 với các mục tiêu M1–M6 ở phần Mở đầu. Các ô còn đánh dấu chờ sẽ được điền từ số liệu thực nghiệm ở mục 4.11.
+Đề tài đặt mục tiêu xây dựng nguyên mẫu nền tảng tình báo mối đe dọa cho doanh nghiệp vừa và nhỏ, lấy OpenCTI bản Community làm lõi và bổ sung bốn thành phần: connector nguồn tin tiếng Việt, AI extractor có kiểm bằng chứng, trợ lý qua MCP/Telegram và portal nghiệp vụ. Bảng KL.1 đối chiếu kết quả tại ngày 23/12/2026 với các mục tiêu M1–M6 ở phần Mở đầu. Các ô còn đánh dấu chờ sẽ được điền từ số liệu thực nghiệm ở mục 4.11.
 
 | Mục tiêu | Kết quả hiện có | Còn thiếu |
 |---|---|---|
-| M1 — Thu thập và chuẩn hóa | Thư viện chuẩn hóa, khử trùng lặp, chấm điểm và gộp IOC liên nguồn; bộ lập lịch với hai feed IOC Feodo Tracker và CERT-FR đã chạy live một lần (796 bản ghi gộp thành 790 Indicator); trên lab, luồng đầu-cuối có thêm IPsum đã đẩy 5.086 Indicator vào OpenCTI; connector MST và VSEC ở mức mã và fixture; OpenCTI trên lab đã nạp MITRE ATT&CK và CISA KEV; portal đọc ảnh chụp 5.783 CVE thật từ KEV và NVD | Thêm feed IOC cần khóa để đủ ≥5 feed IOC [CHỜ NHÓM]; nguồn Việt Nam chạy live |
-| M2 — Làm giàu, chấm điểm, xuất | Năm provider làm giàu có cache, hạn mức và chặn TLP; điểm ưu tiên có giải thích và allowlist; xuất blocklist TXT/CSV, luật Suricata/Sigma và TAXII 2.1 chỉ đọc; xuất bundle STIX từ bản nháp đã duyệt; trên lab xuất được blocklist 4.290 IP và TAXII từ ảnh chụp OpenCTI thật | Làm giàu với khóa API thật và hiệu quả allowlist có nhãn [CHỜ NHÓM]; ngưỡng mặc định 60 cần thêm nguồn mới xác nhận |
+| M1 — Thu thập và chuẩn hóa | Thư viện chuẩn hóa, khử trùng lặp, chấm điểm và gộp IOC liên nguồn; bộ lập lịch với hai feed IOC Feodo Tracker và CERT-FR đã chạy live một lần (796 bản ghi gộp thành 790 Indicator); trên lab, luồng đầu-cuối có thêm IPsum và ThreatFox, OpenCTI có 8.497 Indicator; connector MST và VSEC ở mức mã và fixture; OpenCTI trên lab đã nạp MITRE ATT&CK và CISA KEV; portal đọc ảnh chụp 5.783 CVE thật từ KEV và NVD | Thêm một feed IOC nữa để đủ ≥5 feed IOC [CHỜ NHÓM]; nguồn Việt Nam chạy live |
+| M2 — Làm giàu, chấm điểm, xuất | Năm provider làm giàu có cache, hạn mức và chặn TLP; điểm ưu tiên có giải thích và allowlist; xuất blocklist TXT/CSV, luật Suricata/Sigma và TAXII 2.1 chỉ đọc; xuất bundle STIX từ bản nháp đã duyệt; trên lab xuất được 6.750 IOC qua blocklist và TAXII ở ngưỡng 20 từ ảnh chụp OpenCTI thật | Làm giàu với khóa API thật và hiệu quả allowlist có nhãn [CHỜ NHÓM]; ngưỡng mặc định 60 cần thêm nguồn mới xác nhận |
 | M3 — Đánh giá trích xuất | Pipeline C1–C4, kiểm bằng chứng, bộ máy đánh giá tái lập; corpus 44 báo cáo và AnnoCTR; C1 trên AnnoCTR test: TTP precision 0,769, recall 0,301; C1 trên corpus: 0/1.282 IOC không định vị được sau khi sửa regex; injection: bộ quét 9/10 sau vá | P/R/F1 IOC trên corpus có nhãn [CHỜ NHÓM]; C2–C4 và injection với LLM thật [CHỜ LLM] |
 | M4 — Hỗ trợ nghiệp vụ SME | Bảy màn portal: tổng quan, bảng điều khiển, tra cứu IOC có làm giàu, tài sản có xuất CSV, lỗ hổng, hàng đợi duyệt, xuất dữ liệu | Kết nối OpenCTI thật; khảo sát khả dụng [CHỜ NHÓM] |
 | M5 — Trợ lý có kiểm soát | Máy chủ MCP tám công cụ chỉ đọc, chỉ trả TLP:CLEAR/GREEN; bot Telegram với đề xuất chờ người duyệt; chạy trên fixture | Chạy với OpenCTI và Telegram thật; bộ test yêu cầu nhạy cảm [CHỜ NHÓM] |
-| M6 — Đánh giá hệ thống | 2.056 test Python và 464 test giao diện đạt trên nhánh chính; smoke đầu-cuối 12/12 trên lab, OpenCTI nhập 5.086 Indicator trong 932 giây; C1 xử lý khoảng 111 báo cáo/giây; xuất F07 với 100.000 IOC giả lập khoảng 10 giây lần đầu | RAM trên lab, p95 tra cứu với 100.000 IOC và ổn định 7 ngày [CHỜ NHÓM] |
+| M6 — Đánh giá hệ thống | 2.151 test Python và 475 test giao diện đạt trên nhánh chính; smoke đầu-cuối 12/12 trên lab, OpenCTI nhập 5.086 Indicator trong 932 giây; C1 xử lý khoảng 111 báo cáo/giây; xuất F07 với 100.000 IOC giả lập khoảng 10 giây lần đầu | RAM trên lab, p95 tra cứu với 100.000 IOC và ổn định 7 ngày [CHỜ NHÓM] |
 
-*Bảng KL.1 — Đối chiếu kết quả với mục tiêu tại ngày 19/12/2026.*
+*Bảng KL.1 — Đối chiếu kết quả với mục tiêu tại ngày 23/12/2026.*
 
 ## 2. Trả lời các câu hỏi nghiên cứu
 
@@ -32,10 +32,10 @@
 
 ## 4. Hạn chế
 
-- Phần lớn kiểm thử nghiệp vụ dùng dữ liệu giả lập hoặc tổng hợp; dữ liệu thật hiện gồm MITRE ATT&CK, CISA KEV, NVD, một lượt chạy ba feed IOC và corpus 44 báo cáo. Hai feed IOC Feodo Tracker và CERT-FR chứa dữ liệu cũ, điểm sau suy giảm dưới ngưỡng xuất; IOC mới của IPsum chỉ đạt khoảng 30 điểm vì có một nguồn, nên blocklist chỉ có dữ liệu ở ngưỡng thấp hơn mặc định.
+- Phần lớn kiểm thử nghiệp vụ dùng dữ liệu giả lập hoặc tổng hợp; dữ liệu thật hiện gồm MITRE ATT&CK, CISA KEV, NVD, vài lượt chạy bốn feed IOC và corpus 44 báo cáo. Hai feed IOC Feodo Tracker và CERT-FR chứa dữ liệu cũ, điểm sau suy giảm dưới ngưỡng xuất; IOC mới của IPsum và ThreatFox chỉ đạt khoảng 30 điểm vì mỗi IOC thường chỉ có một nguồn, nên blocklist chỉ có dữ liệu ở ngưỡng thấp hơn mặc định.
 - Chưa có LLM thật trong pipeline; các cấu hình C2–C4 mới chạy với provider giả lập. Corpus chưa có nhãn gold nên chưa có P/R/F1 IOC; số TTP hiện chỉ có trên tập tiếng Anh AnnoCTR.
-- Mới có ba feed IOC chạy được, chưa đạt tiêu chí năm feed IOC của đề cương; làm giàu IOC chưa chạy với khóa API thật.
-- Quan hệ mã độc, nhóm tấn công và kỹ thuật cho bảng điều khiển mới được kiểm trên fixture giả lập. Trên lab, dữ liệu Feodo Tracker và CERT-FR cũ hơn cửa sổ 30 ngày của dashboard, và CERT-FR chỉ sinh quan hệ khi sự kiện có nhãn galaxy, nên ba khối này có thể trống [CẦN KIỂM].
+- Mới có bốn feed IOC chạy được, chưa đạt tiêu chí năm feed IOC của đề cương; làm giàu IOC chưa chạy với khóa API thật.
+- Trên lab, khối mã độc và heatmap của bảng điều khiển đã có dữ liệu thật từ ThreatFox, nhưng kỹ thuật ATT&CK được suy từ tri thức MITRE về mã độc trùng tên, không phải quan sát trên từng IOC. Khối nhóm tấn công vẫn trống, vì ThreatFox không ghi nhóm và quan hệ nhóm của CERT-FR thuộc IOC đã bị thu hồi.
 - Hàm phạt báo nhầm của F04 có mã nhưng chưa được luồng nào gọi. Với vai IT, trạng thái error khi nguồn làm giàu lỗi vẫn cho phân biệt IOC thường với IOC bị chặn vì TLP.
 - OpenCTI chạy trên lab nhưng portal, máy chủ MCP và playbook chưa đọc dữ liệu từ OpenCTI; mức RAM trên máy i3/16 GB chưa được đo dài hạn.
 - Bot Telegram là chương trình riêng của nhóm, chưa tích hợp Hermes Agent và chưa có LLM hay lịch gửi bản tin.
@@ -46,7 +46,7 @@
 
 Các hướng sau tiếp nối phần đã làm:
 
-- Thêm feed IOC cần khóa (URLhaus, ThreatFox, OTX) và nguồn cập nhật hằng ngày; nhập dữ liệu vào OpenCTI theo lịch và kiểm nhập lặp; chạy làm giàu với khóa API thật.
+- Thêm feed IOC (URLhaus, OTX) và xin phép abuse.ch nếu muốn phát lại dữ liệu ThreatFox ra ngoài lab; nhập dữ liệu vào OpenCTI theo lịch và kiểm nhập lặp; chạy làm giàu với khóa API thật.
 - Kết nối portal, máy chủ MCP và playbook với OpenCTI qua tài khoản dịch vụ chỉ đọc; chạy bot trong nhóm Telegram kín.
 - Chạy LLM thật, ưu tiên mô hình cục bộ cho dữ liệu TLP hạn chế; mở rộng corpus tiếng Việt có nhãn.
 - Bổ sung EPSS, đối chiếu phiên bản sản phẩm; bổ sung thu hồi IOC trên TAXII và kiểm luật Suricata/Sigma bằng công cụ thật.
