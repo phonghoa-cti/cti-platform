@@ -8,7 +8,7 @@ from urllib.error import HTTPError
 import pytest
 
 from connectors.threatfox.src.fetch import FEED_URL, KEY_ENV, Fetcher, FetchError
-from connectors.threatfox.src.parse import RELIABILITY, SOURCE, parse_feed, parse_links
+from connectors.threatfox.src.parse import RELIABILITY, SOURCE, parse_compromised, parse_feed, parse_links
 from connectors.urlhaus.src.fetch import FEED_URL as URLHAUS_URL
 from connectors.urlhaus.src.fetch import Fetcher as UrlhausFetcher
 
@@ -123,3 +123,16 @@ def test_response_echoing_the_key_is_not_returned(monkeypatch):
     with pytest.raises(FetchError) as error:
         fetcher(Fetcher, [], lambda _r: Response(FAKE_VALUE.encode())).fetch()
     assert FAKE_VALUE not in str(error.value)
+
+
+def test_compromised_iocs_are_listed_from_flag_or_tag_even_if_another_row_is_unflagged():
+    rows = [
+        {"ioc": "victim.example", "ioc_type": "domain", "is_compromised": True},
+        {"ioc": "victim.example", "ioc_type": "domain", "is_compromised": False},
+        {"ioc": "tagged.example", "ioc_type": "domain", "tags": ["Compromised"]},
+        {"ioc": "c2.example", "ioc_type": "domain", "is_compromised": False, "tags": None},
+    ]
+    base = {"confidence_level": 75, "first_seen": "2026-12-20 10:00:00 UTC"}
+    raw = json.dumps({"query_status": "ok", "data": [{**base, **row} for row in rows]}).encode()
+    assert {ioc.value for ioc in parse_compromised(raw)} == {"victim.example", "tagged.example"}
+    assert len(parse_feed(raw).sightings) == 4  # vẫn thu thập để tra cứu và cảnh báo

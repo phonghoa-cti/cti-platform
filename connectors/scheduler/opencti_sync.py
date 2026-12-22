@@ -12,6 +12,8 @@ Quy tắc:
 - Quan hệ cho dashboard F06 (`related`): Indicator `indicates` Malware/Intrusion-Set/Attack-Pattern, cộng
   Attack-Pattern mà Malware/Intrusion-Set đó `uses`. TLP của mỗi quan hệ là marking chặt nhất trên cả chuỗi
   (quan hệ và đối tượng), không có marking TLP thì TLP:RED. F07 bỏ qua trường này; dashboard lọc theo vai.
+- Indicator có nhãn "compromised" (tài sản hợp pháp bị chiếm quyền) và mọi domain/URL cùng host được ghi
+  `no_export: true`: tra cứu và dashboard vẫn thấy, F07 không xuất để không chặn trang của nạn nhân.
 - Ghi tệp tạm rồi đổi tên (atomic), nên portal không bao giờ đọc tệp dở.
 """
 
@@ -23,6 +25,7 @@ from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from phonghoa_core import IocType, normalize
 from phonghoa_core.scoring import ADMIRALTY_RELIABILITY
@@ -78,6 +81,7 @@ SHAREABLE = {"TLP:CLEAR": 0, "TLP:WHITE": 0, "TLP:GREEN": 1}
 TLP_RANK = {**SHAREABLE, "TLP:AMBER": 2, "TLP:AMBER+STRICT": 3, "TLP:RED": 4}
 RELATED_KINDS = {"Malware": "malware", "Intrusion-Set": "actor", "Attack-Pattern": "technique"}
 MAX_RELATED_PER_KIND = 100  # giới hạn của portal_api.ioc_lookup; vượt thì dashboard bỏ cả dòng IOC
+COMPROMISED_LABEL = "compromised"
 FALLBACK_RELIABILITY = ADMIRALTY_RELIABILITY["F"]
 
 Query = Callable[[str, dict[str, Any]], dict[str, Any]]
@@ -233,6 +237,8 @@ def snapshot_row(node: dict[str, Any], table: Mapping[str, float], now: datetime
         related = []  # quan hệ hỏng chỉ làm mất quan hệ, không làm mất IOC khỏi F07
     if related:
         row["related"] = related
+    if any(label.get("value") == COMPROMISED_LABEL for label in node.get("objectLabel") or ()):
+        row["no_export"] = True
     return row, "ok"
 
 
@@ -249,6 +255,21 @@ def _merge(rows: dict[str, dict], row: dict) -> None:
     related = _dedupe(current.get("related", []) + row.get("related", []))
     if related:
         current["related"] = related
+    if row.get("no_export"):
+        current["no_export"] = True
+
+
+def _host(value: str) -> str:
+    return (urlsplit(value).hostname or value) if "://" in value else value
+
+
+def _block_export_by_host(rows: dict[str, dict]) -> int:
+    """Nguồn thường chỉ đánh dấu domain bị chiếm, không đánh dấu URL trên domain đó (và ngược lại)."""
+    hosts = {_host(value) for value, row in rows.items() if row.get("no_export")}
+    blocked = [row for value, row in rows.items() if _host(value) in hosts]
+    for row in blocked:
+        row["no_export"] = True
+    return len(blocked)
 
 
 def build_snapshot(
@@ -273,6 +294,8 @@ def build_snapshot(
     else:
         raise ValueError(f"OpenCTI có hơn {MAX_PAGES * PAGE_SIZE} Indicator; tăng MAX_PAGES")
     stats["rows"] = len(rows)
+    if no_export := _block_export_by_host(rows):
+        stats["no_export"] = no_export
     iocs = sorted(rows.values(), key=lambda row: row["value"])
     return {"generated_at": _stamp(now), "iocs": iocs}, dict(stats)
 

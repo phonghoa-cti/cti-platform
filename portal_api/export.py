@@ -102,6 +102,7 @@ class JsonSnapshotPort:
 
     Dạng tệp: ``{"generated_at": "...Z", "iocs": [{"value", "tlp", "sources": [{"id", "name",
     "reliability", "first_seen", "last_seen", "tlp"}]}]}``. Dòng hỏng hoặc IP nội bộ bị bỏ qua.
+    Dòng có ``no_export`` (tài sản hợp pháp bị chiếm quyền) không bao giờ được xuất; tra cứu W02 vẫn thấy.
     Job ghi tệp nên ghi ra tệp tạm rồi đổi tên để không bị đọc dở.
     """
 
@@ -122,12 +123,14 @@ class JsonSnapshotPort:
             raise ValueError("snapshot must be an object with an 'iocs' list")
         generated_at = _utc(data["generated_at"])
         records: list[LookupRecord] = []
+        skipped = 0
         for row in data["iocs"]:
             try:
+                if row.get("no_export"):
+                    continue
                 records.append(_record_from_row(row, generated_at))
-            except (KeyError, TypeError, ValueError):
-                pass
-        skipped = len(data["iocs"]) - len(records)
+            except (AttributeError, KeyError, TypeError, ValueError):
+                skipped += 1
         if skipped:
             LOGGER.warning("F07 snapshot: bỏ %d dòng IOC không hợp lệ hoặc IP nội bộ", skipped)
         return ExportSnapshot(generated_at, tuple(records))

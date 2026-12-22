@@ -83,6 +83,21 @@ def parse_feed(raw: bytes) -> IocFeedResult:
     return IocFeedResult(sightings, total, total - len(sightings))
 
 
+def parse_compromised(raw: bytes) -> frozenset[Ioc]:
+    """IOC là tài sản hợp pháp bị chiếm quyền: vẫn thu thập để tra cứu, nhưng không được đưa vào blocklist.
+
+    Cùng IOC có dòng ghi bị chiếm, dòng ghi không thì coi là bị chiếm (thà sót còn hơn chặn nhầm nạn nhân).
+    """
+    _, rows = _rows(raw)
+    return frozenset(sighting.ioc for row, sighting in rows if _is_compromised(row))
+
+
+def _is_compromised(row: dict) -> bool:
+    tags = row.get("tags")
+    tagged = isinstance(tags, list) and any(str(tag).lower() == "compromised" for tag in tags)
+    return bool(row.get("is_compromised")) or tagged
+
+
 def parse_links(raw: bytes) -> tuple[Link, ...]:
     """Tên họ mã độc lấy từ `malware_printable` (tên Malpedia); "Unknown ..." thì không tạo quan hệ."""
     _, rows = _rows(raw)
