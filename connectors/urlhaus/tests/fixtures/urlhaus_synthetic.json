@@ -1,0 +1,79 @@
+{
+  "_note": "DỮ LIỆU GIẢ LẬP, không phải URL thật",
+  "query_status": "ok",
+  "urls": [
+    {
+      "id": "1",
+      "url": "http://dl.synthetic.example/payload.bin",
+      "url_status": "online",
+      "date_added": "2026-12-21 09:00:00 UTC",
+      "threat": "malware_download",
+      "reporter": "SYNTHETIC",
+      "larted": "false",
+      "tags": [
+        "exe",
+        "AgentTesla"
+      ]
+    },
+    {
+      "id": "2",
+      "url": "http://iot.synthetic.invalid/bin.sh",
+      "url_status": "online",
+      "date_added": "2026-12-21 09:00:00 UTC",
+      "threat": "malware_download",
+      "reporter": "SYNTHETIC",
+      "larted": "false",
+      "tags": [
+        "elf",
+        "mirai",
+        "Mirai"
+      ]
+    },
+    {
+      "id": "3",
+      "url": "http://plain.synthetic.example/a.zip",
+      "url_status": "online",
+      "date_added": "2026-12-21 09:00:00 UTC",
+      "threat": "malware_download",
+      "reporter": "SYNTHETIC",
+      "larted": "false",
+      "tags": null
+    },
+    {
+      "id": "4",
+      "url": "http://198.51.100.9/x",
+      "url_status": "online",
+      "date_added": "2026-12-21 09:00:00 UTC",
+      "threat": "malware_download",
+      "reporter": "SYNTHETIC",
+      "larted": "false",
+      "tags": [
+        "mirai"
+      ]
+    },
+    {
+      "id": "5",
+      "url": "khong-phai-url",
+      "url_status": "online",
+      "date_added": "2026-12-21 09:00:00 UTC",
+      "threat": "malware_download",
+      "reporter": "SYNTHETIC",
+      "larted": "false",
+      "tags": [
+        "mirai"
+      ]
+    },
+    {
+      "id": "6",
+      "url": "http://no-date.synthetic.example/x",
+      "url_status": "online",
+      "date_added": null,
+      "threat": "malware_download",
+      "reporter": "SYNTHETIC",
+      "larted": "false",
+      "tags": [
+        "mirai"
+      ]
+    }
+  ]
+}

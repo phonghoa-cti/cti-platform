@@ -63,6 +63,19 @@ PYTHONPATH=core .venv/bin/python -m connectors.scheduler.run --live --publish --
 PYTHONPATH=core .venv/bin/python -m connectors.scheduler.run --live --publish \
   --sync-snapshot data/f07-snapshot.json --state-dir data/scheduler
 ```
+
+**Khóa abuse.ch cho ThreatFox/URLhaus (tùy chọn, cần cho IOC mới có tên mã độc):**
+1. Đăng ký miễn phí ở https://auth.abuse.ch/ rồi tạo Auth-Key. Khóa gắn với tài khoản cá nhân, không chia sẻ.
+2. Dán khóa vào dòng `ABUSECH_AUTH_KEY=` của `deploy/demo/.env` (tệp này không được commit).
+3. Nạp khóa vào biến môi trường trước khi chạy scheduler, không in ra màn hình:
+```bash
+export ABUSECH_AUTH_KEY="$(sed -n 's/^ABUSECH_AUTH_KEY=//p' deploy/demo/.env)"   # đọc đúng dòng đó, không hiện khóa
+PYTHONPATH=core .venv/bin/python -m connectors.scheduler.run --live --only threatfox --state-dir data/thu-threatfox
+```
+Kết quả đạt: `{"threatfox": "ok"}`. `skipped_no_key` nghĩa là biến còn trống; `error` thường là khóa sai (HTTP 401) hoặc
+phản hồi quá 2 MiB. URLhaus báo `skipped_terms` cho tới khi nhóm duyệt mục robots.txt trong
+`connectors/urlhaus/SOURCE.md`. `make smoke-e2e` chưa chạy hai nguồn này; dùng lệnh ở mục này.
+
 - Lệnh `--dry-run` chỉ in sẽ đẩy bao nhiêu Indicator, không gọi OpenCTI. Chạy nó trước để chắc chắn.
 - Lệnh thứ hai đẩy thật và ghi ảnh chụp F07. Đặt vào cron 5 phút một lần như `connectors/scheduler/README.md`
   (biến `OPENCTI_URL`, `OPENCTI_TOKEN` đặt trong crontab hoặc tệp môi trường có quyền 600).

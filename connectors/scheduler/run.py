@@ -27,10 +27,10 @@ from pathlib import Path
 from typing import Any
 
 from connectors.scheduler import opencti
-from connectors.scheduler.jobs import JOBS, SOURCE_RELIABILITY, Job
+from connectors.scheduler.jobs import JOBS, SOURCE_RELIABILITY, SOURCE_VALID_DAYS, Job
 from connectors.scheduler.relations import add_links
 from phonghoa_core import Allowlist
-from phonghoa_core.dedup import build_bundle, merge
+from phonghoa_core.dedup import MergedIoc, build_bundle, indicator_id, merge, stix_time
 
 LOG = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[2]
@@ -125,11 +125,14 @@ def _load_state(state_dir: Path, mode: str) -> dict[str, Any]:
     return state
 
 
-def _skip_reason(source: SourceConfig, live: bool) -> str | None:
+def _skip_reason(source: SourceConfig, job: Job, live: bool) -> str | None:
     if live and not source.terms_confirmed:
         return "skipped_terms"
     if not live and source.fixture is None:
         return "skipped_live_only"
+    if live and job.key_env and not os.environ.get(job.key_env, "").strip():
+        LOG.warning("%s: bỏ qua vì chưa đặt %s (không tải nặc danh)", source.name, job.key_env)
+        return "skipped_no_key"
     return None
 
 
@@ -170,6 +173,22 @@ def _run_source(
     return status
 
 
+def _set_valid_until(bundle: dict[str, Any], merged: Sequence[MergedIoc]) -> None:
+    """Ghi valid_until cho Indicator có nguồn công bố thời hạn IOC (SOURCE_VALID_DAYS)."""
+    until = {}
+    for item in merged:
+        ends = [
+            s.last_seen + timedelta(days=SOURCE_VALID_DAYS[s.source])
+            for s in item.sightings
+            if s.source in SOURCE_VALID_DAYS
+        ]
+        if ends:
+            until[indicator_id(item.ioc)] = stix_time(max(ends))
+    for obj in bundle["objects"]:
+        if obj["id"] in until:
+            obj["valid_until"] = until[obj["id"]]
+
+
 def _write_merged(sources: Sequence[SourceConfig], jobs: dict[str, Job], state_dir: Path, live: bool) -> None:
     sightings, links = [], []
     for source in sources:
@@ -181,7 +200,9 @@ def _write_merged(sources: Sequence[SourceConfig], jobs: dict[str, Job], state_d
     allowlist = Allowlist.default()
     kept = [s for s in sightings if not allowlist.contains(s.ioc)]
     merged = merge(kept)
-    bundle = add_links(build_bundle(merged, synthetic=not live), links, synthetic=not live)
+    bundle = build_bundle(merged, synthetic=not live)
+    _set_valid_until(bundle, merged)
+    bundle = add_links(bundle, links, synthetic=not live)  # tính lại ID bundle trên nội dung cuối
     _atomic_write(state_dir / "bundles" / "merged-iocs.json", _dump(bundle))
     LOG.info(
         "Gộp liên nguồn: %s bản ghi vào -> %s Indicator (bỏ %s IOC thuộc allowlist)",
@@ -216,7 +237,7 @@ def run_once(
             if only and source.name not in only:
                 continue
             entry = state["sources"].setdefault(source.name, {})
-            results[source.name] = _skip_reason(source, live) or _run_source(
+            results[source.name] = _skip_reason(source, jobs[source.name], live) or _run_source(
                 source, jobs[source.name], entry, state_dir, live, now
             )
         if {"ok", "not_modified"} & set(results.values()) or not (state_dir / "bundles").exists():

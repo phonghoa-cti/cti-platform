@@ -1,4 +1,8 @@
-from phonghoa_core.allowlist import Allowlist
+import ipaddress
+
+import pytest
+
+from phonghoa_core.allowlist import CENSYS_NETWORKS, MODAT_NETWORKS, Allowlist
 from phonghoa_core.ioc import normalize
 
 
@@ -34,3 +38,17 @@ def test_from_file_reads_domains_networks_and_comments(tmp_path):
     assert allow.contains(normalize("portal.phonghoa.vn"))
     assert allow.contains(normalize("113.160.5.7"))
     assert not allow.contains(normalize("14.160.0.1"))
+
+
+@pytest.mark.parametrize("network", sorted(CENSYS_NETWORKS | MODAT_NETWORKS))
+def test_research_scanner_networks_are_allowlisted(network):
+    net = ipaddress.ip_network(network)  # ném ValueError nếu chép sai (còn bit host)
+    allow = Allowlist.default()
+    assert allow.contains(normalize(str(net[0]))) and allow.contains(normalize(str(net[-1])))
+
+
+def test_neighbours_of_scanner_networks_are_not_allowlisted():
+    allow = Allowlist.default()
+    # Ngay ngoài dải công bố: Censys 162.142.125.0/24; modat bỏ trống 85.217.140.21 và .55.
+    for value in ("162.142.126.0", "162.142.124.255", "85.217.140.21", "85.217.140.55"):
+        assert not allow.contains(normalize(value))

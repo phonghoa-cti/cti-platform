@@ -26,6 +26,19 @@ from connectors.mst.src.fetch import Fetcher as MstFetcher
 from connectors.mst.src.parse import parse_feed as parse_mst
 from connectors.mst.src.to_stix import build_bundle as mst_bundle
 from connectors.scheduler.relations import Link
+from connectors.threatfox.src.fetch import KEY_ENV as ABUSECH_KEY_ENV
+from connectors.threatfox.src.fetch import Fetcher as ThreatfoxFetcher
+from connectors.threatfox.src.parse import RELIABILITY as THREATFOX_RELIABILITY
+from connectors.threatfox.src.parse import SOURCE as THREATFOX_SOURCE
+from connectors.threatfox.src.parse import VALID_DAYS as THREATFOX_VALID_DAYS
+from connectors.threatfox.src.parse import parse_feed as parse_threatfox
+from connectors.threatfox.src.parse import parse_links as threatfox_links
+from connectors.urlhaus.src.fetch import Fetcher as UrlhausFetcher
+from connectors.urlhaus.src.parse import RELIABILITY as URLHAUS_RELIABILITY
+from connectors.urlhaus.src.parse import SOURCE as URLHAUS_SOURCE
+from connectors.urlhaus.src.parse import VALID_DAYS as URLHAUS_VALID_DAYS
+from connectors.urlhaus.src.parse import parse_feed as parse_urlhaus
+from connectors.urlhaus.src.parse import parse_links as urlhaus_links
 from connectors.vsec.src.fetch import Fetcher as VsecFetcher
 from connectors.vsec.src.parse import parse_feed as parse_vsec
 from connectors.vsec.src.to_stix import build_bundle as vsec_bundle
@@ -48,6 +61,7 @@ class Job:
     fetch: Callable[[Validators, Path], tuple[bytes | None, Validators]]
     parse: Callable[[bytes, bool], Parsed]  # (dữ liệu thô, synthetic)
     merges: bool = False  # True: sightings của nguồn góp vào merged-iocs.json
+    key_env: str = ""  # biến môi trường chứa khóa bắt buộc khi live; trống giá trị thì bỏ qua nguồn
 
 
 def _http(fetcher_cls: type) -> Callable[[Validators, Path], tuple[bytes | None, Validators]]:
@@ -98,6 +112,12 @@ JOBS: dict[str, Job] = {
     "feodo": Job(_http(FeodoFetcher), _iocs(parse_feodo, feodo_links), merges=True),
     "certfr": Job(_http(CertfrFetcher), _iocs(parse_certfr, certfr_links), merges=True),
     "ipsum": Job(_http(IpsumFetcher), _iocs(parse_ipsum), merges=True),
+    "threatfox": Job(
+        _http(ThreatfoxFetcher), _iocs(parse_threatfox, threatfox_links), merges=True, key_env=ABUSECH_KEY_ENV
+    ),
+    "urlhaus": Job(
+        _http(UrlhausFetcher), _iocs(parse_urlhaus, urlhaus_links), merges=True, key_env=ABUSECH_KEY_ENV
+    ),
     "mst": Job(_http(MstFetcher), _articles(parse_mst, mst_bundle)),
     "vsec": Job(_http(VsecFetcher), _articles(parse_vsec, vsec_bundle)),
     "cve_feed": Job(_cve_fetch, _cve_parse),
@@ -108,4 +128,13 @@ SOURCE_RELIABILITY: dict[str, float] = {
     FEODO_SOURCE: FEODO_RELIABILITY,
     CERTFR_SOURCE: CERTFR_RELIABILITY,
     IPSUM_SOURCE: IPSUM_RELIABILITY,
+    THREATFOX_SOURCE: THREATFOX_RELIABILITY,
+    URLHAUS_SOURCE: URLHAUS_RELIABILITY,
+}
+
+# Số ngày IOC còn hiệu lực kể từ last_seen, theo chính sách nguồn công bố. Nguồn không có ở đây thì
+# Indicator không ghi valid_until và OpenCTI tự tính.
+SOURCE_VALID_DAYS: dict[str, int] = {
+    THREATFOX_SOURCE: THREATFOX_VALID_DAYS,
+    URLHAUS_SOURCE: URLHAUS_VALID_DAYS,
 }

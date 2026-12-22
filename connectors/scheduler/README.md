@@ -21,7 +21,7 @@ python -m connectors.scheduler.run --live --only feodo --state-dir data/schedule
 Kết quả:
 - `state.json`: lần chạy cuối, lần thành công cuối, số bản ghi, số lần lỗi liên tiếp, lần chạy kế tiếp, ETag/Last-Modified của từng nguồn.
 - `cache/<nguồn>.raw`: dữ liệu thô lần tải thành công gần nhất. Khi nguồn trả 304 hoặc bị lỗi, scheduler dùng lại bản này.
-- `bundles/merged-iocs.json`: Indicator gộp từ Feodo Tracker và CERT-FR. IOC thuộc allowlist bị bỏ.
+- `bundles/merged-iocs.json`: Indicator gộp từ mọi nguồn IOC (Feodo Tracker, CERT-FR, IPsum, ThreatFox, URLhaus). IOC thuộc allowlist bị bỏ (gồm dải máy quét nghiên cứu Censys và modat).
 - `bundles/mst.json`, `bundles/vsec.json`: bundle tin tức riêng của từng nguồn (Report và observable "unverified").
 - `bundles/cve-feed.json`: snapshot KEV+NVD cho portal (chỉ có ở chế độ live). Trỏ `W03_CVE_FEED_PATH` tới tệp này.
 
@@ -31,7 +31,9 @@ Mã thoát: 0 nếu không có lỗi, 1 nếu có nguồn lỗi, 2 nếu cấu h
 - Lịch: mỗi lần gọi, nguồn tới hạn (`next_run` đã qua) mới chạy. Vì vậy gọi lệnh dày (5 phút một lần) vẫn không tải dày hơn `interval_minutes`, và giá trị này không được nhỏ hơn 5 phút.
 - Khóa chống chạy chồng: tệp `scheduler.lock` được tạo độc quyền. Lần gọi sau thấy khóa thì thoát ngay. Khóa cũ hơn 2 giờ được coi là của tiến trình đã chết và bị thay.
 - Backoff khi lỗi: chờ 5 phút, rồi 10, 20, 40 phút, tối đa 24 giờ. Thành công một lần thì đếm lại từ đầu. Một nguồn lỗi không chặn các nguồn khác.
-- Điều khoản: chế độ live bỏ qua nguồn có `terms_confirmed = false` (hiện là MST và VSEC, xem SOURCE.md của từng nguồn).
+- Điều khoản: chế độ live bỏ qua nguồn có `terms_confirmed = false` (hiện là MST, VSEC và URLhaus, xem SOURCE.md của từng nguồn).
+- Khóa: ThreatFox và URLhaus cần biến môi trường `ABUSECH_AUTH_KEY`. Thiếu khóa thì nguồn báo `skipped_no_key`, ghi một dòng cảnh báo, các nguồn khác vẫn chạy. Khóa chỉ đi trong header `Auth-Key`, không nằm trong URL, log, cache hay bundle.
+- Hạn IOC: nguồn công bố thời hạn (ThreatFox 180 ngày, URLhaus 90 ngày) thì Indicator có `valid_until = last_seen + số ngày đó`. Nguồn khác để OpenCTI tự tính.
 
 ## Chạy định kỳ
 
