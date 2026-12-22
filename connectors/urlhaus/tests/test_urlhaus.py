@@ -1,10 +1,11 @@
 import json
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
-from connectors.urlhaus.src.parse import SOURCE, parse_feed, parse_links
+from connectors.urlhaus.src.parse import SOURCE, TAG_MALWARE, parse_feed, parse_links
 
 FIXTURE = Path(__file__).parent / "fixtures" / "urlhaus_synthetic.json"
 
@@ -29,6 +30,17 @@ def test_links_only_from_known_malware_tags():
         ("http://dl.synthetic.example/payload.bin", "Agent Tesla"),
         ("http://iot.synthetic.invalid/bin.sh", "Mirai"),
     ]
+
+
+def test_every_mapped_tag_key_is_already_normalized():
+    assert all(re.fullmatch(r"[a-z0-9]+", tag) for tag in TAG_MALWARE)
+    row = {
+        "url": "http://iot.synthetic.invalid/a",
+        "date_added": "2026-12-21 09:00:00 UTC",
+        "tags": [" Hajime", "elf"],
+    }
+    (link,) = parse_links(json.dumps({"query_status": "ok", "urls": [row]}).encode())
+    assert link.name == "Hajime"
 
 
 def test_no_results_is_empty_but_errors_are_rejected():

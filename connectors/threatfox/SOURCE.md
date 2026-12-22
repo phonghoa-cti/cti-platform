@@ -15,6 +15,6 @@
 - Hạn: `valid_until = last_seen + 180 ngày`, vì ThreatFox tự cho IOC hết hạn sau 6 tháng (áp dụng từ 01/05/2025).
 - TLP:CLEAR (dữ liệu xem công khai trên trang; phản hồi API không ghi TLP) [CẦN KIỂM nhóm duyệt]. TLP không thay cho điều khoản ở trên.
 - Admiralty đề xuất C [CẦN KIỂM nhóm duyệt]: IOC do cộng đồng gửi, thấp hơn Feodo (B). Một nguồn C cho khoảng 30 điểm F04 khi mới.
-- Lịch: 60 phút. Dùng chung fetcher: timeout 15 giây, tối đa 5 lượt thử, không theo redirect, tối đa 2 MiB. Nếu một ngày vượt 2 MiB thì lần đó báo lỗi và giữ bản cũ [CẦN KIỂM khi có khóa].
-- [CẦN KIỂM] Chưa chạy live: ngày 22/12/2026 chưa có khóa. Cấu trúc phản hồi lấy từ tài liệu chính thức.
+- Lịch: 60 phút. Dùng chung fetcher: timeout 15 giây, tối đa 5 lượt thử, không theo redirect, tối đa 2 MiB. Lần chạy thật dùng 1,64 MB (78% giới hạn). Ngày nào vượt 2 MiB thì lần đó báo lỗi và giữ bản cũ.
+- Chạy thử live một lần (22/12/2026, không đẩy vào OpenCTI): 1.715 dòng, 0 dòng bị loại, 1.652 IOC khác nhau; 514 IOC có tên mã độc. 1.174 dòng nguồn ghi "Unknown ..." nên không có quan hệ. 337 dòng có `is_compromised = True` (tài sản hợp pháp bị chiếm); connector chưa lọc theo trường này [CẦN KIỂM nhóm duyệt].
 - Fixture `threatfox_synthetic.json` là DỮ LIỆU GIẢ LẬP (tên miền `.example`/`.invalid`, TEST-NET).

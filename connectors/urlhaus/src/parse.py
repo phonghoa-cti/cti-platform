@@ -38,6 +38,7 @@ TAG_MALWARE = {
     "fakeupdates": "FAKEUPDATES",
     "socgholish": "FAKEUPDATES",
     "formbook": "Formbook",
+    "hajime": "Hajime",
     "lummastealer": "Lumma Stealer",
     "mirai": "Mirai",
     "mozi": "Mozi",

@@ -11,5 +11,5 @@
 - Hạn: `valid_until = date_added + 90 ngày`, theo cửa sổ 90 ngày của bản xuất đầy đủ mà URLhaus công bố.
 - TLP:CLEAR, Admiralty C: đề xuất [CẦN KIỂM nhóm duyệt], cùng lý do với ThreatFox.
 - Lịch: 60 phút (nguồn yêu cầu không tải bản xuất dày hơn 5 phút một lần).
-- [CẦN KIỂM] Chưa chạy live. Cấu trúc phản hồi lấy từ tài liệu chính thức.
+- Chạy thử live đúng một lần theo yêu cầu của chủ (22/12/2026, không đẩy vào OpenCTI; lịch tự động vẫn tắt): 1.000 URL (đúng mức tối đa, đều trong ngày 22/12), 0 dòng bị loại. Đa số tag không phải tên mã độc có trong bảng nên phần lớn URL không có quan hệ.
 - Fixture `urlhaus_synthetic.json` là DỮ LIỆU GIẢ LẬP (tên miền `.example`/`.invalid`, TEST-NET).
