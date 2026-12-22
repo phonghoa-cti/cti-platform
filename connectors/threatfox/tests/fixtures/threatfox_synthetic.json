@@ -1,0 +1,159 @@
+{
+  "_note": "DỮ LIỆU GIẢ LẬP, không phải IOC thật",
+  "query_status": "ok",
+  "data": [
+    {
+      "id": "1",
+      "ioc": "c2.synthetic.example",
+      "threat_type": "botnet_cc",
+      "ioc_type": "domain",
+      "malware": "win.synthetic_bot",
+      "malware_printable": "SyntheticBot",
+      "malware_alias": null,
+      "confidence_level": 75,
+      "first_seen": "2026-12-20 10:00:00 UTC",
+      "last_seen": "2026-12-21 08:00:00 UTC",
+      "reporter": "SYNTHETIC",
+      "reference": null,
+      "tags": [
+        "synthetic"
+      ]
+    },
+    {
+      "id": "2",
+      "ioc": "http://dl.synthetic.example/payload.bin",
+      "threat_type": "botnet_cc",
+      "ioc_type": "url",
+      "malware": "win.synthetic_loader",
+      "malware_printable": "SyntheticLoader",
+      "malware_alias": null,
+      "confidence_level": 100,
+      "first_seen": "2026-12-20 10:00:00 UTC",
+      "last_seen": null,
+      "reporter": "SYNTHETIC",
+      "reference": null,
+      "tags": [
+        "synthetic"
+      ]
+    },
+    {
+      "id": "3",
+      "ioc": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "threat_type": "botnet_cc",
+      "ioc_type": "sha256_hash",
+      "malware": "win.synthetic_loader",
+      "malware_printable": "SyntheticLoader",
+      "malware_alias": null,
+      "confidence_level": 75,
+      "first_seen": "2026-12-20 10:00:00 UTC",
+      "last_seen": null,
+      "reporter": "SYNTHETIC",
+      "reference": null,
+      "tags": [
+        "synthetic"
+      ]
+    },
+    {
+      "id": "4",
+      "ioc": "panel.synthetic.invalid",
+      "threat_type": "botnet_cc",
+      "ioc_type": "domain",
+      "malware": "unknown",
+      "malware_printable": "Unknown malware",
+      "malware_alias": null,
+      "confidence_level": 75,
+      "first_seen": "2026-12-20 10:00:00 UTC",
+      "last_seen": null,
+      "reporter": "SYNTHETIC",
+      "reference": null,
+      "tags": [
+        "synthetic"
+      ]
+    },
+    {
+      "id": "5",
+      "ioc": "203.0.113.7:443",
+      "threat_type": "botnet_cc",
+      "ioc_type": "ip:port",
+      "malware": "win.synthetic_bot",
+      "malware_printable": "SyntheticBot",
+      "malware_alias": null,
+      "confidence_level": 75,
+      "first_seen": "2026-12-20 10:00:00 UTC",
+      "last_seen": null,
+      "reporter": "SYNTHETIC",
+      "reference": null,
+      "tags": [
+        "synthetic"
+      ]
+    },
+    {
+      "id": "6",
+      "ioc": "low.synthetic.example",
+      "threat_type": "botnet_cc",
+      "ioc_type": "domain",
+      "malware": "win.synthetic_bot",
+      "malware_printable": "SyntheticBot",
+      "malware_alias": null,
+      "confidence_level": 25,
+      "first_seen": "2026-12-20 10:00:00 UTC",
+      "last_seen": null,
+      "reporter": "SYNTHETIC",
+      "reference": null,
+      "tags": [
+        "synthetic"
+      ]
+    },
+    {
+      "id": "7",
+      "ioc": "wrong-type.synthetic.example",
+      "threat_type": "botnet_cc",
+      "ioc_type": "url",
+      "malware": "win.synthetic_bot",
+      "malware_printable": "SyntheticBot",
+      "malware_alias": null,
+      "confidence_level": 75,
+      "first_seen": "2026-12-20 10:00:00 UTC",
+      "last_seen": null,
+      "reporter": "SYNTHETIC",
+      "reference": null,
+      "tags": [
+        "synthetic"
+      ]
+    },
+    {
+      "id": "8",
+      "ioc": "no-date.synthetic.example",
+      "threat_type": "botnet_cc",
+      "ioc_type": "domain",
+      "malware": "win.synthetic_bot",
+      "malware_printable": "SyntheticBot",
+      "malware_alias": null,
+      "confidence_level": 75,
+      "first_seen": "hom-qua",
+      "last_seen": null,
+      "reporter": "SYNTHETIC",
+      "reference": null,
+      "tags": [
+        "synthetic"
+      ]
+    },
+    {
+      "id": "9",
+      "ioc": "person@synthetic.example",
+      "threat_type": "botnet_cc",
+      "ioc_type": "envelope_from",
+      "malware": "win.synthetic_bot",
+      "malware_printable": "SyntheticBot",
+      "malware_alias": null,
+      "confidence_level": 75,
+      "first_seen": "2026-12-20 10:00:00 UTC",
+      "last_seen": null,
+      "reporter": "SYNTHETIC",
+      "reference": null,
+      "tags": [
+        "synthetic"
+      ]
+    }
+  ]
+}

@@ -23,6 +23,18 @@ interval_minutes = 360
 terms_confirmed = true
 fixture = "connectors/ipsum/tests/fixtures/ipsum_synthetic.txt"
 
+[sources.threatfox]
+# abuse.ch ThreatFox, API get_iocs 1 ngày gần nhất; cần ABUSECH_AUTH_KEY (thiếu khóa thì bỏ qua nguồn).
+# Miễn phí cho mục đích phi lợi nhuận (abuse.ch Terms of Use mục 3.1); thương mại cần kiểm mục 4.1.
+interval_minutes = 60
+terms_confirmed = true
+
+[sources.urlhaus]
+# abuse.ch URLhaus, API urls/recent; cần ABUSECH_AUTH_KEY. Để false vì robots.txt của máy chủ API ghi
+# "Disallow: /" dù tài liệu chính thức mời gọi API bằng khóa. Chủ duyệt xong thì đổi thành true (SOURCE.md).
+interval_minutes = 60
+terms_confirmed = false
+
 [sources.mst]
 # RSS Bộ KH&CN; [CẦN KIỂM] điều khoản lưu/chia sẻ (xem connectors/mst/SOURCE.md).
 interval_minutes = 60

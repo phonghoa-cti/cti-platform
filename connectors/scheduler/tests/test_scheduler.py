@@ -202,6 +202,8 @@ def test_cli_fixture_mode_is_offline_and_idempotent(tmp_path, monkeypatch, capsy
         "feodo": "ok",
         "certfr": "ok",
         "ipsum": "ok",
+        "threatfox": "skipped_live_only",
+        "urlhaus": "skipped_live_only",
         "mst": "ok",
         "vsec": "ok",
         "cve_feed": "skipped_live_only",

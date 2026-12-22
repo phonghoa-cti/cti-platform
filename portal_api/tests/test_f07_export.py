@@ -163,6 +163,16 @@ def test_allowlist_is_always_applied():
     assert "8.8.8.8" not in values
 
 
+def test_research_scanner_ip_is_never_exported(tmp_path):
+    text = FIXTURE.read_text(encoding="utf-8")
+    assert '"45.137.21.9"' in text
+    for scanner in ("162.142.125.10", "85.217.140.1"):  # Censys, modat
+        path = tmp_path / f"{scanner}.json"
+        path.write_text(text.replace('"45.137.21.9"', f'"{scanner}"'), encoding="utf-8")
+        values = _values(select_iocs(JsonSnapshotPort(path).snapshot().records, min_score=20))
+        assert "evil.example" in values and scanner not in values
+
+
 def test_company_assets_are_never_exported():
     assert "portal.congty.example" in _values(select_iocs(_records(), min_score=60))
     assert "portal.congty.example" not in _values(select_iocs(_records(), min_score=60, assets=ASSETS))
