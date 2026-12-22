@@ -5,10 +5,10 @@ import { CopyButton } from "@/components/copy-button";
 import { PortalShell } from "@/components/portal-sidebar";
 import { BLOCKLIST_TYPES, TAXII_COLLECTION_ID, downloadExport, exportFiles, type ExportErrorKind } from "@/data/export";
 import { fill } from "@/lib/fill";
+import { useLocale } from "@/lib/locale";
 import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
 
-type Locale = "vi" | "en";
 type Fetcher = Parameters<typeof downloadExport>[1];
 type Status = { kind: "busy" | "done"; key: string; file: string } | { kind: "error"; key: string; file: string; reason: ExportErrorKind } | null;
 
@@ -17,7 +17,7 @@ const TAXII_MEDIA = "application/taxii+json;version=2.1";
 
 /** Trang F07: tải blocklist/luật từ `/api/export/...` và hướng dẫn cấu hình TAXII 2.1. */
 export function ExportApp({ fetcher }: { fetcher?: Fetcher }) {
-  const [locale, setLocale] = useState<Locale>("vi");
+  const [locale, setLocale] = useLocale();
   const [minScore, setMinScore] = useState("");
   const [status, setStatus] = useState<Status>(null);
   const busy = useRef(false);

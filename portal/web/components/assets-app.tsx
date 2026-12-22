@@ -14,10 +14,10 @@ import { TechnologyPanel } from "@/components/technology-panel";
 import { PortalShell } from "@/components/portal-sidebar";
 import { Skeleton } from "@/components/skeleton";
 import { AssetsCsvButton } from "@/components/assets-csv-button";
+import { useLocale } from "@/lib/locale";
 import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
 
-type Locale = "vi" | "en";
 type FormState = { mode: "create" | "edit"; item?: AssetItem; value: string; note: string };
 type Notice = { kind: "error" | "success" | "committed-refresh" | "unknown"; message: string };
 
@@ -48,7 +48,7 @@ export function AssetsApp({
 }) {
   const [sampleSource] = useState(createSampleAssetsDataSource);
   const source = dataSource ?? sampleSource;
-  const [locale, setLocale] = useState<Locale>("vi");
+  const [locale, setLocale] = useLocale();
   const [type, setType] = useState<AssetType>("domain");
   const [technologyActive, setTechnologyActive] = useState(false);
   const [items, setItems] = useState<AssetItem[]>([]);

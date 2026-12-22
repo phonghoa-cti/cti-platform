@@ -7,10 +7,9 @@ import { PortalShell } from "@/components/portal-sidebar";
 import { Skeleton } from "@/components/skeleton";
 import { sampleLookupSource, type LookupDataOrigin, type LookupDataSource, type LookupResponse, type LookupResult } from "@/data/ioc-lookup";
 import { fill } from "@/lib/fill";
+import { useLocale, type Locale } from "@/lib/locale";
 import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
-
-type Locale = "vi" | "en";
 
 function ResultView({ result, messages, locale, copied, onCopy }: {
   locale: Locale;
@@ -69,7 +68,7 @@ export function IocLookup({
   dataSource?: LookupDataSource;
   sourceMode?: "sample" | "local-api";
 }) {
-  const [locale, setLocale] = useState<Locale>("vi");
+  const [locale, setLocale] = useLocale();
   const [value, setValue] = useState("");
   const [response, setResponse] = useState<LookupResponse | null>(null);
   const [submitted, setSubmitted] = useState({ value: "", request: 0 });

@@ -6,11 +6,11 @@ import { PortalShell } from "@/components/portal-sidebar";
 import { CveDataError, createSampleCveProvider, type CveProvider, type CveResponse } from "@/data/cves";
 import { createCvesHttpProvider } from "@/data/cves-http";
 import found from "@/data/fixtures/w04-fixture-found-url-asset.json";
+import { useLocale } from "@/lib/locale";
 import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
 import allowlisted from "@/data/fixtures/w04-fixture-allowlisted-asset.json";
 
-type Locale = "vi" | "en";
 type LoadState = { kind: "loading" } | { kind: "error"; reason: string } | { kind: "ready"; data: CveResponse };
 
 const messages = {
@@ -61,7 +61,7 @@ const sampleMatches = [found, allowlisted].filter((item) => item.found && !item.
 const query = { kev: false, technologyId: null, q: "", limit: 10, cursor: null } as const;
 
 export function OverviewApp({ mode, provider }: { mode: "sample" | "api"; provider: CveProvider }) {
-  const [locale, setLocale] = useState<Locale>("vi");
+  const [locale, setLocale] = useLocale();
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [refreshing, setRefreshing] = useState(false);
   const [revision, setRevision] = useState(0);

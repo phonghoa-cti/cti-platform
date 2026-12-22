@@ -410,5 +410,38 @@
     "firewall": "Firewalls reading a blocklist URL",
     "firewallBody": "Firewalls that read block lists from a URL (for example pfSense URL Table or FortiGate Threat Feed) can pull the TXT blocklist hourly from the address below. The X-Generated-At header shows the snapshot time; if it is too old, the sync job may have stopped.",
     "firewallAuth": "Firewalls use a service token too (the CF-Access-Client-Id and CF-Access-Client-Secret headers). If the device cannot send custom headers, use an internal relay machine that pulls the list and serves it to the firewall."
+  },
+  "cveStatus": {
+    "region": "Status of {cve} for technology {technology}",
+    "title": "Remediation status",
+    "technology": "technology #",
+    "pending": "Waiting for the save result; this action will not be resent.",
+    "committed": "Status saved. Rechecking does not resend the change.",
+    "unknown": "The save result is unknown. Recheck with GET only; nothing is resent automatically.",
+    "conflict": "The context changed. Re-enter the note and confirm against the new version.",
+    "loading": "Loading status context…",
+    "readError": "Could not verify the current status.",
+    "recheck": "Recheck",
+    "technologyVersion": "Technology record version",
+    "reviewRequired": "The saved status belongs to an older snapshot; review it before recording a new decision.",
+    "empty": "No user-recorded status yet.",
+    "note": "Verification note",
+    "saving": "Saving…",
+    "save": "Save status",
+    "boundary": "Status recorded by a user; not technical evidence of a patch or of no impact.",
+    "staleHistory": "Outdated history chain",
+    "reloadHistory": "Reload history",
+    "viewHistory": "View history",
+    "historyLoading": "Loading history…",
+    "historyChanged": "The history changed; the old page chain was discarded.",
+    "historyError": "Could not load the history; the confirmed status is kept.",
+    "entry": "Entry #",
+    "nextHistory": "Next history page",
+    "labels": {
+      "open": "Open",
+      "patching": "Patching",
+      "patched": "Recorded as patched",
+      "not_affected": "Recorded as not affected"
+    }
   }
 }
