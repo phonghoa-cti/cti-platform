@@ -137,12 +137,14 @@ def _decode_next(raw: str | None) -> tuple[str, str] | None:
 
 def taxii_page(
     items: list[ExportItem], *, added_after: datetime | None, after: tuple[str, str] | None, limit: int
-) -> tuple[list[dict], tuple[str, str] | None]:
+) -> tuple[list[tuple[str, dict]], tuple[str, str] | None]:
     """Phân trang theo khóa (date_added, id): ổn định kể cả khi ảnh chụp đổi giữa hai lần gọi.
 
-    ``date_added`` = ``modified`` = lần cuối thấy IOC, nên IOC được thấy lại sẽ xuất hiện như phiên bản mới.
+    ``date_added`` = lúc hệ thống nhận IOC hoặc nhận lần thấy mới (không phải ``modified`` = lần cuối thấy),
+    nên IOC nhập muộn vẫn tới client dùng ``added_after``, và IOC được thấy lại xuất hiện như phiên bản mới.
+    Trả các cặp (date_added, object).
     """
-    keys = ((stix_time(item.last_seen), indicator_id(item.ioc)) for item in items)
+    keys = ((stix_time(item.added_at), indicator_id(item.ioc)) for item in items)
     keyed = sorted(zip(keys, items, strict=True), key=lambda pair: pair[0])
     if added_after is not None:
         keyed = [(key, item) for key, item in keyed if datetime.fromisoformat(key[0]) > added_after]
@@ -150,7 +152,7 @@ def taxii_page(
         keyed = [(key, item) for key, item in keyed if key > after]
     page = keyed[:limit]
     more = len(keyed) > limit
-    return [stix_indicator(item) for _, item in page], (page[-1][0] if more else None)
+    return [(key[0], stix_indicator(item)) for key, item in page], (page[-1][0] if more else None)
 
 
 def register_export_routes(
@@ -302,15 +304,15 @@ def register_export_routes(
         after = _decode_next(params.get("next"))
         types = {value.strip() for value in params.get("match[type]", "indicator").split(",")}
         items, _ = collect(ALL_TYPES, default_min_score) if "indicator" in types else ([], None)
-        objects, next_key = taxii_page(items, added_after=added_after, after=after, limit=int(raw_limit))
+        page, next_key = taxii_page(items, added_after=added_after, after=after, limit=int(raw_limit))
         envelope: dict[str, Any] = {"more": next_key is not None}
         headers: dict[str, str] = {}
         if next_key is not None:
             envelope["next"] = _encode_next(next_key)
-        if objects:
-            envelope["objects"] = objects
-            headers["X-TAXII-Date-Added-First"] = objects[0]["modified"]
-            headers["X-TAXII-Date-Added-Last"] = objects[-1]["modified"]
-        detail = {"count": len(objects), "added_after": params.get("added_after"), "more": envelope["more"]}
+        if page:
+            envelope["objects"] = [obj for _, obj in page]
+            headers["X-TAXII-Date-Added-First"] = page[0][0]
+            headers["X-TAXII-Date-Added-Last"] = page[-1][0]
+        detail = {"count": len(page), "added_after": params.get("added_after"), "more": envelope["more"]}
         audit(principal, "export.taxii", f"taxii:{COLLECTION_ID}", detail)
         return _taxii(envelope, headers)

@@ -12,6 +12,9 @@ Quy tắc:
   không bao giờ mới hơn). first_seen không bao giờ sau `created_at` (lúc OpenCTI nhận IOC). Indicator không
   có dạng này lấy `createdBy` làm nguồn duy nhất. Độ tin cậy: bảng của scheduler, sau đó mức Admiralty
   `x_opencti_reliability` của createdBy, cuối cùng là F (0,5 = chưa đánh giá được).
+- `added_at` của mỗi nguồn = lúc hệ thống nhận: `created_at` của Indicator, hoặc `updated_at` của tham chiếu
+  riêng nếu muộn hơn (nguồn báo thêm hoặc thấy lại). TAXII lọc `added_after` theo mốc này. OpenCTI không trả
+  `created_at` thì bỏ trống, F07 coi như vừa nhận (gửi thừa chứ không bỏ lỡ).
 - Quan hệ cho dashboard F06 (`related`): Indicator `indicates` Malware/Intrusion-Set/Attack-Pattern, cộng
   Attack-Pattern mà Malware/Intrusion-Set đó `uses`. TLP của mỗi quan hệ là marking chặt nhất trên cả chuỗi
   (quan hệ và đối tượng), không có marking TLP thì TLP:RED. F07 bỏ qua trường này; dashboard lọc theo vai.
@@ -54,7 +57,9 @@ query Indicators($first: Int!, $after: ID) {{
       objectLabel {{ value }}
       {MARKING}
       createdBy {{ name x_opencti_reliability }}
-      externalReferences(first: 50) {{ edges {{ node {{ source_name external_id description }} }} }}
+      externalReferences(first: 50) {{
+        edges {{ node {{ source_name external_id description updated_at }} }}
+      }}
       stixCoreRelationships(
         relationship_type: "indicates", toTypes: ["Malware", "Intrusion-Set", "Attack-Pattern"], first: 50
       ) {{
@@ -192,23 +197,28 @@ def _sources(node: dict[str, Any], owner: str, tlp: str, table: Mapping[str, flo
         seen = SEEN.fullmatch(str(ref.get("description") or ""))
         name = str(ref.get("source_name") or "").strip()
         if seen and name and name not in sources:
+            added = stored
             if ref.get("external_id") == owner:
                 first, last = _time(seen.group(1)), _time(seen.group(2))
+                if stored and ref.get("updated_at"):
+                    added = max(stored, _time(ref["updated_at"]))
             else:
                 first = last = _time(node["valid_from"])
             first = min(first, stored or first)
-            sources[name] = _source(name, first, last, tlp, _reliability(name, created_by, table))
+            sources[name] = _source(name, first, last, tlp, _reliability(name, created_by, table), added)
     if not sources:
         name = str((created_by or {}).get("name") or "OpenCTI")
         first = _time(node["valid_from"])
         last = max(first, _time(node.get("modified") or node["valid_from"]))
         first = min(first, stored or first)
-        sources[name] = _source(name, first, last, tlp, _reliability(name, created_by, table))
+        sources[name] = _source(name, first, last, tlp, _reliability(name, created_by, table), stored)
     return list(sources.values())
 
 
-def _source(name: str, first: datetime, last: datetime, tlp: str, reliability: float) -> dict[str, Any]:
-    return {
+def _source(
+    name: str, first: datetime, last: datetime, tlp: str, reliability: float, added: datetime | None
+) -> dict[str, Any]:
+    source = {
         "id": name,
         "name": name,
         "reliability": reliability,
@@ -216,6 +226,9 @@ def _source(name: str, first: datetime, last: datetime, tlp: str, reliability: f
         "last_seen": _stamp(max(first, last)),
         "tlp": tlp,
     }
+    if added:
+        source["added_at"] = _stamp(added)
+    return source
 
 
 def snapshot_row(node: dict[str, Any], table: Mapping[str, float], now: datetime) -> tuple[dict | None, str]:

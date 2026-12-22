@@ -492,3 +492,18 @@ def test_first_seen_is_never_later_than_when_opencti_stored_the_ioc() -> None:
     row = snapshot_row(node(externalReferences=own, created_at=stix_time(OLD)), {}, NOW)[0]
     assert row["sources"][0]["first_seen"] == stix_time(OLD)
     assert row["sources"][0]["last_seen"] == stix_time(RECENT)
+
+
+def test_added_at_is_when_opencti_received_the_ioc_or_its_latest_sighting() -> None:
+    owner = indicator_id(normalize("45.137.21.9"))
+    stored = {"created_at": stix_time(NOW - timedelta(hours=3))}
+
+    def added(ref: dict) -> str | None:
+        row = snapshot_row(node(externalReferences={"edges": [ref]}, **stored), {}, NOW)[0]
+        return row["sources"][0].get("added_at")
+
+    assert added(seen_ref(OLD, external_id=owner)) == stored["created_at"]
+    # Nguồn khác báo thêm hoặc thấy lại: tham chiếu riêng được ghi lại, client TAXII phải nhận bản mới.
+    assert added(seen_ref(OLD, external_id=owner, updated_at=stix_time(RECENT))) == stix_time(RECENT)
+    # Tham chiếu dùng chung kiểu cũ đổi theo IOC khác nên không tính.
+    assert added(seen_ref(OLD, updated_at=stix_time(NOW))) == stored["created_at"]

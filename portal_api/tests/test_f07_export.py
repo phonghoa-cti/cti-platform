@@ -539,3 +539,61 @@ def test_end_to_end_all_formats_come_from_one_filter(tmp_path, rsa_keys, monkeyp
     assert "amber.example" not in sigma.text and "google" not in sigma.text
     raised = _get(client, private_key, "/api/export/blocklist.txt?type=hash&min_score=40").text.split()
     assert set(raised) == {HASH256, HASH_MD5}
+
+
+def _taxii_client(tmp_path, rsa_keys, monkeypatch, rows: list[tuple[str, str, str | None]], as_of: str):
+    """Ảnh chụp giả lập: mỗi dòng (giá trị, last_seen, added_at)."""
+    iocs = []
+    for value, seen, added in rows:
+        names = ("alpha", "beta", "gamma")
+        base = {"reliability": 0.9, "first_seen": seen, "last_seen": seen, "tlp": "TLP:GREEN"}
+        base |= {"added_at": added} if added else {}
+        iocs.append(
+            {"value": value, "tlp": "TLP:GREEN", "sources": [{"id": n, "name": n, **base} for n in names]}
+        )
+    path = tmp_path / "snapshot.json"
+    path.write_text(json.dumps({"generated_at": as_of, "iocs": iocs}), encoding="utf-8")
+    client, _ = _client(tmp_path, rsa_keys, monkeypatch, snapshot=path)
+    return client
+
+
+def test_taxii_added_after_returns_newly_stored_ioc_with_old_last_seen(tmp_path, rsa_keys, monkeypatch):
+    private_key, _ = rsa_keys
+    first = ("45.137.21.9", "2026-12-17T00:00:00Z", "2026-12-17T01:00:00Z")
+    client = _taxii_client(tmp_path, rsa_keys, monkeypatch, [first], "2026-12-17T02:00:00Z")
+    cursor = _get(client, private_key, OBJECTS).headers["x-taxii-date-added-last"]
+    assert cursor == "2026-12-17T01:00:00.000Z"
+
+    late = ("45.137.21.10", "2026-12-15T00:00:00Z", "2026-12-18T00:00:00Z")  # thấy trước, nhập sau
+    client = _taxii_client(tmp_path, rsa_keys, monkeypatch, [first, late], "2026-12-18T01:00:00Z")
+    response = _get(client, private_key, OBJECTS + f"?added_after={cursor}")
+    [obj] = response.json()["objects"]
+    assert obj["pattern"] == "[ipv4-addr:value = '45.137.21.10']"
+    assert obj["modified"] == "2026-12-15T00:00:00.000Z"
+    assert response.headers["x-taxii-date-added-last"] == "2026-12-18T00:00:00.000Z"
+
+    # Đồng bộ lại mà IOC không đổi: không gửi lại.
+    client = _taxii_client(tmp_path, rsa_keys, monkeypatch, [first, late], "2026-12-18T09:00:00Z")
+    again = _get(client, private_key, OBJECTS + "?added_after=2026-12-18T00:00:00Z")
+    assert again.json() == {"more": False}
+
+
+def test_taxii_row_without_added_at_counts_as_added_at_snapshot_time(tmp_path, rsa_keys, monkeypatch):
+    private_key, _ = rsa_keys
+    row = ("45.137.21.9", "2026-12-15T00:00:00Z", None)
+    client = _taxii_client(tmp_path, rsa_keys, monkeypatch, [row], "2026-12-18T00:00:00Z")
+    response = _get(client, private_key, OBJECTS + "?added_after=2026-12-17T00:00:00Z")
+    assert len(response.json()["objects"]) == 1
+    assert response.headers["x-taxii-date-added-last"] == "2026-12-18T00:00:00.000Z"
+
+
+def test_taxii_next_survives_a_sync_between_pages(tmp_path, rsa_keys, monkeypatch):
+    private_key, _ = rsa_keys
+    rows = [(f"45.137.21.{n}", "2026-12-15T00:00:00Z", f"2026-12-16T0{n}:00:00Z") for n in range(1, 4)]
+    client = _taxii_client(tmp_path, rsa_keys, monkeypatch, rows, "2026-12-17T00:00:00Z")
+    page = _get(client, private_key, OBJECTS + "?limit=2").json()
+    rows.append(("45.137.21.4", "2026-12-14T00:00:00Z", "2026-12-17T01:00:00Z"))
+    client = _taxii_client(tmp_path, rsa_keys, monkeypatch, rows, "2026-12-17T02:00:00Z")
+    rest = _get(client, private_key, OBJECTS + "?limit=2&next=" + page["next"]).json()
+    patterns = [obj["pattern"] for obj in page["objects"] + rest["objects"]]
+    assert patterns == [f"[ipv4-addr:value = '45.137.21.{n}']" for n in range(1, 5)] and not rest["more"]
