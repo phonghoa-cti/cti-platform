@@ -188,12 +188,13 @@ Bộ lập lịch connectors/scheduler chỉ dùng thư viện chuẩn của Pyt
 | CERT-FR (ANSSI), feed MISP công khai [27] | JSON MISP: IP, domain, URL, hash | 6 giờ, tối đa 10 sự kiện mới mỗi lượt | IOC gắn TLP:CLEAR, được phân phối tự do | Bật |
 | CISA KEV và NVD | JSON CVE | 24 giờ | CC0 (KEV); công khai kèm thông báo NVD | Bật |
 | IPsum (stamparm) | TXT, IP có mặt trên ít nhất 5 blacklist công khai | 6 giờ | The Unlicense | Bật |
+| abuse.ch ThreatFox | JSON qua API, cần khóa: IP, domain, URL, hash kèm tên mã độc | 60 phút | Miễn phí cho mục đích phi lợi nhuận; mục 7.3 hạn chế sao chép và sản phẩm phái sinh nên chỉ dùng trong lab | Bật khi có khóa |
 | MST, VSEC | RSS, HTML tin tức | 60 phút | Chưa xác nhận quyền lưu và chia sẻ | Tắt |
 | MITRE ATT&CK | Connector chính thức của OpenCTI | Theo cấu hình lab | Điều khoản ATT&CK | Theo lab |
 
-*Bảng 4.5 — Các nguồn trong bộ lập lịch tại ngày 19/12/2026, theo đặc tả F01 [E9] và biên bản chạy lab [E6].*
+*Bảng 4.5 — Các nguồn trong bộ lập lịch tại ngày 23/12/2026, theo đặc tả F01 [E9] và biên bản chạy lab [E6].*
 
-Theo cách đếm của đặc tả F01, các nguồn chạy live mặc định gồm Feodo Tracker, CERT-FR, CISA KEV, NVD và MITRE ATT&CK, tức năm nguồn. Tuy nhiên đề cương quy định ATT&CK, NVD và KEV là dữ liệu ngữ cảnh, không tính là feed IOC (mục 3.2.1), nên số feed IOC chạy được hiện mới là ba: Feodo Tracker, CERT-FR và IPsum. IPsum được chọn vì miễn phí, không cần tài khoản, cập nhật hằng ngày và dùng giấy phép The Unlicense; các nguồn khác được khảo sát cùng đợt bị loại vì cần khóa, robots.txt cấm, không tìm thấy giấy phép, chỉ cho dùng phi thương mại hoặc đã ngừng cập nhật [E6]. URLhaus và ThreatFox cần khóa Auth-Key, AlienVault OTX cần khóa API; việc đăng ký tài khoản do nhóm thực hiện [CHỜ NHÓM]. Feed SSL Blacklist của abuse.ch đã được thử và bị loại vì tệp nguồn ghi đã ngừng cập nhật từ 03/01/2025.
+Theo cách đếm của đặc tả F01, các nguồn chạy live mặc định gồm Feodo Tracker, CERT-FR, CISA KEV, NVD và MITRE ATT&CK, tức năm nguồn. Tuy nhiên đề cương quy định ATT&CK, NVD và KEV là dữ liệu ngữ cảnh, không tính là feed IOC (mục 3.2.1), nên số feed IOC đã chạy thật là bốn: Feodo Tracker, CERT-FR, IPsum và ThreatFox. IPsum được chọn vì miễn phí, không cần tài khoản, cập nhật hằng ngày và dùng giấy phép The Unlicense; các nguồn khác được khảo sát cùng đợt bị loại vì cần khóa, robots.txt cấm, không tìm thấy giấy phép, chỉ cho dùng phi thương mại hoặc đã ngừng cập nhật [E6]. ThreatFox dùng khóa Auth-Key do nhóm đăng ký, đã chạy trên lab ngày 23/12/2026 (mục 4.11.7). URLhaus đã có connector nhưng đang tắt vì robots.txt của máy chủ API cấm truy cập tự động; AlienVault OTX cần khóa API [CHỜ NHÓM]. Dữ liệu abuse.ch lấy qua API chỉ được dùng trong lab, chưa phát lại cho bên ngoài; muốn đưa vào blocklist hay TAXII cho doanh nghiệp thật thì phải hỏi abuse.ch trước. Feed SSL Blacklist của abuse.ch đã được thử và bị loại vì tệp nguồn ghi đã ngừng cập nhật từ 03/01/2025.
 
 Mô-đun core/phonghoa_core/dedup.py hiện thực F02. Mỗi lần một nguồn báo một IOC là một lần ghi nhận gồm IOC đã chuẩn hóa, tên nguồn, độ tin cậy, thời điểm thấy đầu và cuối, URL tham chiếu và TLP. Hàm merge gom các lần ghi nhận theo cặp (loại, giá trị chuẩn hóa); một nguồn báo nhiều lần vẫn chỉ tính là một nguồn. Mỗi IOC sau khi gộp thành đúng một Indicator STIX 2.1:
 
@@ -448,15 +449,29 @@ Giao diện phân biệt các trạng thái đang tải, lỗi kèm nút làm m�
 
 Dữ liệu cho ba khối mã độc, nhóm tấn công và heatmap đến từ quan hệ trong OpenCTI, đi qua hai bước [E5], [E9]. Ở bước thu thập, bộ lập lịch sinh quan hệ từ chính dữ liệu nguồn, không tự suy đoán. Với Feodo Tracker, trường malware của mỗi IP sinh một đối tượng Malware và quan hệ indicates; các tên khác nhau của cùng một họ mã độc được gộp theo một bảng nhỏ trong mã (chẳng hạn Heodo và Geodo thành Emotet), tên không có trong bảng giữ như feed ghi. Với CERT-FR, các nhãn galaxy MISP ở cấp sự kiện sinh Malware, Intrusion-Set (nhóm tấn công) hoặc Attack-Pattern (kỹ thuật ATT&CK, bắt buộc có mã T), và mọi IOC của sự kiện đó trỏ tới chúng bằng quan hệ indicates. ID của các đối tượng này tính tất định theo cách của pycti như Indicator (mục 4.3.4), nên chạy lại cho bundle giống hệt. Quan hệ mang mức TLP của Indicator, tức mức chặt nhất trong các nguồn của IOC. Ở bước đồng bộ, job đọc từ OpenCTI các quan hệ indicates của mỗi Indicator, cùng các Attack-Pattern mà Malware hoặc Intrusion-Set đó uses, rồi ghi vào ảnh chụp trường related; TLP của mỗi dòng là mức chặt nhất trên cả chuỗi quan hệ, thiếu nhãn thì coi là TLP:RED. Một ca kiểm đầu-cuối chạy từ fixture giả lập của Feodo Tracker và CERT-FR, qua bundle, một OpenCTI giả lập trả lời GraphQL và job đồng bộ, tới API dashboard, và xác nhận vai IT thấy đủ ba khối.
 
-Giới hạn hiện tại: mỗi kỹ thuật ATT&CK chỉ được xếp vào một chiến thuật chính theo bảng cố định trong mã, chưa đọc từ dữ liệu MITRE; heatmap hiển thị mã kỹ thuật, chưa có tên tiếng Việt. Dashboard chỉ đếm quan hệ của IOC có lần thấy cuối trong 30 ngày gần nhất (WINDOW_DAYS trong portal_api/dashboard.py), trong khi dữ liệu Feodo Tracker và CERT-FR đã nhập trên lab đều cũ hơn khoảng này (mục 4.3.4), nên ba khối có thể vẫn trống trên lab. CERT-FR chỉ sinh quan hệ khi sự kiện có nhãn galaxy ở cấp sự kiện; galaxy gắn ở cấp thuộc tính chưa được đọc. IPsum không có thông tin mã độc nên không sinh quan hệ, còn Feodo Tracker không ghi kỹ thuật nên không góp vào heatmap. Ngày 20/12/2026 chuỗi này đã chạy trên lab: OpenCTI có 1.106 quan hệ indicates (91 tới Malware, 967 tới Intrusion-Set, 48 tới Attack-Pattern), tăng từ 0; bundle gửi 1.348 quan hệ, phần chênh 242 là do OpenCTI gộp hai Intrusion-Set IRIDIUM và ELECTRUM vào TeleBots theo alias của MITRE. Tuy vậy ảnh chụp F07 có 0 dòng mang related, vì mọi Indicator có quan hệ (của CERT-FR và Feodo Tracker) đều đã bị thu hồi (mục 4.11.7). Ba khối mã độc, nhóm tấn công và heatmap trên lab vì vậy trống. Dashboard phân tích bên trong OpenCTI theo đặc tả F06 chưa được cấu hình.
+Giới hạn hiện tại: mỗi kỹ thuật ATT&CK chỉ được xếp vào một chiến thuật chính theo bảng cố định trong mã, chưa đọc từ dữ liệu MITRE; heatmap hiển thị mã kỹ thuật, chưa có tên tiếng Việt. Dashboard chỉ đếm quan hệ của IOC có lần thấy cuối trong 30 ngày gần nhất (WINDOW_DAYS trong portal_api/dashboard.py), trong khi dữ liệu Feodo Tracker và CERT-FR đã nhập trên lab đều cũ hơn khoảng này (mục 4.3.4), nên ba khối có thể vẫn trống trên lab. CERT-FR chỉ sinh quan hệ khi sự kiện có nhãn galaxy ở cấp sự kiện; galaxy gắn ở cấp thuộc tính chưa được đọc. IPsum không có thông tin mã độc nên không sinh quan hệ, còn Feodo Tracker không ghi kỹ thuật nên không góp vào heatmap. Ngày 20/12/2026 chuỗi này đã chạy trên lab: OpenCTI có 1.106 quan hệ indicates (91 tới Malware, 967 tới Intrusion-Set, 48 tới Attack-Pattern), tăng từ 0; bundle gửi 1.348 quan hệ, phần chênh 242 là do OpenCTI gộp hai Intrusion-Set IRIDIUM và ELECTRUM vào TeleBots theo alias của MITRE. Tuy vậy ảnh chụp F07 có 0 dòng mang related, vì mọi Indicator có quan hệ (của CERT-FR và Feodo Tracker) đều đã bị thu hồi (mục 4.11.7). Ba khối mã độc, nhóm tấn công và heatmap trong lần chạy đó vì vậy trống.
+
+Ngày 23/12/2026, sau khi có thêm ThreatFox, hai khối mã độc và heatmap đã có dữ liệu thật (Hình 4.14a, 4.14b). Ảnh chụp có 7.232 IOC, trong đó 517 IOC có quan hệ còn hiệu lực. Dashboard đếm 6.714 IOC sau khi bỏ IOC thuộc allowlist; năm mã độc nhiều IOC nhất là IClickFix 211, ClearFake 60, Vidar 46, Mirai 27 và AMOS 22; heatmap có 139 kỹ thuật, suy ra từ quan hệ uses của MITRE ATT&CK với các mã độc trùng tên. Đây là kỹ thuật mã độc đó từng dùng, không phải kỹ thuật quan sát được trên từng IOC. 314 trong 518 quan hệ mới gắn với trang hợp pháp bị chiếm quyền, nên thứ hạng IClickFix phản ánh số trang bị chiếm hơn là số máy chủ của kẻ tấn công. Khối nhóm tấn công vẫn trống vì ThreatFox không ghi nhóm, còn quan hệ tới nhóm của CERT-FR thuộc IOC đã bị thu hồi. Khối CVE bằng 0 vì phiên demo chưa khai báo công nghệ.
+
+![Hình 4.14a — Bảng điều khiển trên ảnh chụp lab ngày 23/12/2026: 6.714 IOC, IOC theo loại và phần đầu heatmap ATT&CK](hinh/bang-dieu-khien-that.png)
+
+*Hình 4.14a — Bảng điều khiển trên dữ liệu thật của lab. Ô "IOC mới 24 giờ" và biểu đồ theo ngày chưa đúng do lỗi mốc thời gian nêu ở mục 4.11.7.*
+
+![Hình 4.14b — Phần dưới của bảng điều khiển: mã độc nổi bật, nhóm tấn công trống, IOC theo nguồn](hinh/bang-dieu-khien-that-ma-doc.png)
+
+*Hình 4.14b — Mã độc nổi bật và IOC theo nguồn, cùng lần chạy với Hình 4.14a.*
+
+Dashboard phân tích bên trong OpenCTI theo đặc tả F06 chưa được cấu hình.
 
 ### 4.6.7. F07 — Xuất dữ liệu cho thiết bị phòng thủ
 
-F07 cho phép firewall, IDS và SIEM lấy IOC đã chấm điểm theo ba đường: blocklist TXT/CSV, luật Suricata/Sigma và TAXII 2.1 chỉ đọc. Mã nằm ở portal_api/export.py (bộ lọc và dựng định dạng) và portal_api/export_api.py (route). Mọi định dạng dùng chung một bộ lọc (select_iocs) với ba điều kiện [E9]:
+F07 cho phép firewall, IDS và SIEM lấy IOC đã chấm điểm theo ba đường: blocklist TXT/CSV, luật Suricata/Sigma và TAXII 2.1 chỉ đọc. Mã nằm ở portal_api/export.py (bộ lọc và dựng định dạng) và portal_api/export_api.py (route). Mọi định dạng dùng chung một bộ lọc (select_iocs) với ba điều kiện [E9], sau khi đã bỏ các dòng mang cờ no_export:
 
 1. TLP: chỉ TLP:CLEAR và TLP:GREEN. Mỗi IOC đi qua LookupService của W02 với vai IT, nên bản ghi AMBER/RED bị loại và nguồn AMBER/RED không được cộng vào điểm. Không có tham số nào nới được phạm vi TLP.
 2. Allowlist: luôn áp allowlist mặc định và tài sản W04 của chính doanh nghiệp; IOC trùng tài sản không bao giờ được xuất. Kho tài sản lỗi thì trả HTTP 503 thay vì xuất danh sách thiếu kiểm.
 3. Điểm: tính bằng cùng công thức F04 của trang tra cứu; ngưỡng mặc định 60, người gọi có thể đổi trong khoảng 20–100; cấu hình máy chủ ngoài khoảng này làm ứng dụng từ chối khởi động. Suy giảm được tính theo thời điểm tạo ảnh chụp.
+
+Cờ no_export dành cho trang hợp pháp bị chiếm quyền. ThreatFox đánh dấu các trang này; chặn cả tên miền sẽ chặn luôn doanh nghiệp là nạn nhân. Connector vẫn thu thập và gắn nhãn compromised trong OpenCTI; job đồng bộ ghi cờ cho IOC đó, cùng URL, tên miền con và tên miền cha của nó. Mọi định dạng xuất đều bỏ các dòng này, còn trang tra cứu và bảng điều khiển vẫn thấy. Cách này giữ được khả năng kiểm tra máy trong công ty có từng truy cập trang bị chiếm hay không, điều sẽ mất nếu bỏ IOC ngay khi đọc feed.
 
 | Đường xuất | Route | Nội dung |
 |---|---|---|
@@ -770,6 +785,24 @@ Nhóm coi đây là hành vi đúng. Một địa chỉ IP xuất hiện trong b
 
 Bằng chứng của lần chạy (evidence.json) lưu cục bộ ngoài kho mã. Phần portal của kịch bản (tra cứu, làm giàu, bảng điều khiển trên ảnh chụp thật) đã có đường chạy một lệnh `make demo-portal` trên ảnh chụp F07 do job đồng bộ ghi (mục 4.6.3), tự kiểm ngoại tuyến bằng `make smoke-demo-portal` trên ảnh chụp giả lập; ngày 20/12/2026 lệnh này đã chạy trên ảnh chụp thật của lab (4.290 IOC) và chụp màn hình các trang tra cứu, bảng điều khiển, xuất dữ liệu và tài sản (Hình 4.10a–c, 4.11a). Lần chạy đó /duyet, /tong-quan, /lo-hong và tab Công nghệ của /tai-san còn báo HTTP 503 vì lệnh chưa tạo các kho tương ứng; sau khi sửa, mở bảy trang (cả hai tab của /tai-san) bằng trình duyệt trên cùng ảnh chụp, mọi lời gọi API đều trả HTTP 200. Blocklist và TAXII gọi bằng JWT của một service token tạm (vai export) trả lại đúng 4.290 dòng IPv4 và trang TAXII 1.000 object ở ngưỡng 20, 0 dòng ở ngưỡng 60; cùng JWT đó gọi tra cứu, bảng điều khiển và tài sản đều nhận HTTP 403.
 
+**Lần chạy có ThreatFox.** Ngày 23/12/2026, bộ lập lịch lấy 1.725 dòng của ThreatFox và 3.935 IP của IPsum, đẩy 5.067 Indicator, 40 Malware và 518 quan hệ vào OpenCTI. Worker nhập xong sau khoảng 30 phút, không có lỗi.
+
+| Chỉ số | Trước | Sau |
+|---|---|---|
+| Indicator trong OpenCTI | 5.086 | 8.028 |
+| Malware | 874 | 908 |
+| Quan hệ indicates (trong đó tới Malware) | 1.106 (91) | 1.624 (609) |
+| IOC trong ảnh chụp F07 | 4.290 | 7.232 |
+| IOC có quan hệ trong ảnh chụp | 0 | 517 |
+| Blocklist ngưỡng 20: IPv4 / domain / URL / hash | 4.290 / 0 / 0 / 0 | 5.924 / 45 / 159 / 171 |
+| Blocklist và TAXII ngưỡng 60 | 0 | 0 |
+
+*Bảng 4.19a — Lab trước và sau khi thêm ThreatFox; cột Trước của ảnh chụp và blocklist là lần chạy 20/12/2026.*
+
+Trong ảnh chụp có 415 IOC mang cờ no_export: 320 IOC do ThreatFox đánh dấu và 95 URL hoặc tên miền liên quan. Đối chiếu với tập 322 IOC bị chiếm của phản hồi gốc, không dòng nào của blocklist và không object nào trong 6.299 object TAXII thuộc tập này hoặc cùng tên miền với nó.
+
+Lần chạy này cũng lộ một lỗi chưa sửa. OpenCTI gộp các external reference có cùng tên nguồn và URL thành một đối tượng dùng chung, trong khi F02 ghi mốc first_seen và last_seen của từng IOC vào phần mô tả của tham chiếu đó. Kết quả là 1.172 cặp mốc khác nhau của ThreatFox chỉ còn một, và mọi IOC của IPsum mang mốc của lượt mới nhất, kể cả 2.165 IP không còn trong danh sách mới. Vì vậy điểm của IOC cũ không suy giảm đúng, blocklist có thể giữ IP lâu hơn cần thiết, và số IOC mới trên bảng điều khiển bị thổi lên. Cách sửa là lưu mốc thời gian riêng cho từng Indicator.
+
 ### 4.11.8. Khảo sát khả dụng
 
 Khảo sát dùng thang SUS (System Usability Scale) gồm 10 câu của Brooke [30]. Phiếu tiếng Việt ở extractor/eval/sus/sus-form-vi.md do nhóm tự dịch, chưa qua kiểm định dịch thuật. Mỗi câu chấm từ 1 (hoàn toàn không đồng ý) tới 5 (hoàn toàn đồng ý). Điểm của một người là
@@ -784,12 +817,12 @@ Kịch bản dự kiến cho 3–5 người có kiến thức an toàn thông ti
 
 | Hạng mục | Trạng thái tại 19/12/2026 | Việc còn lại |
 |---|---|---|
-| F01/F02 — ≥5 feed IOC theo lịch, gộp liên nguồn | Bộ lập lịch, gộp liên nguồn, ba feed IOC Feodo Tracker, CERT-FR và IPsum; đẩy vào OpenCTI và đồng bộ ảnh chụp đã chạy đạt trên lab | Thêm feed IOC cần khóa (URLhaus, ThreatFox, OTX) [CHỜ NHÓM]; chạy theo lịch nhiều ngày |
+| F01/F02 — ≥5 feed IOC theo lịch, gộp liên nguồn | Bộ lập lịch, gộp liên nguồn, bốn feed IOC Feodo Tracker, CERT-FR, IPsum và ThreatFox; đẩy vào OpenCTI và đồng bộ ảnh chụp đã chạy đạt trên lab | Sửa lỗi mốc thời gian dùng chung giữa các IOC cùng nguồn (mục 4.11.7); thêm feed thứ năm (URLhaus hoặc OTX) [CHỜ NHÓM]; chạy theo lịch nhiều ngày |
 | F03 — Làm giàu IOC | Năm provider có mã, cache, hạn mức, chặn TLP; khối Làm giàu trên W02 | Chạy với khóa API thật, đếm lượt gọi 7 ngày [CHỜ NHÓM] |
-| F06 — Bảng điều khiển | Màn /bang-dieu-khien và API; quan hệ mã độc, nhóm, kỹ thuật từ Feodo Tracker và CERT-FR qua job đồng bộ, kiểm trên fixture giả lập | Đã chạy trên lab 20/12/2026: 1.106 quan hệ trong OpenCTI nhưng 0 quan hệ vào ảnh chụp vì IOC có quan hệ đều đã bị thu hồi; cần nguồn tươi có thông tin mã độc; dashboard trong OpenCTI. Hạn chế: OpenCTI gộp IRIDIUM và ELECTRUM vào TeleBots theo alias của MITRE, mất 242 quan hệ khi đối chiếu tên nhóm giữa CERT-FR và MITRE [E6] |
+| F06 — Bảng điều khiển | Màn /bang-dieu-khien và API; quan hệ mã độc, nhóm, kỹ thuật từ Feodo Tracker và CERT-FR qua job đồng bộ, kiểm trên fixture giả lập | Trên lab 23/12/2026, khối mã độc và heatmap có dữ liệu thật từ ThreatFox; khối nhóm tấn công còn trống vì chưa có nguồn mới ghi nhóm; dashboard trong OpenCTI. Hạn chế: OpenCTI gộp IRIDIUM và ELECTRUM vào TeleBots theo alias của MITRE, mất 242 quan hệ khi đối chiếu tên nhóm giữa CERT-FR và MITRE [E6] |
 | F04 — Phạt báo nhầm | Hàm penalize_false_positive có mã và test đơn vị | Chưa luồng nào gọi hàm này: chưa có thao tác đánh dấu báo nhầm và nơi lưu độ tin cậy nguồn |
 | Làm giàu với vai IT | Lý do không có dữ liệu được che (mục 4.2.3) | Trạng thái error khi nguồn ngoài lỗi vẫn hiện cho vai IT |
-| F07 — Xuất dữ liệu | TXT/CSV, Suricata, Sigma, TAXII 2.1 chỉ đọc, trang /xuat-du-lieu; trên lab xuất được 4.290 IOC từ ảnh chụp thật | Thử service token Cloudflare thật cho firewall/SIEM; suricata -T, sigma check [CHỜ NHÓM] |
+| F07 — Xuất dữ liệu | TXT/CSV, Suricata, Sigma, TAXII 2.1 chỉ đọc, trang /xuat-du-lieu; trên lab xuất được 6.299 IOC từ ảnh chụp thật, đã loại trang hợp pháp bị chiếm | Thử service token Cloudflare thật cho firewall/SIEM; suricata -T, sigma check [CHỜ NHÓM] |
 | Thực nghiệm C2–C4 | Bộ máy đánh giá, corpus, AnnoCTR; số C1 thật | LLM cục bộ [CHỜ LLM]; nhãn gold của corpus [CHỜ NHÓM] |
 | Khảo sát SUS | Phiếu và script tính điểm | Thực hiện khảo sát [CHỜ NHÓM] |
 | F08 — HTTPS, Cloudflare Access, JWKS thật | Có kiểm JWT/role ở portal_api; chưa cấu hình thật | Chưa lên lịch |

@@ -76,6 +76,11 @@ Kết quả đạt: `{"threatfox": "ok"}`. `skipped_no_key` nghĩa là biến c�
 phản hồi quá 2 MiB. URLhaus báo `skipped_terms` cho tới khi nhóm duyệt mục robots.txt trong
 `connectors/urlhaus/SOURCE.md`. `make smoke-e2e` chưa chạy hai nguồn này; dùng lệnh ở mục này.
 
+Trang hợp pháp bị chiếm quyền (ThreatFox đánh dấu) mang nhãn `compromised` trong OpenCTI và `no_export` trong ảnh chụp:
+tra cứu và dashboard vẫn thấy, blocklist/Suricata/Sigma/TAXII không xuất. Dòng log `Ảnh chụp F07: {"no_export": N, ...}`
+cho biết số IOC bị giữ lại. Dữ liệu abuse.ch chỉ dùng trong lab, chưa được phát lại cho bên ngoài.
+Lần đẩy đầu có ThreatFox mất khoảng 30 phút để worker nhập xong; chạy lại lệnh sync sau đó để ảnh chụp đủ dữ liệu.
+
 - Lệnh `--dry-run` chỉ in sẽ đẩy bao nhiêu Indicator, không gọi OpenCTI. Chạy nó trước để chắc chắn.
 - Lệnh thứ hai đẩy thật và ghi ảnh chụp F07. Đặt vào cron 5 phút một lần như `connectors/scheduler/README.md`
   (biến `OPENCTI_URL`, `OPENCTI_TOKEN` đặt trong crontab hoặc tệp môi trường có quyền 600).
