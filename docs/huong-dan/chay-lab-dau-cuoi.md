@@ -195,6 +195,7 @@ Giới hạn hiện tại:
 | Indicator không tăng, mẫu ID thiếu | worker chưa nhập xong hoặc lỗi | `docker logs --since 10m phonghoa-f01-demo-worker-1` |
 | `sync: ảnh chụp F07 có 0 IOC` | IOC đều cũ (điểm giảm theo thời gian) hoặc không phải TLP:CLEAR/GREEN | xem `evidence.json`, kiểm marking trong OpenCTI |
 | `FAIL ảnh chụp ... thiếu, hỏng hoặc cũ hơn 24 giờ` | chưa chạy bước 5 hoặc scheduler đã ngừng | chạy lại `--sync-snapshot`; demo ảnh chụp cũ thì thêm `--tuoi-toi-da-gio 168` |
+| Mọi IOC của một nguồn cùng một `last_seen` | Indicator nạp trước bản sửa B57: OpenCTI gộp tham chiếu cùng URL, mốc bị đè | đẩy lại bằng `--publish`; IOC không còn trong feed lấy `valid_from` làm mốc, không tính là mới |
 | Trang tra cứu báo "nguồn không khả dụng" giữa buổi demo | ảnh chụp vừa quá tuổi tối đa, hoặc JWT demo hết hạn (401) | đồng bộ lại ảnh chụp, hoặc dừng và chạy lại `make demo-portal` |
 | `400 invalid_host` | mở bằng `localhost` | mở `http://127.0.0.1:8790` |
 | `blocklist: {...0...}` dù ảnh chụp có IOC | điểm dưới ngưỡng | hạ `min_score` (tối thiểu 20); 1 nguồn mức C mới tải chỉ khoảng 30 điểm |

@@ -6,7 +6,10 @@ Quy tắc:
   bao giờ được ra firewall khách hàng).
 - TLP lấy từ marking TLP chặt nhất; không có marking TLP thì coi là TLP:RED. Chỉ ghi dòng TLP:CLEAR/GREEN
   vì F07 không bao giờ xuất AMBER/RED.
-- Nguồn: mỗi external reference do F02 ghi ("first_seen=...; last_seen=...") là một nguồn. Indicator không
+- Nguồn: mỗi external reference do F02 ghi ("first_seen=...; last_seen=...") là một nguồn. Mốc trong đó chỉ
+  được tin khi `external_id` là ID của chính Indicator; tham chiếu kiểu cũ (trước B57) bị OpenCTI dùng chung
+  cho mọi IOC của nguồn nên chỉ lấy tên nguồn, còn mốc lấy `valid_from` của Indicator (có thể cũ hơn thật,
+  không bao giờ mới hơn). first_seen không bao giờ sau `created_at` (lúc OpenCTI nhận IOC). Indicator không
   có dạng này lấy `createdBy` làm nguồn duy nhất. Độ tin cậy: bảng của scheduler, sau đó mức Admiralty
   `x_opencti_reliability` của createdBy, cuối cùng là F (0,5 = chưa đánh giá được).
 - Quan hệ cho dashboard F06 (`related`): Indicator `indicates` Malware/Intrusion-Set/Attack-Pattern, cộng
@@ -28,6 +31,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from phonghoa_core import IocType, normalize
+from phonghoa_core.dedup import indicator_id
 from phonghoa_core.scoring import ADMIRALTY_RELIABILITY
 
 PAGE_SIZE = 500
@@ -46,11 +50,11 @@ query Indicators($first: Int!, $after: ID) {{
   indicators(first: $first, after: $after, orderBy: created_at, orderMode: asc) {{
     pageInfo {{ endCursor hasNextPage }}
     edges {{ node {{
-      pattern pattern_type revoked valid_from valid_until modified
+      pattern pattern_type revoked valid_from valid_until modified created_at
       objectLabel {{ value }}
       {MARKING}
       createdBy {{ name x_opencti_reliability }}
-      externalReferences(first: 50) {{ edges {{ node {{ source_name description }} }} }}
+      externalReferences(first: 50) {{ edges {{ node {{ source_name external_id description }} }} }}
       stixCoreRelationships(
         relationship_type: "indicates", toTypes: ["Malware", "Intrusion-Set", "Attack-Pattern"], first: 50
       ) {{
@@ -179,20 +183,26 @@ def _reliability(name: str, created_by: dict | None, table: Mapping[str, float])
     return ADMIRALTY_RELIABILITY.get(letter, FALLBACK_RELIABILITY)
 
 
-def _sources(node: dict[str, Any], tlp: str, table: Mapping[str, float]) -> list[dict[str, Any]]:
+def _sources(node: dict[str, Any], owner: str, tlp: str, table: Mapping[str, float]) -> list[dict[str, Any]]:
     created_by = node.get("createdBy")
+    stored = _time(node["created_at"]) if node.get("created_at") else None
+    refs = [edge["node"] for edge in (node.get("externalReferences") or {}).get("edges") or ()]
     sources: dict[str, dict[str, Any]] = {}
-    for edge in (node.get("externalReferences") or {}).get("edges") or ():
-        ref = edge["node"]
+    for ref in sorted(refs, key=lambda ref: ref.get("external_id") != owner):  # tham chiếu riêng trước
         seen = SEEN.fullmatch(str(ref.get("description") or ""))
         name = str(ref.get("source_name") or "").strip()
         if seen and name and name not in sources:
-            first, last = _time(seen.group(1)), _time(seen.group(2))
+            if ref.get("external_id") == owner:
+                first, last = _time(seen.group(1)), _time(seen.group(2))
+            else:
+                first = last = _time(node["valid_from"])
+            first = min(first, stored or first)
             sources[name] = _source(name, first, last, tlp, _reliability(name, created_by, table))
     if not sources:
         name = str((created_by or {}).get("name") or "OpenCTI")
         first = _time(node["valid_from"])
         last = max(first, _time(node.get("modified") or node["valid_from"]))
+        first = min(first, stored or first)
         sources[name] = _source(name, first, last, tlp, _reliability(name, created_by, table))
     return list(sources.values())
 
@@ -230,7 +240,7 @@ def snapshot_row(node: dict[str, Any], table: Mapping[str, float], now: datetime
     tlp = marking_tlp(node.get("objectMarking"))
     if tlp not in SHAREABLE:
         return None, "tlp"
-    row = {"value": ioc.value, "tlp": tlp, "sources": _sources(node, tlp, table)}
+    row = {"value": ioc.value, "tlp": tlp, "sources": _sources(node, indicator_id(ioc), tlp, table)}
     try:
         related = related_facts(node)
     except (AttributeError, KeyError, TypeError):

@@ -45,7 +45,9 @@ def test_same_ioc_from_three_sources_is_one_object_with_three_references():
     assert len(indicators) == 1
     refs = indicators[0]["external_references"]
     assert [r["source_name"] for r in refs] == ["nguon-a", "nguon-b", "nguon-c"]
-    assert [r["url"] for r in refs] == [f"https://nguon-{c}.example/feed" for c in "abc"]
+    owner = indicators[0]["id"]  # OpenCTI gộp tham chiếu cùng URL, nên URL phải riêng cho từng IOC
+    assert [r["url"] for r in refs] == [f"https://nguon-{c}.example/feed#{owner}" for c in "abc"]
+    assert {r["external_id"] for r in refs} == {owner}
     assert indicators[0]["pattern"] == "[domain-name:value = 'evil.com']"
 
 
