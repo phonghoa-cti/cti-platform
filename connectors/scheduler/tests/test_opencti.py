@@ -12,8 +12,16 @@ import pytest
 
 from connectors.scheduler import opencti
 from connectors.scheduler import run as scheduler
-from connectors.scheduler.opencti_sync import build_snapshot, marking_tlp, parse_pattern, snapshot_row
+from connectors.scheduler.opencti_sync import (
+    build_snapshot,
+    marking_tlp,
+    parse_pattern,
+    snapshot_row,
+    sync_snapshot,
+)
 from connectors.scheduler.tests.test_scheduler import NOW, FakeSource, config
+from phonghoa_core import normalize
+from phonghoa_core.dedup import Sighting, build_bundle, indicator_id, merge, stix_time
 from portal_api.export import JsonSnapshotPort, select_iocs
 
 TOKEN = "synthetic-token-must-not-leak"
@@ -29,6 +37,8 @@ class FakeOpenCti:
         self.pushes = 0
         self.indicators: dict[str, dict] = {}
         self.markings: dict[str, str] = {}
+        self.references: dict[str, dict] = {}
+        self.owned: dict[str, dict[str, None]] = {}  # Indicator -> ID tham chiếu, chỉ thêm không bớt
         self.page_size = page_size
 
     def query(self, gql: str, variables: dict | None = None) -> dict:
@@ -44,6 +54,7 @@ class FakeOpenCti:
                     self.markings[item["id"]] = MARKING_NAMES[item["definition"]["tlp"]]
                 elif item["type"] == "indicator":
                     self.indicators[item["id"]] = item
+                    self._link_references(item)
             return {"stixBundlePush": True}
         self.calls.append("indicators")
         nodes = [self._node(item) for item in self.indicators.values()]
@@ -52,6 +63,15 @@ class FakeOpenCti:
         more = start + self.page_size < len(nodes)
         info = {"endCursor": str(start + self.page_size), "hasNextPage": more}
         return {"indicators": {"pageInfo": info, "edges": [{"node": node} for node in page]}}
+
+    def _link_references(self, item: dict) -> None:
+        # OpenCTI 7.261124.0 (identifier.js): ID tham chiếu = url, không có url thì source_name + external_id;
+        # thiếu cả hai thì pycti bỏ qua. Trùng ID thì dùng chung một object, lần ghi sau đè mô tả.
+        for ref in item["external_references"]:
+            key = ref.get("url") or (ref.get("external_id") and f"{ref['source_name']}|{ref['external_id']}")
+            if key:
+                self.references[key] = ref
+                self.owned.setdefault(item["id"], {})[key] = None
 
     def _node(self, item: dict) -> dict:
         return {
@@ -67,7 +87,9 @@ class FakeOpenCti:
                 for ref in item["object_marking_refs"]
             ],
             "createdBy": {"name": "Phong Hỏa", "x_opencti_reliability": None},
-            "externalReferences": {"edges": [{"node": ref} for ref in item["external_references"]]},
+            "externalReferences": {
+                "edges": [{"node": self.references[key]} for key in self.owned.get(item["id"], ())]
+            },
         }
 
 
@@ -403,3 +425,85 @@ def test_build_snapshot_merges_two_indicators_of_same_ioc_and_counts_skips() -> 
         ("alpha", 0.8),
         ("Synthetic Vendor", 0.95),
     ]
+
+
+# --- Mốc thời gian riêng của từng IOC (B57) ---------------------------------------------------------------
+
+SHARED_URL = "https://alpha.example/feed"
+OLD, RECENT = NOW - timedelta(days=60), NOW - timedelta(hours=2)
+
+
+def seen_bundle(times: dict[str, datetime], url: str = SHARED_URL) -> dict:
+    return build_bundle(merge(Sighting(normalize(v), "alpha", 0.8, t, t, url) for v, t in times.items()))
+
+
+def synced(client: FakeOpenCti, path: Path) -> dict[str, dict]:
+    sync_snapshot(client.query, path, reliability_by_source={"alpha": 0.8}, now=NOW)
+    return {row["value"]: row["sources"] for row in json.loads(path.read_text(encoding="utf-8"))["iocs"]}
+
+
+@pytest.mark.parametrize("url", [SHARED_URL, ""])
+def test_iocs_of_one_source_keep_their_own_times_and_old_ones_decay(tmp_path: Path, url: str) -> None:
+    client, path = FakeOpenCti(), tmp_path / "f07.json"
+    bundle = seen_bundle({"45.137.21.9": OLD, "45.137.21.10": RECENT}, url)
+    opencti.push_bundle(client, "c", bundle)
+    first = synced(client, path)
+
+    assert first["45.137.21.9"][0]["last_seen"] == stix_time(OLD)
+    assert first["45.137.21.10"][0]["last_seen"] == stix_time(RECENT)
+    exported = select_iocs(JsonSnapshotPort(path).snapshot().records, min_score=20)
+    assert [item.ioc.value for item in exported] == ["45.137.21.10"]  # IP cũ 60 ngày đã suy giảm dưới ngưỡng
+
+    opencti.push_bundle(client, "c", bundle)  # đẩy lại: không thêm tham chiếu, không đổi mốc
+    assert synced(client, path) == first and len(client.references) == 2
+
+
+def test_repush_moves_last_seen_only_for_iocs_seen_again(tmp_path: Path) -> None:
+    client, path = FakeOpenCti(), tmp_path / "f07.json"
+    opencti.push_bundle(client, "c", seen_bundle({"45.137.21.9": OLD, "45.137.21.10": OLD}))
+    opencti.push_bundle(client, "c", seen_bundle({"45.137.21.10": RECENT}))
+
+    rows = synced(client, path)
+    assert rows["45.137.21.9"][0]["last_seen"] == stix_time(OLD)
+    assert [s["last_seen"] for s in rows["45.137.21.10"]] == [stix_time(RECENT)]
+
+
+def seen_ref(when: datetime, **extra: str) -> dict:
+    stamp = stix_time(when)
+    return {
+        "node": {"source_name": "alpha", "description": f"first_seen={stamp}; last_seen={stamp}", **extra}
+    }
+
+
+def test_legacy_shared_reference_is_not_trusted_and_own_reference_wins() -> None:
+    changes = {"valid_from": stix_time(OLD), "created_at": stix_time(OLD + timedelta(hours=1))}
+    legacy = {"edges": [seen_ref(NOW)]}
+    [source] = snapshot_row(node(externalReferences=legacy, **changes), {}, NOW)[0]["sources"]
+    assert (source["name"], source["first_seen"], source["last_seen"]) == ("alpha", *[stix_time(OLD)] * 2)
+
+    own = {"edges": [seen_ref(NOW), seen_ref(RECENT, external_id=indicator_id(normalize("45.137.21.9")))]}
+    [source] = snapshot_row(node(externalReferences=own, **changes), {}, NOW)[0]["sources"]
+    assert source["last_seen"] == stix_time(RECENT)
+
+
+def test_first_seen_is_never_later_than_when_opencti_stored_the_ioc() -> None:
+    # IPsum không ghi ngày nên mỗi lần tải lại báo first_seen = giờ tải.
+    own = {"edges": [seen_ref(RECENT, external_id=indicator_id(normalize("45.137.21.9")))]}
+    row = snapshot_row(node(externalReferences=own, created_at=stix_time(OLD)), {}, NOW)[0]
+    assert row["sources"][0]["first_seen"] == stix_time(OLD)
+    assert row["sources"][0]["last_seen"] == stix_time(RECENT)
+
+
+def test_added_at_is_when_opencti_received_the_ioc_or_its_latest_sighting() -> None:
+    owner = indicator_id(normalize("45.137.21.9"))
+    stored = {"created_at": stix_time(NOW - timedelta(hours=3))}
+
+    def added(ref: dict) -> str | None:
+        row = snapshot_row(node(externalReferences={"edges": [ref]}, **stored), {}, NOW)[0]
+        return row["sources"][0].get("added_at")
+
+    assert added(seen_ref(OLD, external_id=owner)) == stored["created_at"]
+    # Nguồn khác báo thêm hoặc thấy lại: tham chiếu riêng được ghi lại, client TAXII phải nhận bản mới.
+    assert added(seen_ref(OLD, external_id=owner, updated_at=stix_time(RECENT))) == stix_time(RECENT)
+    # Tham chiếu dùng chung kiểu cũ đổi theo IOC khác nên không tính.
+    assert added(seen_ref(OLD, updated_at=stix_time(NOW))) == stored["created_at"]

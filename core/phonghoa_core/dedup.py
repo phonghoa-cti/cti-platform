@@ -145,10 +145,20 @@ def merge(sightings: Iterable[Sighting]) -> tuple[MergedIoc, ...]:
 
 
 def _reference(sighting: Sighting) -> dict[str, str]:
+    """Tham chiếu riêng của từng IOC.
+
+    OpenCTI sinh ID tham chiếu chỉ từ `url` (không có url thì từ source_name + external_id) và gộp các tham
+    chiếu trùng ID. URL feed dùng chung cho mọi IOC, nên phải gắn ID Indicator vào URL để mốc không bị đè.
+    """
     first, last = stix_time(sighting.first_seen), stix_time(sighting.last_seen)
-    ref = {"source_name": sighting.source, "description": f"first_seen={first}; last_seen={last}"}
+    owner = indicator_id(sighting.ioc)
+    ref = {
+        "source_name": sighting.source,
+        "description": f"first_seen={first}; last_seen={last}",
+        "external_id": owner,
+    }
     if sighting.url:
-        ref["url"] = sighting.url
+        ref["url"] = f"{sighting.url}#{owner}"
     return ref
 
 

@@ -83,6 +83,14 @@ class ExportItem:
     sources: tuple[str, ...]
     first_seen: datetime
     last_seen: datetime
+    added_at: datetime | None = None  # ngày thêm vào TAXII; select_iocs luôn điền
+
+
+@dataclass(frozen=True)
+class ExportRecord(LookupRecord):
+    """Bản ghi tra cứu kèm lúc hệ thống nhận IOC hoặc nhận lần thấy mới nhất."""
+
+    added_at: datetime
 
 
 @dataclass(frozen=True)
@@ -101,7 +109,8 @@ class JsonSnapshotPort:
     """Đọc ảnh chụp IOC (JSON) do job đồng bộ ghi ra; chỉ đọc lại khi tệp đổi (mtime/kích thước).
 
     Dạng tệp: ``{"generated_at": "...Z", "iocs": [{"value", "tlp", "sources": [{"id", "name",
-    "reliability", "first_seen", "last_seen", "tlp"}]}]}``. Dòng hỏng hoặc IP nội bộ bị bỏ qua.
+    "reliability", "first_seen", "last_seen", "tlp", "added_at"}]}]}``. Dòng hỏng hoặc IP nội bộ bị bỏ qua.
+    Thiếu ``added_at`` thì coi như vừa nhận lúc ``generated_at``: client TAXII nhận thừa chứ không bỏ lỡ.
     Dòng có ``no_export`` (tài sản hợp pháp bị chiếm quyền) không bao giờ được xuất; tra cứu W02 vẫn thấy.
     Job ghi tệp nên ghi ra tệp tạm rồi đổi tên để không bị đọc dở.
     """
@@ -155,7 +164,9 @@ def _record_from_row(row: dict, as_of: datetime) -> LookupRecord:
         )
         for item in row["sources"]
     )
-    return LookupRecord(normalize(row["value"]), row["tlp"], sources, (), (), as_of)
+    stamps = (_utc(item["added_at"]) if item.get("added_at") else as_of for item in row["sources"])
+    added = max(stamps, default=as_of)
+    return ExportRecord(normalize(row["value"]), row["tlp"], sources, (), (), as_of, added)
 
 
 class _RecordPort:
@@ -191,11 +202,12 @@ def select_iocs(
     service = LookupService(
         _RecordPort(by_ioc), asset_store=None if assets is None else _FrozenAssets(assets)
     )
-    items = [_exportable(service, ioc, min_score) for ioc in by_ioc]
+    items = [_exportable(service, record, min_score) for record in by_ioc.values()]
     return sorted((item for item in items if item is not None), key=lambda i: (i.ioc.type, i.ioc.value))
 
 
-def _exportable(service: LookupService, ioc: Ioc, min_score: int) -> ExportItem | None:
+def _exportable(service: LookupService, record: LookupRecord, min_score: int) -> ExportItem | None:
+    ioc = record.ioc
     try:
         view = service.lookup(ioc.value, _IT_ROLE)
     except (InvalidIoc, LookupUnavailable):
@@ -204,13 +216,15 @@ def _exportable(service: LookupService, ioc: Ioc, min_score: int) -> ExportItem 
         return None
     if view.score.value < min_score:
         return None
+    last_seen = max(source.last_seen for source in view.sources)
     return ExportItem(
         ioc=ioc,
         score=view.score.value,
         tlp=view.tlp,
         sources=tuple(source.name for source in view.sources),
         first_seen=min(source.first_seen for source in view.sources),
-        last_seen=max(source.last_seen for source in view.sources),
+        last_seen=last_seen,
+        added_at=max(getattr(record, "added_at", record.as_of), last_seen),
     )
 
 

@@ -7,116 +7,116 @@
       "value": "45.137.21.9",
       "tlp": "TLP:CLEAR",
       "sources": [
-        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-12-10T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:CLEAR"},
-        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.9, "first_seen": "2026-12-12T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:CLEAR"}
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-12-10T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:CLEAR"},
+        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.9, "first_seen": "2026-12-12T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:CLEAR"}
       ]
     },
     {
       "value": "evil[.]example",
       "tlp": "TLP:GREEN",
       "sources": [
-        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-01T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:CLEAR"},
-        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.8, "first_seen": "2026-12-05T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
-        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.8, "first_seen": "2026-12-06T00:00:00Z", "last_seen": "2026-12-17T00:00:00Z", "tlp": "TLP:GREEN"}
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-01T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:CLEAR"},
+        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.8, "first_seen": "2026-12-05T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
+        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.8, "first_seen": "2026-12-06T00:00:00Z", "last_seen": "2026-12-17T00:00:00Z", "added_at": "2026-12-17T00:00:00Z", "tlp": "TLP:GREEN"}
       ]
     },
     {
       "value": "hxxp://evil[.]example/dl;jsessionid=1",
       "tlp": "TLP:GREEN",
       "sources": [
-        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-12-15T00:00:00Z", "last_seen": "2026-12-17T00:00:00Z", "tlp": "TLP:GREEN"},
-        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.9, "first_seen": "2026-12-16T00:00:00Z", "last_seen": "2026-12-17T00:00:00Z", "tlp": "TLP:GREEN"}
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-12-15T00:00:00Z", "last_seen": "2026-12-17T00:00:00Z", "added_at": "2026-12-17T00:00:00Z", "tlp": "TLP:GREEN"},
+        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.9, "first_seen": "2026-12-16T00:00:00Z", "last_seen": "2026-12-17T00:00:00Z", "added_at": "2026-12-17T00:00:00Z", "tlp": "TLP:GREEN"}
       ]
     },
     {
       "value": "https://cdn.evil.example/payload.bin",
       "tlp": "TLP:GREEN",
       "sources": [
-        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-12-15T00:00:00Z", "last_seen": "2026-12-17T00:00:00Z", "tlp": "TLP:GREEN"},
-        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.9, "first_seen": "2026-12-16T00:00:00Z", "last_seen": "2026-12-17T00:00:00Z", "tlp": "TLP:GREEN"}
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-12-15T00:00:00Z", "last_seen": "2026-12-17T00:00:00Z", "added_at": "2026-12-17T00:00:00Z", "tlp": "TLP:GREEN"},
+        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.9, "first_seen": "2026-12-16T00:00:00Z", "last_seen": "2026-12-17T00:00:00Z", "added_at": "2026-12-17T00:00:00Z", "tlp": "TLP:GREEN"}
       ]
     },
     {
       "value": "0123456789ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef",
       "tlp": "TLP:GREEN",
       "sources": [
-        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-11-01T00:00:00Z", "last_seen": "2026-11-19T00:00:00Z", "tlp": "TLP:GREEN"},
-        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.9, "first_seen": "2026-11-02T00:00:00Z", "last_seen": "2026-11-19T00:00:00Z", "tlp": "TLP:GREEN"}
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.9, "first_seen": "2026-11-01T00:00:00Z", "last_seen": "2026-11-19T00:00:00Z", "added_at": "2026-11-19T00:00:00Z", "tlp": "TLP:GREEN"},
+        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.9, "first_seen": "2026-11-02T00:00:00Z", "last_seen": "2026-11-19T00:00:00Z", "added_at": "2026-11-19T00:00:00Z", "tlp": "TLP:GREEN"}
       ]
     },
     {
       "value": "0123456789abcdef0123456789abcdef",
       "tlp": "TLP:GREEN",
       "sources": [
-        {"id": "alpha", "name": "=cmd|' /C calc'!A0", "reliability": 0.9, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
+        {"id": "alpha", "name": "=cmd|' /C calc'!A0", "reliability": 0.9, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
       ]
     },
     {
       "value": "low.example",
       "tlp": "TLP:GREEN",
       "sources": [
-        {"id": "delta", "name": "Synthetic Delta", "reliability": 0.6, "first_seen": "2026-12-09T00:00:00Z", "last_seen": "2026-12-09T00:00:00Z", "tlp": "TLP:GREEN"}
+        {"id": "delta", "name": "Synthetic Delta", "reliability": 0.6, "first_seen": "2026-12-09T00:00:00Z", "last_seen": "2026-12-09T00:00:00Z", "added_at": "2026-12-09T00:00:00Z", "tlp": "TLP:GREEN"}
       ]
     },
     {
       "value": "amber.example",
       "tlp": "TLP:AMBER",
       "sources": [
-        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:AMBER"},
-        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:AMBER"},
-        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:AMBER"}
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:AMBER"},
+        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:AMBER"},
+        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:AMBER"}
       ]
     },
     {
       "value": "red.example",
       "tlp": "TLP:RED",
       "sources": [
-        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:RED"},
-        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:RED"},
-        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:RED"}
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:RED"},
+        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:RED"},
+        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:RED"}
       ]
     },
     {
       "value": "mixed.example",
       "tlp": "TLP:GREEN",
       "sources": [
-        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
-        {"id": "amber1", "name": "Synthetic Amber One", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:AMBER"},
-        {"id": "amber2", "name": "Synthetic Amber Two", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:AMBER"}
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
+        {"id": "amber1", "name": "Synthetic Amber One", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:AMBER"},
+        {"id": "amber2", "name": "Synthetic Amber Two", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:AMBER"}
       ]
     },
     {
       "value": "mail.google.com",
       "tlp": "TLP:GREEN",
       "sources": [
-        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
-        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
-        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
+        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
+        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
       ]
     },
     {
       "value": "8.8.8.8",
       "tlp": "TLP:GREEN",
       "sources": [
-        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
-        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
-        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
+        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
+        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
       ]
     },
     {
       "value": "portal.congty.example",
       "tlp": "TLP:GREEN",
       "sources": [
-        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
-        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
-        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
+        {"id": "beta", "name": "Synthetic Beta", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"},
+        {"id": "gamma", "name": "Synthetic Gamma", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
       ]
     },
     {
       "value": "10.0.0.5",
       "tlp": "TLP:GREEN",
       "sources": [
-        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
+        {"id": "alpha", "name": "Synthetic Alpha", "reliability": 0.95, "first_seen": "2026-12-18T00:00:00Z", "last_seen": "2026-12-18T00:00:00Z", "added_at": "2026-12-18T00:00:00Z", "tlp": "TLP:GREEN"}
       ]
     },
     {
