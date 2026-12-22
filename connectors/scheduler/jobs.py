@@ -31,6 +31,7 @@ from connectors.threatfox.src.fetch import Fetcher as ThreatfoxFetcher
 from connectors.threatfox.src.parse import RELIABILITY as THREATFOX_RELIABILITY
 from connectors.threatfox.src.parse import SOURCE as THREATFOX_SOURCE
 from connectors.threatfox.src.parse import VALID_DAYS as THREATFOX_VALID_DAYS
+from connectors.threatfox.src.parse import parse_compromised as threatfox_compromised
 from connectors.threatfox.src.parse import parse_feed as parse_threatfox
 from connectors.threatfox.src.parse import parse_links as threatfox_links
 from connectors.urlhaus.src.fetch import Fetcher as UrlhausFetcher
@@ -42,6 +43,7 @@ from connectors.urlhaus.src.parse import parse_links as urlhaus_links
 from connectors.vsec.src.fetch import Fetcher as VsecFetcher
 from connectors.vsec.src.parse import parse_feed as parse_vsec
 from connectors.vsec.src.to_stix import build_bundle as vsec_bundle
+from phonghoa_core import Ioc
 from phonghoa_core.dedup import Sighting
 
 Validators = dict[str, str]
@@ -53,6 +55,7 @@ class Parsed:
     sightings: tuple[Sighting, ...] = ()  # góp vào bundle IOC gộp liên nguồn
     bundle: dict[str, Any] | None = None  # bundle riêng của nguồn (tin tức: Report + observable)
     links: tuple[Link, ...] = ()  # quan hệ nguồn ghi rõ (IOC -> mã độc/nhóm/kỹ thuật), vào bundle gộp
+    compromised: frozenset[Ioc] = frozenset()  # tài sản hợp pháp bị chiếm: gắn nhãn, F07 không xuất
 
 
 @dataclass(frozen=True)
@@ -75,10 +78,17 @@ def _http(fetcher_cls: type) -> Callable[[Validators, Path], tuple[bytes | None,
     return fetch
 
 
-def _iocs(parse_feed: Callable, parse_links: Callable | None = None) -> Callable[[bytes, bool], Parsed]:
+def _iocs(
+    parse_feed: Callable, parse_links: Callable | None = None, parse_compromised: Callable | None = None
+) -> Callable[[bytes, bool], Parsed]:
     def parse(raw: bytes, _synthetic: bool) -> Parsed:
         sightings = parse_feed(raw).sightings
-        return Parsed(len(sightings), sightings, links=parse_links(raw) if parse_links else ())
+        return Parsed(
+            len(sightings),
+            sightings,
+            links=parse_links(raw) if parse_links else (),
+            compromised=parse_compromised(raw) if parse_compromised else frozenset(),
+        )
 
     return parse
 
@@ -113,7 +123,10 @@ JOBS: dict[str, Job] = {
     "certfr": Job(_http(CertfrFetcher), _iocs(parse_certfr, certfr_links), merges=True),
     "ipsum": Job(_http(IpsumFetcher), _iocs(parse_ipsum), merges=True),
     "threatfox": Job(
-        _http(ThreatfoxFetcher), _iocs(parse_threatfox, threatfox_links), merges=True, key_env=ABUSECH_KEY_ENV
+        _http(ThreatfoxFetcher),
+        _iocs(parse_threatfox, threatfox_links, threatfox_compromised),
+        merges=True,
+        key_env=ABUSECH_KEY_ENV,
     ),
     "urlhaus": Job(
         _http(UrlhausFetcher), _iocs(parse_urlhaus, urlhaus_links), merges=True, key_env=ABUSECH_KEY_ENV

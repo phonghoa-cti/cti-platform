@@ -28,8 +28,9 @@ from typing import Any
 
 from connectors.scheduler import opencti
 from connectors.scheduler.jobs import JOBS, SOURCE_RELIABILITY, SOURCE_VALID_DAYS, Job
+from connectors.scheduler.opencti_sync import COMPROMISED_LABEL
 from connectors.scheduler.relations import add_links
-from phonghoa_core import Allowlist
+from phonghoa_core import Allowlist, Ioc
 from phonghoa_core.dedup import MergedIoc, build_bundle, indicator_id, merge, stix_time
 
 LOG = logging.getLogger(__name__)
@@ -189,19 +190,28 @@ def _set_valid_until(bundle: dict[str, Any], merged: Sequence[MergedIoc]) -> Non
             obj["valid_until"] = until[obj["id"]]
 
 
+def _label_compromised(bundle: dict[str, Any], compromised: set[Ioc]) -> None:
+    ids = {indicator_id(ioc) for ioc in compromised}
+    for obj in bundle["objects"]:
+        if obj["id"] in ids:
+            obj["labels"] = [*obj.get("labels", ()), COMPROMISED_LABEL]
+
+
 def _write_merged(sources: Sequence[SourceConfig], jobs: dict[str, Job], state_dir: Path, live: bool) -> None:
-    sightings, links = [], []
+    sightings, links, compromised = [], [], set()
     for source in sources:
         cache = state_dir / "cache" / f"{source.name}.raw"
         if jobs[source.name].merges and cache.exists():
             parsed = jobs[source.name].parse(cache.read_bytes(), not live)
             sightings += parsed.sightings
             links += parsed.links
+            compromised |= parsed.compromised
     allowlist = Allowlist.default()
     kept = [s for s in sightings if not allowlist.contains(s.ioc)]
     merged = merge(kept)
     bundle = build_bundle(merged, synthetic=not live)
     _set_valid_until(bundle, merged)
+    _label_compromised(bundle, compromised)
     bundle = add_links(bundle, links, synthetic=not live)  # tính lại ID bundle trên nội dung cuối
     _atomic_write(state_dir / "bundles" / "merged-iocs.json", _dump(bundle))
     LOG.info(
