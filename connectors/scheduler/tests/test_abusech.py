@@ -114,9 +114,10 @@ def test_compromised_sites_stay_searchable_but_are_never_exported(tmp_path):
     scheduler.run_once(
         config(*jobs), tmp_path / "state", live=True, now=NOW, jobs=jobs, after=step(FakeOpenCti(), snapshot)
     )
-    labels = {
-        i["name"]: i.get("labels") for i in merged(tmp_path / "state")["objects"] if i["type"] == "indicator"
-    }
+    objects = merged(tmp_path / "state")["objects"]
+    labels = {i["name"]: i.get("labels") for i in objects if i["type"] == "indicator"}
+    relations = [i for i in objects if i["type"] == "relationship"]
+    assert len(relations) == 3 and not any("labels" in i for i in relations)
     assert labels == {rows[0]["ioc"]: ["compromised"], rows[1]["ioc"]: None, rows[2]["ioc"]: None}
 
     exported = select_iocs(JsonSnapshotPort(snapshot).snapshot().records, min_score=20)
