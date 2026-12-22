@@ -71,8 +71,8 @@ def _relationship(indicator: dict[str, Any], target_id: str) -> dict[str, Any]:
         **keys,
         "object_marking_refs": indicator["object_marking_refs"],
     }
-    if "labels" in indicator:
-        relation["labels"] = indicator["labels"]
+    if "synthetic" in indicator.get("labels", ()):
+        relation["labels"] = ["synthetic"]
     return relation
 
 
