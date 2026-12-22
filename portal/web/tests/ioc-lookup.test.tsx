@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import type { ComponentType } from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -108,7 +108,7 @@ describe("IOC lookup interaction", () => {
     expect(screen.getByText("T1566.001")).toBeInTheDocument();
     expect(screen.getByText("NL")).toBeInTheDocument();
     expect(screen.getByText(/TLP:GREEN/)).toBeInTheDocument();
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("main")).queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("shows asset membership for a found result without calling it safe", async () => {

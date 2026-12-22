@@ -44,7 +44,7 @@ export function AssetsCsvButton({ source, technologies, locale, sample }: {
   }
 
   return <div className="assets-csv-export">
-    <button type="button" className="assets-app__secondary" disabled={busy} onClick={() => void exportAll()}>
+    <button type="button" className="assets-app__secondary" disabled={busy} aria-busy={busy} onClick={() => void exportAll()}>
       {locale === "vi" ? (busy ? "Đang xuất CSV…" : "Xuất CSV tài sản và công nghệ") : (busy ? "Exporting CSV…" : "Export assets and technologies CSV")}
     </button>
     {error && <p role="alert" className="assets-app__form-error">{locale === "vi" ? "Không xuất CSV: " : "CSV export failed: "}{messages.errors[error] ?? messages.errors.unavailable}</p>}

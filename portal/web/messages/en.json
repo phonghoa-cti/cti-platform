@@ -44,6 +44,8 @@
   "noEvidence": "No evidence span",
   "copyOriginal": "Copy original IOC",
   "copied": "Copied",
+  "copyShort": "Copy",
+  "updating": "Updating…",
   "copyError": "Could not copy the IOC. Try again.",
   "selected": "Selected",
   "notSelected": "Not selected",
@@ -92,6 +94,12 @@
   ,"selectionNoop": "The selection already matches the saved state."
   ,"selectionRefreshFailed": "The selection was saved, but the latest state could not be loaded. Reload before deciding."
   ,"w02": {
+    "allowlistNote": "Mitigating factor: this infrastructure is usually legitimate but can be abused. Check the context.",
+    "sourceCount": "{count} reporting sources",
+    "lastSeen": "Last seen",
+    "nextSteps": "Next steps",
+    "nextFormat": "Check the format: try the original value without spaces or extra path segments.",
+    "nextEnrich": "Use the Enrichment panel below to ask external sources.",
     "title": "Look up one IOC",
     "description": "Check known information, sources, and assessment reasons for one value at a time.",
     "sampleLabel": "Synthetic data · No network calls · Not an operational result",

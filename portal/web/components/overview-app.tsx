@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { PortalShell } from "@/components/portal-sidebar";
 import { CveDataError, createSampleCveProvider, type CveProvider, type CveResponse } from "@/data/cves";
 import { createCvesHttpProvider } from "@/data/cves-http";
 import found from "@/data/fixtures/w04-fixture-found-url-asset.json";
-import enMessages from "@/messages/en.json";
-import viMessages from "@/messages/vi.json";
+import en from "@/messages/en.json";
+import vi from "@/messages/vi.json";
 import allowlisted from "@/data/fixtures/w04-fixture-allowlisted-asset.json";
 
 type Locale = "vi" | "en";
@@ -14,15 +15,14 @@ type LoadState = { kind: "loading" } | { kind: "error"; reason: string } | { kin
 
 const messages = {
   vi: {
-    title: "Tổng quan", navigation: "Giám sát", risk: "Rủi ro", operations: "Vận hành",
-    cves: "Lỗ hổng", assets: "Tài sản", ioc: "Điều tra IOC", drafts: "Hàng chờ duyệt",
+    title: "Tổng quan",
     refresh: "Làm mới", switchSample: "Xem trang mẫu", switchApi: "Về trang API",
     sample: "Dữ liệu mẫu — chỉ các bản ghi giả lập sẵn có; không đại diện tình hình hôm nay.",
     api: "API cục bộ — nguồn CVE hiện là dữ liệu giả lập; không tự chuyển sang mẫu nếu có lỗi.",
     threat: "Mức đe dọa hôm nay", unknown: "Chưa xác định",
     threatReason: "Chưa có đủ nguồn IOC theo thời gian và trạng thái xử lý để tính mức đe dọa.",
     kpiIoc: "IOC mới · 24 giờ", kpiMatch: "IOC khớp tài sản", kpiKev: "CVE KEV liên quan", kpiWazuh: "Cảnh báo Wazuh · 7 ngày",
-    noSource: "Chưa có nguồn dữ liệu", fixtureCount: "Chỉ trong fixture tra cứu, không phải tổng số doanh nghiệp.",
+    noSource: "Chưa có nguồn dữ liệu", missingNote: "Các khối trên chưa có số ở trang này; trống không có nghĩa là an toàn. Số IOC theo thời gian, ATT&CK và mã độc từ ảnh chụp nằm ở", openDashboard: "Bảng điều khiển", fixtureCount: "Chỉ trong fixture tra cứu, không phải tổng số doanh nghiệp.",
     kevNote: "Khớp tên sản phẩm, chưa xác nhận phiên bản bị ảnh hưởng.",
     alerts: "Cảnh báo mới / việc cần chú ý", alertsNote: "Chưa có nguồn cảnh báo theo thời gian. Các mục bên dưới là ứng viên ưu tiên từ CVE và IOC; không phải sự cố đã xác nhận.",
     priorities: "CVE ưu tiên", matches: "IOC khớp tài sản", latest: "Tối đa 5 CVE theo thứ tự ưu tiên API",
@@ -35,15 +35,14 @@ const messages = {
     detail: "Xem lỗ hổng", lookup: "Mở điều tra IOC", kevCandidate: "Kiểm tra CVE trong KEV", iocCandidate: "Kiểm tra IOC khớp tài sản", noCandidates: "Chưa có ứng viên từ dữ liệu hiện có.",
   },
   en: {
-    title: "Overview", navigation: "Monitoring", risk: "Risk", operations: "Operations",
-    cves: "Vulnerabilities", assets: "Assets", ioc: "IOC lookup", drafts: "Review queue",
+    title: "Overview",
     refresh: "Refresh", switchSample: "View sample", switchApi: "Back to API view",
     sample: "Sample data — existing synthetic records only; not today's actual situation.",
     api: "Local API — CVE source is currently synthetic; errors never fall back to sample data.",
     threat: "Today's threat level", unknown: "Undetermined",
     threatReason: "Time-window IOC data and remediation status are not available to calculate threat level.",
     kpiIoc: "New IOCs · 24 hours", kpiMatch: "Asset-matched IOCs", kpiKev: "Related KEV CVEs", kpiWazuh: "Wazuh alerts · 7 days",
-    noSource: "Data source not available", fixtureCount: "Lookup fixtures only, not an organization-wide total.",
+    noSource: "Data source not available", missingNote: "These blocks have no figures on this page; empty does not mean safe. IOC counts over time, ATT&CK and malware from the snapshot are on the", openDashboard: "Dashboard", fixtureCount: "Lookup fixtures only, not an organization-wide total.",
     kevNote: "Product-name match, affected version not confirmed.",
     alerts: "New alerts / items to review", alertsNote: "No time-based alert source. Items below are CVE and IOC review candidates, not confirmed incidents.",
     priorities: "Priority CVEs", matches: "Asset-matched IOCs", latest: "Up to 5 CVEs in API priority order",
@@ -64,6 +63,7 @@ const query = { kev: false, technologyId: null, q: "", limit: 10, cursor: null }
 export function OverviewApp({ mode, provider }: { mode: "sample" | "api"; provider: CveProvider }) {
   const [locale, setLocale] = useState<Locale>("vi");
   const [state, setState] = useState<LoadState>({ kind: "loading" });
+  const [refreshing, setRefreshing] = useState(false);
   const [revision, setRevision] = useState(0);
   const m = messages[locale];
   const sample = mode === "sample";
@@ -74,7 +74,7 @@ export function OverviewApp({ mode, provider }: { mode: "sample" | "api"; provid
     provider.list(query).then(
       (data) => { if (active) setState({ kind: "ready", data }); },
       (error: unknown) => { if (active) setState({ kind: "error", reason: error instanceof CveDataError ? error.kind : "unavailable" }); },
-    );
+    ).finally(() => { if (active) setRefreshing(false); });
     return () => { active = false; };
   }, [provider, revision]);
 
@@ -94,48 +94,28 @@ export function OverviewApp({ mode, provider }: { mode: "sample" | "api"; provid
   const errorDetail = state.kind === "error" && state.reason === "authentication-required" ? m.auth
     : state.kind === "error" && state.reason === "forbidden" ? m.forbidden : m.unavailable;
 
-  return <div className="app-shell">
-    <aside className="sidebar" aria-label={m.navigation}>
-      <div className="brand-mark"><span className="brand-glyph" aria-hidden="true">PH</span>Phong Hỏa</div>
-      <p className="nav-group">{m.navigation}</p>
-      <div className="nav-active" aria-current="page">{m.title}</div>
-      <Link className="nav-link" href={route("/bang-dieu-khien")}>{(locale === "vi" ? viMessages : enMessages).nav.dashboard}</Link>
-      <Link className="nav-link" href={route("/tra-cuu")}>{m.ioc}</Link>
-      <p className="nav-group">{m.risk}</p>
-      <Link className="nav-link" href={route("/lo-hong")}>{m.cves}</Link>
-      <Link className="nav-link" href={route("/tai-san")}>{m.assets}</Link>
-      <p className="nav-group">{m.operations}</p>
-      <Link className="nav-link" href={route("/duyet")}>{m.drafts}</Link>
-      <Link className="nav-link" href="/xuat-du-lieu">{(locale === "vi" ? viMessages : enMessages).nav.export}</Link>
-    </aside>
-    <main className="main-content overview">
-      <header className="topbar overview-topbar">
-        <span>{m.navigation} / {m.title}</span>
-        <div className="locale-switch" aria-label={locale === "vi" ? "Ngôn ngữ" : "Language"}>
-          <button type="button" aria-pressed={locale === "vi"} onClick={() => setLocale("vi")}>Tiếng Việt</button>
-          <button type="button" aria-pressed={locale === "en"} onClick={() => setLocale("en")}>English</button>
-        </div>
-      </header>
-      <div className="overview-content">
+  return <PortalShell current="overview" locale={locale} sample={sample} onLocaleChange={setLocale}>
+      <main className="overview-content" aria-busy={refreshing}>
         <div className="overview-heading">
           <h1>{m.title}</h1>
+          {data && <span className="as-of">{m.sourceDate}: <time className="mono" dateTime={data.source.sourceAsOf}>{new Date(data.source.sourceAsOf).toLocaleString(locale, { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}</time></span>}
           <div className="overview-actions">
+            {refreshing && <span className="updating" role="status">{(locale === "vi" ? vi : en).updating}</span>}
             <Link href={sample ? "/tong-quan" : "/tong-quan/mau"}>{sample ? m.switchApi : m.switchSample}</Link>
-            <button type="button" className="assets-app__secondary" disabled={state.kind === "loading"} onClick={() => {
-              setState({ kind: "loading" });
+            <button type="button" className="assets-app__secondary" disabled={state.kind === "loading" || refreshing} aria-busy={refreshing} onClick={() => {
+              setRefreshing(true);
+              if (!data) setState({ kind: "loading" });
               setRevision((value) => value + 1);
             }}>{m.refresh}</button>
           </div>
         </div>
         <p className="overview-disclaimer">{sample ? m.sample : m.api}</p>
-        <section className="overview-panel">
-          <h2>{m.threat}</h2><p><strong className="overview-tag">{m.unknown}</strong> {m.threatReason}</p>
-        </section>
         <div className="overview-kpis">
-          <section className="overview-panel"><h2>{m.kpiIoc}</h2><strong className="overview-value mono">—</strong><p>{m.noSource}</p></section>
-          <section className="overview-panel"><h2>{m.kpiMatch}</h2><strong className="overview-value mono">{sample ? sampleMatches.length : "—"}</strong><p>{sample ? m.fixtureCount : m.noSource}</p><Link href={route("/tra-cuu")}>{m.lookup}</Link></section>
-          <section className="overview-panel"><h2>{m.kpiKev}</h2><strong className="overview-value mono">{cveValue}</strong><p>{data ? m.kevNote : statusText}</p><Link href={route("/lo-hong")}>{m.detail}</Link></section>
-          <section className="overview-panel"><h2>{m.kpiWazuh}</h2><strong className="overview-value mono">—</strong><p>{m.noSource}</p></section>
+          <section className="overview-panel">
+            <h2>{m.threat}</h2><strong className="overview-tag">{m.unknown}</strong><p>{m.threatReason}</p>
+          </section>
+          {sample && <Link className="overview-panel kpi-link" href={route("/tra-cuu")}><h2>{m.kpiMatch}</h2><strong className="overview-value mono">{sampleMatches.length}</strong><p>{m.fixtureCount}</p><span className="kpi-link__go">{m.lookup}</span></Link>}
+          <Link className="overview-panel kpi-link" href={route("/lo-hong")}><h2>{m.kpiKev}</h2><strong className="overview-value mono">{cveValue}</strong><p>{data ? m.kevNote : statusText}</p><span className="kpi-link__go">{m.detail}</span></Link>
         </div>
         <section className="overview-panel">
           <h2>{m.alerts}</h2><p>{m.alertsNote}</p>
@@ -167,11 +147,11 @@ export function OverviewApp({ mode, provider }: { mode: "sample" | "api"; provid
             </>}
           </section>
         </div>
-        <div className="overview-two">
-          <section className="overview-panel"><h2>{m.trend}</h2><p>{m.noSource}</p></section>
-          <section className="overview-panel"><h2>{m.techniques}</h2><p>{m.noSource}</p></section>
-        </div>
-        <section className="overview-panel"><h2>{m.malware}</h2><p>{m.noSource}</p></section>
+        <section className="overview-panel overview-missing">
+          <h2>{m.noSource}</h2>
+          <ul>{[m.kpiIoc, ...(sample ? [] : [m.kpiMatch]), m.kpiWazuh, m.trend, m.techniques, m.malware].map((name) => <li key={name}>{name}</li>)}</ul>
+          <p>{m.missingNote} <Link href={route("/bang-dieu-khien")}>{m.openDashboard}</Link></p>
+        </section>
         <section className="overview-panel">
           <h2>{m.sources}</h2>
           <ul className="overview-list">
@@ -180,9 +160,8 @@ export function OverviewApp({ mode, provider }: { mode: "sample" | "api"; provid
             <li><strong>{m.wazuhSource}</strong><span>{m.noSource}</span></li>
           </ul>
         </section>
-      </div>
-    </main>
-  </div>;
+      </main>
+  </PortalShell>;
 }
 
 export function OverviewClient({ mode }: { mode: "sample" | "api" }) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Skeleton } from "@/components/skeleton";
 import type { EnrichmentResponse, EnrichmentResult } from "@/data/ioc-lookup";
 import type vi from "@/messages/vi.json";
 
@@ -37,6 +38,7 @@ function Result({ result, messages }: { result: EnrichmentResult; messages: Mess
     {result.score && <section className={`ioc-lookup__score ioc-lookup__score--${result.score.level}`} aria-label={messages.enrichScore}>
       <strong>{result.score.value} / 100</strong>
       <span>{messages.enrichScore} · {messages.levels[result.score.level]}</span>
+      <i className="ioc-lookup__meter" aria-hidden="true"><b style={{ width: `${result.score.value}%` }} /></i>
       <p>{result.score.reason}</p>
     </section>}
   </>;
@@ -70,11 +72,12 @@ export function EnrichmentPanel({ value, enrich, messages }: {
   return <section className="ioc-enrich" aria-labelledby="ioc-enrich-title">
     <header className="ioc-enrich__header">
       <div><h2 id="ioc-enrich-title">{messages.enrichPanel}</h2><p>{messages.enrichContext}</p></div>
-      <button className="ioc-lookup__secondary" type="button" disabled={state.kind === "loading"} onClick={() => void run()}>
+      <button className="ioc-lookup__secondary" type="button" disabled={state.kind === "loading"} aria-busy={state.kind === "loading"} onClick={() => void run()}>
         {state.kind === "loading" ? messages.enrichLoading : messages.enrichButton}
       </button>
     </header>
     <div aria-live="polite">{state.kind === "loading" && <p role="status" className="ioc-enrich__note">{messages.enrichLoading}</p>}</div>
+    {state.kind === "loading" && <Skeleton rows={3} />}
     {response && response.state !== "result" && <div className="ioc-enrich__error" role="alert">
       <strong>{messages.enrichErrorTitle}</strong> <span>{messages.enrichErrors[response.state]}</span>
     </div>}

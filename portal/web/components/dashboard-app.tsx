@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LocaleSwitch, PortalSidebar } from "@/components/portal-sidebar";
+import { PortalShell } from "@/components/portal-sidebar";
+import { Skeleton } from "@/components/skeleton";
 import {
   ATTACK_TACTICS,
   DASHBOARD_TYPES,
@@ -38,33 +39,51 @@ function Bars({ items, color }: { items: { label: string; count: number; color?:
 }
 
 function Timeline({ iocs, m, locale }: { iocs: DashboardIocs; m: Messages; locale: Locale }) {
+  const [active, setActive] = useState<number | null>(null);
   const totals = iocs.timeline.map((day) => DASHBOARD_TYPES.reduce((sum, type) => sum + day[type], 0));
   const max = Math.max(0, ...totals);
   const peak = iocs.timeline[totals.indexOf(max)];
   const scale = Math.max(1, max);
-  const width = 600;
-  const height = 160;
-  const step = width / Math.max(1, iocs.timeline.length);
+  const count = Math.max(1, iocs.timeline.length);
   const label = fill(m.timelineChart, {
     days: iocs.window_days, total: totals.reduce((a, b) => a + b, 0), max, date: peak?.date ?? "—",
   });
+  const day = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString(locale, { day: "2-digit", month: "2-digit", timeZone: "UTC" }).replace("-", "/");
   const ticks = [0, Math.floor(iocs.timeline.length / 2), iocs.timeline.length - 1].filter((index) => iocs.timeline[index]);
+  const hovered = active === null ? null : iocs.timeline[active];
   return <>
-    <svg className="f06-timeline" viewBox={`0 0 ${width} ${height + 18}`} role="img" aria-label={label}>
-      <line x1="0" x2={width} y1={height} y2={height} stroke="#3A4A5E" />
-      {iocs.timeline.map((day, index) => {
-        let top = height;
-        return <g key={day.date}>{DASHBOARD_TYPES.map((type) => {
-          const size = (day[type] / scale) * (height - 8);
-          top -= size;
-          return size > 0 ? <rect key={type} x={index * step + 2} y={top} width={step - 4} height={size} fill={SERIES[type]} /> : null;
-        })}</g>;
-      })}
-      {ticks.map((index, position) => <text key={index} x={index * step + step / 2} y={height + 14} fill="#8193A8" fontSize="11"
-        textAnchor={position === 0 ? "start" : position === ticks.length - 1 ? "end" : "middle"}>
-        {iocs.timeline[index].date.slice(5)}
-      </text>)}
-    </svg>
+    <div className="f06-chart" tabIndex={0} role="group" aria-label={m.timeline} onPointerLeave={() => setActive(null)}
+      onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setActive(iocs.timeline.length - 1); }} onBlur={() => setActive(null)}
+      onKeyDown={(event) => {
+        const step = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        setActive((current) => Math.min(count - 1, Math.max(0, (current ?? count - 1) + step)));
+      }}>
+      <span className="f06-chart__max mono" aria-hidden="true">{max}</span>
+      <svg className="f06-timeline" viewBox={`0 0 ${count} 100`} preserveAspectRatio="none" role="img" aria-label={label}>
+        {iocs.timeline.map((item, index) => {
+          let top = 100;
+          return <g key={item.date} className="f06-day" data-active={active === index || undefined}
+            onPointerEnter={() => setActive(index)} onPointerDown={() => setActive(index)}>
+            <rect className="f06-day__hit" x={index} y="0" width="1" height="100" />
+            <g className="f06-day__bar">{DASHBOARD_TYPES.map((type) => {
+              const size = (item[type] / scale) * 100;
+              top -= size;
+              return size > 0 ? <rect key={type} x={index + 0.12} y={top} width={0.76} height={size} fill={SERIES[type]} /> : null;
+            })}</g>
+          </g>;
+        })}
+      </svg>
+      {hovered && active !== null && <div className="f06-tip" aria-hidden="true" data-side={active > count / 2 ? "left" : "right"}
+        style={{ left: `${((active + (active > count / 2 ? 0 : 1)) / count) * 100}%` }}>
+        <strong>{day(hovered.date)} · {totals[active]} IOC</strong>
+        {DASHBOARD_TYPES.filter((type) => hovered[type] > 0).map((type) => <span key={type}>
+          <i className="f06-swatch" style={{ background: SERIES[type] }} />{m.types[type]}<b className="mono">{hovered[type]}</b>
+        </span>)}
+      </div>}
+    </div>
+    <div className="f06-ticks mono" aria-hidden="true">{ticks.map((index) => <span key={index}>{day(iocs.timeline[index].date)}</span>)}</div>
     <ul className="f06-legend">{DASHBOARD_TYPES.map((type) => <li key={type}>
       <span className="f06-swatch" style={{ background: SERIES[type] }} aria-hidden="true" />{m.types[type]}
     </li>)}</ul>
@@ -88,9 +107,10 @@ function Heatmap({ iocs, m }: { iocs: DashboardIocs; m: Messages }) {
     <div className="f06-heatmap">{columns.map((column) => <section key={column.tactic} aria-labelledby={`tactic-${column.tactic}`}>
       <h3 id={`tactic-${column.tactic}`}>{m.tactics[column.tactic]}</h3>
       <ul>{column.items.map((item) => <li key={item.technique}
-        className={`f06-heat f06-heat--${Math.max(1, Math.ceil((item.count / max) * 5))}`}
+        tabIndex={0} className={`f06-heat f06-heat--${Math.max(1, Math.ceil((item.count / max) * 5))}`}
         aria-label={fill(m.techniqueCell, { technique: item.technique, tactic: m.tactics[item.tactic], count: item.count })}>
         <code aria-hidden="true">{item.technique}</code><span className="mono" aria-hidden="true">{item.count}</span>
+        <span className="f06-tip" aria-hidden="true"><strong>{item.technique}</strong>{m.tactics[item.tactic]} · {item.count} IOC</span>
       </li>)}</ul>
     </section>)}</div>
     <p className="f06-scale" aria-hidden="true">{m.few}{[1, 2, 3, 4, 5].map((level) => <span key={level} className={`f06-heat--${level}`} />)}{m.many}</p>
@@ -132,6 +152,7 @@ function IocBlocks({ iocs, m, locale }: { iocs: DashboardIocs; m: Messages; loca
 export function DashboardApp({ mode, provider }: { mode: "sample" | "api"; provider: DashboardProvider }) {
   const [locale, setLocale] = useState<Locale>("vi");
   const [state, setState] = useState<LoadState>({ kind: "loading" });
+  const [refreshing, setRefreshing] = useState(false);
   const [revision, setRevision] = useState(0);
   const m = locale === "vi" ? vi.f06 : en.f06;
   const sample = mode === "sample";
@@ -141,7 +162,7 @@ export function DashboardApp({ mode, provider }: { mode: "sample" | "api"; provi
     provider.load().then(
       (data) => { if (active) setState({ kind: "ready", data }); },
       (error: unknown) => { if (active) setState({ kind: "error", reason: error instanceof DashboardError ? error.kind : "unavailable" }); },
-    );
+    ).finally(() => { if (active) setRefreshing(false); });
     return () => { active = false; };
   }, [provider, revision]);
 
@@ -152,26 +173,25 @@ export function DashboardApp({ mode, provider }: { mode: "sample" | "api"; provi
   const cves = data?.cves ?? null;
   const cvesHref = sample ? "/lo-hong/mau" : "/lo-hong";
 
-  return <div className="app-shell">
-    <PortalSidebar current="dashboard" locale={locale} sample={sample} />
-    <main className="main-content overview">
-      <header className="topbar overview-topbar">
-        <span>{(locale === "vi" ? vi : en).nav.monitoring} / {m.title}</span>
-        <LocaleSwitch locale={locale} onChange={setLocale} />
-      </header>
-      <div className="overview-content">
+  return <PortalShell current="dashboard" locale={locale} sample={sample} onLocaleChange={setLocale}>
+      <main className="overview-content" aria-busy={refreshing}>
         <div className="overview-heading">
           <h1>{m.title}</h1>
+          {iocs && <span className="as-of">{m.asOf}: <time className="mono" dateTime={iocs.generated_at}>{stamp(iocs.generated_at)}</time></span>}
           <div className="overview-actions">
+            {refreshing && <span className="updating" role="status">{(locale === "vi" ? vi : en).updating}</span>}
             <Link href={sample ? "/bang-dieu-khien" : "/bang-dieu-khien/mau"}>{sample ? m.switchApi : m.switchSample}</Link>
-            <button type="button" className="assets-app__secondary" disabled={state.kind === "loading"} onClick={() => {
-              setState({ kind: "loading" });
+            <button type="button" className="assets-app__secondary" disabled={state.kind === "loading" || refreshing} aria-busy={refreshing} onClick={() => {
+              // Giữ số liệu cũ khi làm mới để trang không nháy trắng; lỗi vẫn thay hẳn số cũ.
+              setRefreshing(true);
+              if (!data) setState({ kind: "loading" });
               setRevision((value) => value + 1);
             }}>{m.refresh}</button>
           </div>
         </div>
         <p className="overview-disclaimer">{m.description} <strong className={sample ? "f06-label f06-label--sample" : "f06-label"}>{sample ? m.sampleLabel : m.apiLabel}</strong></p>
         {state.kind === "loading" && <p className="overview-panel" role="status">{m.loading}</p>}
+        {state.kind === "loading" && <Skeleton kpis rows={6} />}
         {state.kind === "error" && <section className="overview-panel f06-error" role="alert">
           <h2>{m.errorTitle}</h2><p>{m.errors[state.reason]}</p>
         </section>}
@@ -201,9 +221,8 @@ export function DashboardApp({ mode, provider }: { mode: "sample" | "api"; provi
             </Panel>
           </div>
         </>}
-      </div>
-    </main>
-  </div>;
+      </main>
+  </PortalShell>;
 }
 
 export function DashboardClient({ mode }: { mode: "sample" | "api" }) {
