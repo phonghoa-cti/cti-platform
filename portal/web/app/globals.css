@@ -735,13 +735,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .f06-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; padding: 0; color: var(--text-secondary); font-size: 12px; list-style: none; }
 .f06-legend li { display: inline-flex; align-items: center; gap: 6px; }
 .f06-swatch { display: inline-block; width: 10px; height: 10px; }
-.f06-heatmap { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; }
+.f06-heatmap { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 12px; }
 .f06-heatmap-toggle { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; color: var(--text-secondary); font-size: 12px; }
 .f06-heatmap p { margin: 6px 0 0; color: var(--text-helper); font-size: 12px; line-height: 16px; }
 .f06-heatmap h3 { min-height: 32px; margin: 0 0 6px; color: var(--text-secondary); font-size: 12px; font-weight: 600; line-height: 16px; }
 .f06-heatmap ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.f06-heat { position: relative; display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; color: #fff; font-size: 12px; }
+.f06-heat { position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: space-between; gap: 2px 8px; padding: 6px 8px; color: #fff; font-size: 12px; }
 .f06-heat code { color: inherit; }
+.f06-heat__name { flex-basis: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; line-height: 16px; }
 .f06-heat--1 { background: #1b3250; }
 .f06-heat--2 { background: #22507f; }
 .f06-heat--3 { background: #2f6fa8; }
@@ -749,6 +750,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .f06-heat--5 { background: var(--brand); color: var(--background); }
 .f06-scale { display: flex; align-items: center; gap: 4px; margin: 12px 0 0; color: var(--text-helper); font-size: 12px; }
 .f06-scale span { width: 16px; height: 10px; }
+.f06-credit { margin: 8px 0 0; color: var(--text-helper); font-size: 12px; }
 .f07-scope { margin: 0; padding: 8px 12px; border-left: 3px solid var(--interactive); background: var(--layer-01); color: var(--text-secondary); line-height: 20px; }
 .f07-field { display: grid; gap: 6px; max-width: 360px; margin-bottom: 8px; }
 .f07-field label { font-weight: 600; }
