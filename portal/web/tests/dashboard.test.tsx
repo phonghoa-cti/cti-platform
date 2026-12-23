@@ -59,9 +59,19 @@ describe("F06 dashboard page", () => {
     expect(screen.getByRole("table", { name: "Số IOC mới theo ngày và loại" })).toBeInTheDocument();
     const initialAccess = screen.getByRole("region", { name: "Xâm nhập ban đầu" });
     const top = sample.response.iocs.techniques.find((item) => item.tactic === "initial-access")!;
-    expect(within(initialAccess).getByLabelText(`${top.technique}, Xâm nhập ban đầu: ${top.count} IOC`)).toBeInTheDocument();
+    expect(within(initialAccess).getByLabelText(new RegExp(`^${top.technique.replace(".", "\\.")} .+, Xâm nhập ban đầu: ${top.count} IOC$`))).toBeInTheDocument();
     expect(screen.getByText(sample.response.cves.top[0].cve_id)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Về trang API" })).toHaveAttribute("href", "/bang-dieu-khien");
+  });
+
+  it("names a technique on the heatmap and leaves an unknown ID as it was", async () => {
+    const data = copy();
+    data.iocs!.techniques = [{ technique: "T1486", tactic: "impact", count: 3 }, { technique: "T9999", tactic: "impact", count: 1 }];
+    render(<DashboardApp mode="api" provider={provider(async () => data)} />);
+
+    const named = await screen.findByLabelText("T1486 Data Encrypted for Impact, Gây tác động: 3 IOC");
+    expect(within(named).getByTitle("Data Encrypted for Impact")).toHaveTextContent("Data Encrypted for Impact");
+    expect(within(screen.getByLabelText("T9999, Gây tác động: 1 IOC")).queryByTitle(/./)).not.toBeInTheDocument();
   });
 
   it("shows five techniques per tactic, says how many are hidden and expands from the keyboard", async () => {

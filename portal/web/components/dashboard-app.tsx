@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PortalShell } from "@/components/portal-sidebar";
 import { Skeleton } from "@/components/skeleton";
+import attack from "@/lib/attack-techniques.json";
 import {
   ATTACK_TACTICS,
   DASHBOARD_TYPES,
@@ -99,6 +100,7 @@ function Timeline({ iocs, m, locale }: { iocs: DashboardIocs; m: Messages; local
 }
 
 const HEATMAP_TOP = 5; // Dữ liệu thật có hơn 100 kỹ thuật; API đã xếp giảm dần theo số IOC.
+const TECHNIQUE_NAMES: Record<string, string> = attack.techniques;
 
 function Heatmap({ iocs, m }: { iocs: DashboardIocs; m: Messages }) {
   const [expanded, setExpanded] = useState(false);
@@ -117,12 +119,16 @@ function Heatmap({ iocs, m }: { iocs: DashboardIocs; m: Messages }) {
     </div>}
     <div className="f06-heatmap" id="f06-heatmap">{columns.map((column) => <section key={column.tactic} aria-labelledby={`tactic-${column.tactic}`}>
       <h3 id={`tactic-${column.tactic}`}>{m.tactics[column.tactic]}</h3>
-      <ul>{(expanded ? column.items : column.items.slice(0, HEATMAP_TOP)).map((item) => <li key={item.technique}
-        tabIndex={0} className={`f06-heat f06-heat--${Math.max(1, Math.ceil((item.count / max) * 5))}`}
-        aria-label={fill(m.techniqueCell, { technique: item.technique, tactic: m.tactics[item.tactic], count: item.count })}>
-        <code aria-hidden="true">{item.technique}</code><span className="mono" aria-hidden="true">{item.count}</span>
-        <span className="f06-tip" aria-hidden="true"><strong>{item.technique}</strong>{m.tactics[item.tactic]} · {item.count} IOC</span>
-      </li>)}</ul>
+      <ul>{(expanded ? column.items : column.items.slice(0, HEATMAP_TOP)).map((item) => {
+        const name = TECHNIQUE_NAMES[item.technique];
+        return <li key={item.technique}
+          tabIndex={0} className={`f06-heat f06-heat--${Math.max(1, Math.ceil((item.count / max) * 5))}`}
+          aria-label={fill(m.techniqueCell, { technique: name ? `${item.technique} ${name}` : item.technique, tactic: m.tactics[item.tactic], count: item.count })}>
+          <code aria-hidden="true">{item.technique}</code><span className="mono" aria-hidden="true">{item.count}</span>
+          {name && <span className="f06-heat__name" lang="en" title={name} aria-hidden="true">{name}</span>}
+          <span className="f06-tip" aria-hidden="true"><strong>{item.technique}</strong>{m.tactics[item.tactic]} · {item.count} IOC</span>
+        </li>;
+      })}</ul>
       {!expanded && column.items.length > HEATMAP_TOP && <p>{fill(m.heatmapMoreHere, { count: column.items.length - HEATMAP_TOP })}</p>}
     </section>)}</div>
     <p className="f06-scale" aria-hidden="true">{m.few}{[1, 2, 3, 4, 5].map((level) => <span key={level} className={`f06-heat--${level}`} />)}{m.many}</p>
