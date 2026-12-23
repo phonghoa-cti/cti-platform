@@ -637,7 +637,7 @@ Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ
 |---|---|---|
 | Ruff | ruff check .; ruff format --check . | Sạch; 395 tệp đã định dạng |
 | pytest | python -m pytest -q | 2.151 đạt, 3 bỏ qua, 0 lỗi (một tiến trình) |
-| Vitest | npx vitest run --maxWorkers=2 | 475 đạt, 7 bỏ qua, 0 lỗi |
+| Vitest | npx vitest run --maxWorkers=2 | 479 đạt, 7 bỏ qua, 0 lỗi |
 | TypeScript | npx tsc --noEmit | Không lỗi |
 | ESLint | npx eslint . --max-warnings=0 | Sạch |
 | Build giao diện | npm run build | Thành công |
@@ -847,7 +847,7 @@ Các mục trên để dành cho kết quả sau khi nhóm thực hiện và lư
 
 ## 4.13. Tiểu kết chương
 
-Đến ngày 23/12/2026, Phong Hỏa đã có nền xử lý IOC với làm giàu và gộp liên nguồn, bộ lập lịch thu thập với bốn feed IOC quốc tế đã chạy thật và luồng đầu-cuối từ feed qua OpenCTI tới blocklist, TAXII đã chạy đạt trên lab, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, bảy màn nghiệp vụ gồm bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Bộ kiểm thử trên nhánh chính có 2.151 ca Python và 475 ca giao diện đạt.
+Đến ngày 23/12/2026, Phong Hỏa đã có nền xử lý IOC với làm giàu và gộp liên nguồn, bộ lập lịch thu thập với bốn feed IOC quốc tế đã chạy thật và luồng đầu-cuối từ feed qua OpenCTI tới blocklist, TAXII đã chạy đạt trên lab, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, bảy màn nghiệp vụ gồm bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Bộ kiểm thử trên nhánh chính có 2.151 ca Python và 479 ca giao diện đạt.
 
 Về thực nghiệm, đề tài đã có bộ dữ liệu 44 báo cáo thật, bộ nhãn công khai AnnoCTR và bộ máy đánh giá tái lập. Kết quả đầu tiên cho thấy C1 xử lý khoảng 111 báo cáo mỗi giây, trích TTP với precision 0,769 nhưng recall chỉ 0,301 trên tập test của AnnoCTR, vì phần lớn kỹ thuật được mô tả bằng lời chứ không bằng mã; đây là căn cứ để đưa LLM vào C2–C4. Phép đo prompt injection đã lộ ra và giúp vá hai điểm yếu của lớp phòng vệ; lần chạy C1 trên corpus thật lộ ra lỗi cắt IOC của regex, đã được sửa để tỉ lệ IOC không định vị được về 0/1.282. Lần chạy trên lab cho thấy cơ chế suy giảm loại đúng IOC cũ khỏi blocklist, đồng thời làm lộ và giúp sửa lỗi mốc thời gian dùng chung giữa các IOC cùng nguồn.
 

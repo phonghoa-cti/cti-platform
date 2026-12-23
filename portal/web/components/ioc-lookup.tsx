@@ -4,16 +4,13 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { CopyIcon } from "@/components/copy-button";
 import { EnrichmentPanel } from "@/components/enrichment-panel";
 import { PortalShell } from "@/components/portal-sidebar";
+import { SeenTime } from "@/components/seen-time";
 import { Skeleton } from "@/components/skeleton";
 import { sampleLookupSource, type LookupDataOrigin, type LookupDataSource, type LookupResponse, type LookupResult } from "@/data/ioc-lookup";
 import { fill } from "@/lib/fill";
 import { useLocale, type Locale } from "@/lib/locale";
 import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
-
-function SeenTime({ value, locale }: { value: string; locale: Locale }) {
-  return <time className="mono" dateTime={value}>{new Date(value).toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}</time>;
-}
 
 function ResultView({ result, messages, locale, copied, onCopy }: {
   locale: Locale;
