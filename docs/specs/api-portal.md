@@ -174,7 +174,7 @@ Không nhận tham số (có tham số → 422 `invalid_dashboard_query`). Khố
 {
   "iocs": {
     "generated_at": "2026-12-19T00:00:00Z", "window_days": 30,
-    "total": 6, "high": 2, "new_24h": 1,
+    "total": 6, "high": 2, "max_score": 87, "new_24h": 1,
     "by_type": [{"type": "ip", "count": 1}, {"type": "domain", "count": 3}],
     "by_source": [{"name": "Synthetic Alpha", "count": 4}],
     "timeline": [{"date": "2026-12-19", "ip": 1, "domain": 0, "url": 0, "hash": 0, "email": 0}],
@@ -182,12 +182,14 @@ Không nhận tham số (có tham số → 422 `invalid_dashboard_query`). Khố
     "actors": [{"name": "Synthetic Group Green", "count": 1}],
     "techniques": [{"technique": "T1071.001", "tactic": "command-and-control", "count": 2}]
   },
-  "cves": {"matched": 3, "kev": 1, "top": [{"cve_id": "CVE-2024-0001", "title": "...", "kev": true, "priority": 1}]}
+  "cves": {"has_technologies": true, "matched": 3, "kev": 1, "top": [{"cve_id": "CVE-2024-0001", "title": "...", "kev": true, "priority": 1}]}
 }
 ```
 - `by_type` luôn đủ 5 loại; `by_source` tối đa 10; `timeline` 30 ngày theo giờ Việt Nam; `malware`, `actors`
   tối đa 5; `techniques` tối đa 200; `cves.top` tối đa 5. Ví dụ trên là dữ liệu GIẢ LẬP.
 - Số IOC đếm theo quyền TLP của người hỏi (quy tắc ở `F06-dashboard.md`).
+- `max_score`: điểm cao nhất trong số IOC được đếm (0 khi không có IOC). `has_technologies`: đã khai ít nhất một
+  công nghệ hay chưa. Trang dùng hai trường này để giải thích ô bằng 0.
 - Lỗi: 401, 403 (vai `export`, vai lạ), 503 `dashboard_unavailable` khi không xác thực được.
 
 ### GET /api/export/* (F07, đã triển khai B36/B42)

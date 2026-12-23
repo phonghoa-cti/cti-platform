@@ -113,6 +113,34 @@ describe("F06 dashboard page", () => {
     expect(screen.getAllByText("Chưa đọc được dữ liệu lỗ hổng.").length).toBeGreaterThan(0);
   });
 
+  it("explains zero figures and a nearly empty timeline with the real numbers, in both languages", async () => {
+    const data = copy();
+    const days = data.iocs!.timeline.map((day) => ({ ...day, ip: 0, domain: 0, url: 0, hash: 0, email: 0 }));
+    days[days.length - 4].ip = 7;
+    days[days.length - 1].ip = 3;
+    Object.assign(data.iocs!, { total: 10, high: 0, max_score: 30, timeline: days });
+    data.cves = { matched: 0, kev: 0, top: [], has_technologies: false };
+    const user = userEvent.setup();
+    const { rerender } = render(<DashboardApp mode="api" provider={provider(async () => data)} />);
+
+    expect(await screen.findByText("Điểm cao nhất hiện có: 30; mức Cao cần từ 70.")).toBeInTheDocument();
+    expect(screen.getAllByText("Chưa khai công nghệ nên chưa có CVE nào để đối chiếu.")).toHaveLength(2);
+    expect(screen.getByRole("link", { name: /Khai công nghệ ở trang Tài sản/ })).toHaveAttribute("href", "/tai-san");
+    expect(screen.getByText("Dữ liệu bắt đầu từ ngày 16/12/2026: cả 10 IOC đang theo dõi đều thấy lần đầu từ ngày đó, nên các ngày trước để trống.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "English" }));
+    expect(screen.getByText("Highest score right now: 30; High starts at 70.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Declare technologies on the Assets page/ })).toBeInTheDocument();
+    expect(screen.getByText(/^Data starts on 16\/12\/2026: all 10 tracked IOCs/)).toBeInTheDocument();
+
+    const older = structuredClone(data);
+    Object.assign(older.iocs!, { total: 25, high: 1, max_score: 80 });
+    older.cves!.has_technologies = true;
+    rerender(<DashboardApp mode="api" provider={provider(async () => older)} />);
+    expect(await screen.findByText(/15 IOCs were first seen before these 30 days/)).toBeInTheDocument();
+    expect(screen.queryByText(/Highest score right now/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Declare technologies/ })).not.toBeInTheDocument();
+  });
+
   it("shows an error with the reason and retries from the keyboard", async () => {
     const load = vi.fn()
       .mockRejectedValueOnce(new DashboardError("forbidden"))

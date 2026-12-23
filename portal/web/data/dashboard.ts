@@ -18,6 +18,7 @@ export type DashboardIocs = {
   window_days: number;
   total: number;
   high: number;
+  max_score: number;
   new_24h: number;
   by_type: { type: DashboardType; count: number }[];
   by_source: DashboardCount[];
@@ -26,7 +27,7 @@ export type DashboardIocs = {
   actors: DashboardCount[];
   techniques: DashboardTechnique[];
 };
-export type DashboardCves = { matched: number; kev: number; top: { cve_id: string; title: string; kev: boolean; priority: number }[] };
+export type DashboardCves = { has_technologies: boolean; matched: number; kev: number; top: { cve_id: string; title: string; kev: boolean; priority: number }[] };
 export type Dashboard = { iocs: DashboardIocs | null; cves: DashboardCves | null };
 export type DashboardErrorKind = "authentication-required" | "forbidden" | "unavailable";
 
@@ -77,13 +78,14 @@ const named = (entry: unknown): DashboardCount => {
 
 function parseIocs(value: unknown): DashboardIocs {
   const raw = object(value, [
-    "generated_at", "window_days", "total", "high", "new_24h", "by_type", "by_source", "timeline", "malware", "actors", "techniques",
+    "generated_at", "window_days", "total", "high", "max_score", "new_24h", "by_type", "by_source", "timeline", "malware", "actors", "techniques",
   ]);
   return {
     generated_at: text(raw.generated_at, 40, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/),
     window_days: count(raw.window_days, 1),
     total: count(raw.total),
     high: count(raw.high),
+    max_score: count(raw.max_score),
     new_24h: count(raw.new_24h),
     by_type: list(raw.by_type, 5, (entry) => {
       const item = object(entry, ["type", "count"]);
@@ -107,8 +109,10 @@ function parseIocs(value: unknown): DashboardIocs {
 }
 
 function parseCves(value: unknown): DashboardCves {
-  const raw = object(value, ["matched", "kev", "top"]);
+  const raw = object(value, ["has_technologies", "matched", "kev", "top"]);
+  if (typeof raw.has_technologies !== "boolean") throw new InvalidDashboard();
   return {
+    has_technologies: raw.has_technologies,
     matched: count(raw.matched),
     kev: count(raw.kev),
     top: list(raw.top, 5, (entry) => {

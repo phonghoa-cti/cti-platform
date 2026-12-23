@@ -129,6 +129,17 @@ function Heatmap({ iocs, m }: { iocs: DashboardIocs; m: Messages }) {
   </>;
 }
 
+// Ngày đầu biểu đồ trống thì nói vì sao: dữ liệu mới có từ sau đó, hoặc IOC cũ hơn cửa sổ.
+function TimelineStart({ iocs, m, locale }: { iocs: DashboardIocs; m: Messages; locale: Locale }) {
+  const totals = iocs.timeline.map((day) => DASHBOARD_TYPES.reduce((sum, type) => sum + day[type], 0));
+  const first = totals.findIndex((total) => total > 0);
+  if (first === 0) return null;
+  const older = iocs.total - totals.reduce((a, b) => a + b, 0);
+  const date = first < 0 ? "" : new Date(`${iocs.timeline[first].date}T00:00:00Z`).toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
+  const text = first < 0 ? m.timelineAllOlder : older > 0 ? m.timelineOlder : m.timelineSince;
+  return <p>{fill(text, { date, days: iocs.window_days, older: older.toLocaleString(locale), total: iocs.total.toLocaleString(locale) })}</p>;
+}
+
 function Panel({ title, note, children, className }: { title: string; note?: string; children: React.ReactNode; className?: string }) {
   return <section className={`overview-panel ${className ?? ""}`}>
     <header className="f06-panel-head"><h2>{title}</h2>{note && <span>{note}</span>}</header>
@@ -145,7 +156,7 @@ function IocBlocks({ iocs, m, locale }: { iocs: DashboardIocs; m: Messages; loca
   const empty = iocs.total === 0;
   return <>
     <div className="f06-row f06-row--wide">
-      <Panel title={m.timeline} note={fill(m.timelineNote, days)}>{empty ? <p>{m.emptyIoc}</p> : <Timeline iocs={iocs} m={m} locale={locale} />}</Panel>
+      <Panel title={m.timeline} note={fill(m.timelineNote, days)}>{empty ? <p>{m.emptyIoc}</p> : <><Timeline iocs={iocs} m={m} locale={locale} /><TimelineStart iocs={iocs} m={m} locale={locale} /></>}</Panel>
       <Panel title={m.byType}>{empty ? <p>{m.emptyIoc}</p>
         : <Bars items={iocs.by_type.map((item) => ({ label: m.types[item.type], count: item.count, color: SERIES[item.type] }))} />}</Panel>
     </div>
@@ -184,6 +195,7 @@ export function DashboardApp({ mode, provider }: { mode: "sample" | "api"; provi
   const iocs = data?.iocs ?? null;
   const cves = data?.cves ?? null;
   const cvesHref = sample ? "/lo-hong/mau" : "/lo-hong";
+  const assetsHref = sample ? "/tai-san/mau" : "/tai-san";
 
   return <PortalShell current="dashboard" locale={locale} sample={sample} onLocaleChange={setLocale}>
       <main className="overview-content" aria-busy={refreshing}>
@@ -211,15 +223,17 @@ export function DashboardApp({ mode, provider }: { mode: "sample" | "api"; provi
           <div className="overview-kpis">
             <Panel title={m.kpiTotal}><strong className="overview-value mono">{iocs ? number(iocs.total) : "—"}</strong><p>{iocs ? m.kpiTotalNote : m.iocUnavailable}</p></Panel>
             <Panel title={m.kpiNew}><strong className="overview-value mono">{iocs ? number(iocs.new_24h) : "—"}</strong><p>{m.kpiNewNote}</p></Panel>
-            <Panel title={m.kpiHigh}><strong className="overview-value mono">{iocs ? number(iocs.high) : "—"}</strong><p>{m.kpiHighNote}</p></Panel>
+            <Panel title={m.kpiHigh}><strong className="overview-value mono">{iocs ? number(iocs.high) : "—"}</strong><p>{iocs && iocs.total > 0 && iocs.high === 0 ? fill(m.kpiHighNone, { max: iocs.max_score }) : m.kpiHighNote}</p></Panel>
             <Panel title={m.kpiKev}><strong className="overview-value mono">{cves ? number(cves.kev) : "—"}</strong>
-              <p>{cves ? fill(m.kpiKevNote, { matched: number(cves.matched) }) : m.cveUnavailable}</p></Panel>
+              {cves && !cves.has_technologies
+                ? <p>{m.noTechnologies} <Link href={assetsHref}>{m.declareTechnologies}</Link></p>
+                : <p>{cves ? fill(m.kpiKevNote, { matched: number(cves.matched) }) : m.cveUnavailable}</p>}</Panel>
           </div>
           {iocs ? <IocBlocks iocs={iocs} m={m} locale={locale} />
             : <section className="overview-panel f06-warning"><h2>{m.iocSource}</h2><p>{m.iocUnavailable}</p></section>}
           <div className="overview-two">
             <Panel title={m.cves} note={m.cvesNote}>
-              {!cves ? <p>{m.cveUnavailable}</p> : cves.top.length === 0 ? <p>{m.noCves}</p> : <ul className="overview-list">{cves.top.map((item) => <li key={item.cve_id}>
+              {!cves ? <p>{m.cveUnavailable}</p> : cves.top.length === 0 ? <p>{cves.has_technologies ? m.noCves : m.noTechnologies}</p> : <ul className="overview-list">{cves.top.map((item) => <li key={item.cve_id}>
                 <div><code>{item.cve_id}</code> {item.kev && <span className="overview-tag overview-kev">KEV</span>}</div>
                 <span>{item.title}</span><small>{m.priority} <code>{item.priority}</code></small>
               </li>)}</ul>}

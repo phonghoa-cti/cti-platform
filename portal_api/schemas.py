@@ -201,6 +201,7 @@ class DashboardIocs(LookupExactModel):
     window_days: Annotated[StrictInt, Field(ge=1, le=90)]
     total: SafeNonNegativeInt
     high: SafeNonNegativeInt
+    max_score: SafeNonNegativeInt
     new_24h: SafeNonNegativeInt
     by_type: Annotated[list[DashboardTypeCount], Field(max_length=5)]
     by_source: Annotated[list[DashboardCount], Field(max_length=10)]
@@ -218,6 +219,7 @@ class DashboardCve(LookupExactModel):
 
 
 class DashboardCves(LookupExactModel):
+    has_technologies: bool
     matched: SafeNonNegativeInt
     kev: SafeNonNegativeInt
     top: Annotated[list[DashboardCve], Field(max_length=5)]

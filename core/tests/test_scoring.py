@@ -64,3 +64,19 @@ def test_admiralty_mapping():
 def test_false_positive_penalty_has_floor():
     assert penalize_false_positive(0.5) == 0.48
     assert penalize_false_positive(0.1) == 0.1
+
+
+@pytest.mark.parametrize(
+    ("days", "text"),
+    [
+        (0, "dưới 1 giờ trước"),
+        (0.015618, "dưới 1 giờ trước"),
+        (1 / 24, "1 giờ trước"),
+        (0.99, "23 giờ trước"),
+        (1, "1 ngày trước"),
+        (12.9, "12 ngày trước"),
+    ],
+)
+def test_reason_says_last_seen_in_readable_units(days, text):
+    result = score(ScoreInput(IocType.IPV4, 0.8, 1, days))
+    assert f"thấy lần cuối {text} (" in result.reason

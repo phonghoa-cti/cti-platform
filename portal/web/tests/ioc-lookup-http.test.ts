@@ -16,7 +16,7 @@ const foundFixture = {
   score: {
     value: 40,
     level: "medium",
-    reason: "Nguồn tin cậy 0.80 × 1 nguồn xác nhận (0.50) × thấy lần cuối 0 ngày trước (1.00) = 40 điểm",
+    reason: "Nguồn tin cậy 0.80 × 1 nguồn xác nhận (0.50) × thấy lần cuối dưới 1 giờ trước (1.00) = 40 điểm",
     parts: { reliability: 0.8, confirmation: 0.5, freshness: 1.0, asset: 1.0 },
   },
   sources: [{

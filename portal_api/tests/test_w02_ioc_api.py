@@ -271,7 +271,8 @@ def test_it_response_is_invariant_when_hidden_facts_change():
             "value": 40,
             "level": "medium",
             "reason": (
-                "Nguồn tin cậy 0.80 × 1 nguồn xác nhận (0.50) × thấy lần cuối 0 ngày trước (1.00) = 40 điểm"
+                "Nguồn tin cậy 0.80 × 1 nguồn xác nhận (0.50)"
+                " × thấy lần cuối dưới 1 giờ trước (1.00) = 40 điểm"
             ),
             "parts": {
                 "reliability": 0.8,
@@ -481,7 +482,8 @@ def test_http_it_get_returns_exact_found_fixture_and_security_headers(tmp_path, 
             "value": 40,
             "level": "medium",
             "reason": (
-                "Nguồn tin cậy 0.80 × 1 nguồn xác nhận (0.50) × thấy lần cuối 0 ngày trước (1.00) = 40 điểm"
+                "Nguồn tin cậy 0.80 × 1 nguồn xác nhận (0.50)"
+                " × thấy lần cuối dưới 1 giờ trước (1.00) = 40 điểm"
             ),
             "parts": {
                 "reliability": 0.8,

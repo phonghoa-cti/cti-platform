@@ -154,7 +154,7 @@ def summarize_iocs(
     today = as_of.astimezone(VN_TIME).date()
     days = {today - timedelta(days=offset): Counter() for offset in range(WINDOW_DAYS - 1, -1, -1)}
     by_type, by_source, malware, actors, techniques = Counter(), Counter(), Counter(), Counter(), Counter()
-    total = high = new_24h = 0
+    total = high = max_score = new_24h = 0
     for ioc in by_ioc:
         try:
             view = service.lookup(ioc.value, roles)
@@ -167,6 +167,7 @@ def summarize_iocs(
         last_seen = max(source.last_seen for source in view.sources)
         total += 1
         high += view.score.level == "high"
+        max_score = max(max_score, view.score.value)
         new_24h += first_seen >= as_of - timedelta(hours=24)
         by_type[group] += 1
         by_source.update({source.name for source in view.sources})
@@ -183,6 +184,7 @@ def summarize_iocs(
         window_days=WINDOW_DAYS,
         total=total,
         high=high,
+        max_score=max_score,
         new_24h=new_24h,
         by_type=[DashboardTypeCount(type=group, count=by_type[group]) for group in GROUP_ORDER],
         by_source=_top(by_source, TOP_SOURCES),
@@ -203,6 +205,7 @@ def summarize_cves(service: CveReadService) -> DashboardCves:
     """Tổng số CVE khớp công nghệ, số CVE KEV và 5 CVE ưu tiên nhất (dạng tóm tắt)."""
     result = service.read(CveQuery(kev=None, asset_id=None, q=None, limit=TOP_NAMES, cursor=None), "summary")
     return DashboardCves(
+        has_technologies=bool(service.store.list()),
         matched=result["summary"]["matched_cves"],
         kev=result["summary"]["kev_cves"],
         top=[

@@ -12,8 +12,8 @@ from fastapi.testclient import TestClient
 from portal_api.app import create_app
 from portal_api.assets import AssetSnapshot, SnapshotAsset
 from portal_api.auth import AccessJwtVerifier
-from portal_api.cves import FixtureCveReadPort
-from portal_api.dashboard import DashboardSnapshotPort, summarize_iocs, tactic_of
+from portal_api.cves import CveReadService, FixtureCveReadPort
+from portal_api.dashboard import DashboardSnapshotPort, summarize_cves, summarize_iocs, tactic_of
 from portal_api.schemas import DashboardResponse
 from portal_api.technologies import TechnologyStore
 from portal_api.tests import test_w02_ioc_api as w02_test_api
@@ -253,3 +253,17 @@ def test_portal_taxii_guide_uses_real_collection_id():
 
     source = (WEB_FIXTURE.parents[1] / "export.ts").read_text(encoding="utf-8")
     assert f'TAXII_COLLECTION_ID = "{COLLECTION_ID}"' in source
+
+
+def test_dashboard_carries_what_is_needed_to_explain_zero_figures(tmp_path, rsa_keys, monkeypatch):
+    port = FixtureCveReadPort(FIXTURES / "w03-cves-synthetic.json")
+    body = _get(_client(tmp_path, rsa_keys, monkeypatch, cve_port=port), rsa_keys).json()
+
+    assert (body["iocs"]["high"] > 0) == (body["iocs"]["max_score"] >= 70)
+    assert 0 < body["iocs"]["max_score"] <= 100
+    assert body["cves"]["has_technologies"] is True
+
+    empty = TechnologyStore(tmp_path / "none.sqlite")
+    empty.initialize()
+    cves = summarize_cves(CveReadService(port, empty))
+    assert (cves.matched, cves.has_technologies) == (0, False)
