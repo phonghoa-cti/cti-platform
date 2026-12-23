@@ -8,6 +8,7 @@ import argparse
 import base64
 import gc
 import hashlib
+import http.client
 import json
 import os
 import shutil
@@ -344,6 +345,16 @@ def _wait_port(port: int, process: subprocess.Popen[bytes] | None = None, timeou
         except OSError:
             time.sleep(0.03)
     raise RuntimeError("listener không ready trước deadline")
+
+
+def _warm_ui(port: int) -> None:
+    """Next mở cổng trước khi dựng xong trang đầu (hơn 1 giây), gateway sẽ trả 503 nếu gọi ngay."""
+    with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=15)) as connection:
+        connection.request("GET", "/tra-cuu")
+        response = connection.getresponse()
+        response.read()
+    if response.status != 200:
+        raise RuntimeError("UI không trả được trang đầu")
 
 
 def _b64uint(value: int) -> str:
@@ -782,6 +793,7 @@ class LocalRun:
                     creationflags=creation_flags,
                 )
                 _wait_port(self.ui_port, self._ui_process, 8)
+                _warm_ui(self.ui_port)
             gateway = Path(__file__).with_name("gateway.mjs")
             env = os.environ.copy()
             env.update(

@@ -433,7 +433,7 @@ Một pipeline RAG khái niệm gồm xác định query, truy hồi tài liệu
 
 Không xem việc có tài liệu truy hồi là bằng chứng model đưa ra ánh xạ đúng. Ranking score chỉ phản ánh mức tương đồng theo thuật toán; nó không phải confidence ngữ nghĩa. Catalog có thể mô tả một technique có thật, nhưng báo cáo đang xử lý có thể không nói đến technique đó. Kiểm chứng nguồn và ngữ nghĩa phải độc lập với truy hồi.
 
-Theo ADR 0007–0009 [E3], nhóm đã có retriever lexical ngoại tuyến, context được giới hạn và gắn provenance, adapter C4 với provider giả lập và evaluator lưu metadata. Query hiện được truyền tường minh từ caller; chưa chứng minh mô hình thật hiểu context ATT&CK, chưa đánh giá semantic recall Việt/Anh. Kết quả kiểm tra offline là bằng chứng về hợp đồng luồng dữ liệu, không phải đánh giá chất lượng RAG với LLM thật.
+Theo ADR 0007–0009 [E3], nhóm đã có retriever lexical ngoại tuyến, context được giới hạn và gắn provenance, adapter C4 với provider giả lập và evaluator lưu metadata. Bản đánh giá theo ADR nhận query từ manifest; bộ đánh giá chương 4 tự lấy 512 ký tự đầu của báo cáo làm query. Chưa chứng minh mô hình thật hiểu context ATT&CK, chưa đánh giá semantic recall Việt/Anh. Kết quả kiểm tra offline là bằng chứng về hợp đồng luồng dữ liệu, không phải đánh giá chất lượng RAG với LLM thật.
 
 ### 1.8.4. Đầu ra có cấu trúc và kiểm tra bằng chứng
 

@@ -405,11 +405,11 @@ DESIGN.md [E15] định hướng màn hình gọn, rõ trạng thái loading/emp
 
 *Hình 3.7 — Cây điều hướng portal theo mã hiện hành và bố cục rút gọn của W02, W05. Nét đứt là mục có trong thiết kế nhưng chưa hiện thực. Khung màn hình là hình minh họa, không phải ảnh chụp.*
 
-### 3.8.2. Tổng quan W01 và tra cứu W02
+### 3.8.2. Tổng quan W01 và Điều tra IOC W02
 
 W01 dự kiến dashboard IOC, nguồn, draft, trạng thái CVE và cảnh báo ưu tiên; số liệu có thời điểm cập nhật, fixture được đánh dấu rõ. Lát cắt /tong-quan hiển thị bốn KPI, ứng viên cần chú ý, CVE ưu tiên, IOC khớp tài sản và tình trạng nguồn. Phần thống kê IOC của F06 được tách thành màn bảng điều khiển riêng (/bang-dieu-khien) gồm KPI IOC, xu hướng 30 ngày, IOC theo loại và nguồn, heatmap ATT&CK, mã độc và nhóm tấn công nổi bật. Mọi con số do backend đếm sau khi đã lọc theo quyền xem TLP của tài khoản, để vai bị giới hạn không suy ra được số lượng dữ liệu ẩn; khối hỏng nguồn được báo riêng, không hiển thị như dữ liệu rỗng (mục 4.6.6).
 
-W02 tra cứu IOC: chuẩn hóa đầu vào, hiển thị điểm/lý do, nguồn, enrichment, allowlist, trạng thái thiếu dữ liệu và hành động được phép. Enrichment chỉ chạy khi người dùng bấm, vì mỗi lần gọi tốn hạn mức API của nhà cung cấp; kết quả hiển thị cả điểm gốc và điểm sau khi tính thêm xác nhận từ làm giàu.
+W02 (menu ghi "Điều tra IOC") tra cứu IOC: chuẩn hóa đầu vào, hiển thị điểm/lý do, nguồn, enrichment, allowlist, trạng thái thiếu dữ liệu và hành động được phép. Enrichment chỉ chạy khi người dùng bấm, vì mỗi lần gọi tốn hạn mức API của nhà cung cấp; kết quả hiển thị cả điểm gốc và điểm sau khi tính thêm xác nhận từ làm giàu.
 
 Hợp đồng W04-assets-local cho biết W02 cục bộ đọc snapshot tài sản, ghép domain theo ranh giới nhãn, IP theo family/CIDR, URL/email theo host/domain và không ghép hash. Tài sản được gắn cả vào trường hợp allowlisted, not_found và found; không biến unknown thành found. Khi found, tính điểm lại từ facts đã qua bộ lọc quyền và tài sản liên quan; nếu snapshot tài sản lỗi thì lookup_unavailable. Đây là hành vi của adapter cục bộ, chưa xác minh việc đọc kho OpenCTI thật.
 
@@ -419,7 +419,7 @@ W04 cung cấp hồ sơ domain và dải IP để đối chiếu IOC, công ngh�
 
 TechnologyStore lưu vendor, product, software_version, note và metadata; software_version là chuỗi do người dùng khai báo, version là số phiên bản bản ghi dùng kiểm soát cạnh tranh. Vendor/product có khóa casefold, không tự alias, bỏ dấu hay parse CPE. W04-technology-local contract có CRUD riêng, tối đa 1.000 bản ghi active; request không tự tạo/migrate database. Các lát cắt asset/technology đã có bằng chứng kiểm thử cục bộ và có xuất CSV gộp tên miền, dải IP và công nghệ; chưa có đủ bốn loại tài sản hay nguồn thật.
 
-W03 đối chiếu CVE với vendor + product theo casefold; phần phiên bản chỉ hiển thị cho người dùng xác minh. CISA KEV chỉ ra lỗ hổng đã biết bị khai thác; EPSS là ước lượng khả năng một CVE bị khai thác ngoài thực tế trong 30 ngày tới; CVSS phản ánh mức nghiêm trọng [18]–[22]. Rank cục bộ W03-R: KEV trước, EPSS giảm dần, CVSS giảm dần, published_at mới hơn, CVE ID tăng để ổn định thứ tự; null đứng sau giá trị 0. Hạn KEV dùng tham chiếu ưu tiên, không mặc nhiên là nghĩa vụ pháp lý của SME Việt Nam. Ngoài fixture tổng hợp, read model có chế độ imported đọc ảnh chụp CVE thật nạp từ CISA KEV và NVD (mục 4.9.2).
+W03 đối chiếu CVE với vendor + product theo casefold; phần phiên bản chỉ hiển thị cho người dùng xác minh. CISA KEV chỉ ra lỗ hổng đã biết bị khai thác; EPSS là ước lượng khả năng một CVE bị khai thác ngoài thực tế trong 30 ngày tới; CVSS phản ánh mức nghiêm trọng [18]–[22]. Rank cục bộ W03-R: KEV trước, EPSS giảm dần, CVSS giảm dần, published_at mới hơn, CVE ID tăng để ổn định thứ tự; null đứng sau giá trị 0. EPSS có chỗ trong xếp hạng nhưng chưa được thu thập, nên với dữ liệu thật trường này đang trống. Hạn KEV dùng tham chiếu ưu tiên, không mặc nhiên là nghĩa vụ pháp lý của SME Việt Nam. Ngoài fixture tổng hợp, read model có chế độ imported đọc ảnh chụp CVE thật nạp từ CISA KEV và NVD (mục 4.9.2).
 
 Các ADR W03 chia read model và status thành ba lát [E3], [E14]:
 
