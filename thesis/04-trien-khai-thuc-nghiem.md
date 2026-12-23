@@ -2,9 +2,9 @@
 
 Chương 3 trình bày thiết kế hệ thống; chương này mô tả cách nhóm chuyển thiết kế thành mã nguồn và kiểm chứng từng lát cắt, sau đó trình bày thiết lập và kết quả thực nghiệm. Đối với một doanh nghiệp vừa và nhỏ (SME), lợi ích hướng tới là giúp nhân viên IT tra cứu dấu hiệu nghi vấn, nhận biết lỗ hổng cần xem xét, tập hợp bằng chứng và chuyển người có thẩm quyền quyết định, thay vì phải tự đọc nhiều báo cáo rời rạc. Hệ thống không tự động chặn địa chỉ mạng, không tự vá lỗ hổng và không thay thế chuyên viên phân tích.
 
-**Mốc đối chiếu: 19/12/2026.** Chương mô tả mã nguồn trên nhánh chính của kho mã [E5] tại mốc này. Số liệu kiểm thử lấy từ lần chạy lại toàn bộ bộ test trên nhánh chính ngày 19/12/2026 và từ các biên bản vận hành, nghiệm thu [E6]; các mốc lịch sử lấy từ nhật ký tiến độ [E7]. Số liệu luồng đầu-cuối trên lab (mục 4.11.7) lấy từ biên bản chạy lab ngày 19/12/2026 [E6].
+**Mốc đối chiếu: 23/12/2026.** Chương mô tả mã nguồn trên nhánh chính của kho mã [E5] tại mốc này. Số liệu kiểm thử lấy từ lần chạy lại toàn bộ bộ test trên nhánh chính ngày 23/12/2026 và từ các biên bản vận hành, nghiệm thu [E6]; các mốc lịch sử lấy từ nhật ký tiến độ [E7]. Số liệu luồng đầu-cuối trên lab (mục 4.11.7) lấy từ các biên bản chạy lab ngày 19–23/12/2026 [E6].
 
-Phần đã hiện thực gồm thư viện xử lý IOC (Indicator of Compromise — dấu hiệu có thể liên quan đến xâm nhập) kèm làm giàu và gộp IOC liên nguồn, extractor (bộ trích thông tin từ báo cáo), bộ lập lịch thu thập với ba feed IOC quốc tế và hai connector tin tiếng Việt, portal nghiệp vụ có bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram chạy với dữ liệu giả lập, các lát cắt mở rộng F19–F22, bộ dữ liệu đánh giá và bộ máy đánh giá chương 4. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV; portal đã hiển thị ảnh chụp CVE thật nạp từ CISA KEV và NVD; hai feed IOC Feodo Tracker và CERT-FR đã được tải thật một lần; luồng đầu-cuối trên lab, từ feed IOC qua OpenCTI tới blocklist và TAXII, đã chạy đạt một lần với thêm nguồn IPsum cập nhật hằng ngày (mục 4.11.7). Phần AI vẫn dùng phản hồi mô phỏng; dữ liệu nghiệp vụ (tài sản, vai trò, bản nháp) là giả lập. Việc đối chiếu catalog MITRE ATT&CK chính thức trong extractor là kiểm dữ liệu tham chiếu ngoại tuyến, không phải kiểm mô hình AI bằng báo cáo thật. Chưa có LLM thật [CHỜ LLM] và chưa có nhãn gold do nhóm gán cho phần IOC của corpus [CHỜ NHÓM].
+Phần đã hiện thực gồm thư viện xử lý IOC (Indicator of Compromise — dấu hiệu có thể liên quan đến xâm nhập) kèm làm giàu và gộp IOC liên nguồn, extractor (bộ trích thông tin từ báo cáo), bộ lập lịch thu thập với bốn feed IOC quốc tế (Feodo Tracker, CERT-FR, IPsum, ThreatFox) và hai connector tin tiếng Việt, portal nghiệp vụ có bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram chạy với dữ liệu giả lập, các lát cắt mở rộng F19–F22, bộ dữ liệu đánh giá và bộ máy đánh giá chương 4. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV; portal đã hiển thị ảnh chụp CVE thật nạp từ CISA KEV và NVD; bốn feed IOC đã được tải thật; luồng đầu-cuối trên lab, từ feed IOC qua OpenCTI tới blocklist và TAXII, đã chạy đạt ngày 19/12/2026 với ba feed đầu, và ThreatFox được thêm trên lab ngày 23/12/2026 (mục 4.11.7). Phần AI vẫn dùng phản hồi mô phỏng; dữ liệu nghiệp vụ (tài sản, vai trò, bản nháp) là giả lập. Việc đối chiếu catalog MITRE ATT&CK chính thức trong extractor là kiểm dữ liệu tham chiếu ngoại tuyến, không phải kiểm mô hình AI bằng báo cáo thật. Chưa có LLM thật [CHỜ LLM] và chưa có nhãn gold do nhóm gán cho phần IOC của corpus [CHỜ NHÓM].
 
 ## 4.1. Môi trường, tổ chức mã nguồn và phạm vi triển khai
 
@@ -177,7 +177,7 @@ objects.update((o["id"], o) for o in related)
 
 *Đoạn mã 4.4 — Tạo và khử trùng các đối tượng theo ID trong bundle.*
 
-Các test connector kiểm parser, dữ liệu biên, URL/ngày sai, mock fetch, cấu trúc/ID bundle và trường hợp CLI. Nhánh chính có 14 ca test cho MST và 12 ca cho VSEC, cùng đạt trong lần chạy toàn bộ ngày 19/12/2026 (mục 4.10.3).
+Các test connector kiểm parser, dữ liệu biên, URL/ngày sai, mock fetch, cấu trúc/ID bundle và trường hợp CLI. Nhánh chính có 14 ca test cho MST và 12 ca cho VSEC, cùng đạt trong lần chạy toàn bộ ngày 23/12/2026 (mục 4.10.3).
 
 ![Hình 4.3 — Hai lượt chạy connector MST và VSEC trên fixture tổng hợp](hinh/hinh-4-3-connector-cli.png)
 
@@ -284,7 +284,7 @@ LLM (Large Language Model — mô hình ngôn ngữ lớn) dự kiến giúp đ�
 | C1 | Regex từ core; nhận thêm mã ATT&CK viết sẵn trong văn bản | Baseline IOC; TTP chỉ khi bài ghi sẵn mã kỹ thuật, không tra catalog. |
 | C2 | LLM giả lập, giữ raw prediction | Chấm ứng viên thô; không đủ điều kiện draft vận hành. |
 | C3 | Hợp nhất ứng viên LLM giả lập và regex rồi grounding/allowlist | Chấm IOC keep=true; giữ audit ứng viên bị loại; không phải điểm model-only. |
-| C4 | C3 + truy hồi ATT&CK trước generate với query do caller cung cấp | Kiểm hợp đồng context, provenance và audit TTP; chưa đo RAG ngữ nghĩa. |
+| C4 | C3 + truy hồi ATT&CK trước generate; query lấy từ manifest (run.py) hoặc 512 ký tự đầu báo cáo (bộ đánh giá chương 4) | Kiểm hợp đồng context, provenance và audit TTP; chưa đo RAG ngữ nghĩa. |
 
 *Bảng 4.6 — Các cấu hình X01 đã có mã đánh giá ngoại tuyến.*
 
@@ -399,7 +399,7 @@ return Principal(subject=subject, roles=roles)
 
 Settings production yêu cầu issuer HTTPS, JWKS cùng origin, audience, portal origin, map role và đường dẫn DB phù hợp. Harness dùng JWT RSA và vai trò tổng hợp, không có dev user mặc định. Kết quả thử không chứng minh Cloudflare Access, JWKS, HTTPS hay danh tính production đã được cấu hình thật.
 
-### 4.6.3. W02 — Tra cứu IOC
+### 4.6.3. W02 — Điều tra IOC (tra cứu)
 
 Frontend gọi GET /api/ioc?value=... cùng origin. LookupService chuẩn hóa, đối chiếu snapshot tài sản và allowlist; khi chưa thuộc ngoại lệ mới gọi IocLookupPort. API giới hạn chuỗi đầu vào, loại IP không công khai, lọc TLP cả record và facts con, loại nguồn trùng, tính điểm chỉ từ facts nhìn thấy; lỗi adapter thành unavailable. Không tìm thấy (not_found) nghĩa là không có thông tin trong phạm vi hiện có, không phải chứng nhận an toàn. Fixture port là dữ liệu tổng hợp, không phải adapter OpenCTI. Ngoài fixture, W02 có adapter đọc cùng ảnh chụp F07 với bảng điều khiển và trang xuất (SnapshotLookupPort): ảnh chụp thiếu, hỏng, quá cũ hoặc dòng của IOC được hỏi bị hỏng thì tra cứu trả lỗi nguồn không khả dụng (HTTP 503) chứ không trả "không tìm thấy" (fail-closed). Lệnh make demo-portal dựng API và gateway chỉ nghe 127.0.0.1 trên ảnh chụp này, ký một JWT tạm cho vai demo; từ chối khởi động nếu ảnh chụp thiếu hoặc quá cũ. Cùng lệnh đó nạp ảnh chụp CVE của mục 4.9.2 và tạo kho bản nháp, tài sản, công nghệ và trạng thái CVE trong một SQLite tạm, xóa khi dừng, nên mọi trang của portal đều mở được. Đây vẫn là ảnh chụp do job đồng bộ ghi, chưa phải truy vấn trực tiếp vào kho OpenCTI.
 
@@ -443,7 +443,7 @@ API /api/assets và /api/assets/technologies hỗ trợ GET/POST collection, PUT
 
 CVE là mã định danh lỗ hổng công khai. KEV là danh mục lỗ hổng đã được biết là bị khai thác; EPSS là ước tính xác suất bị khai thác trong thời hạn của mô hình; CVSS biểu diễn mức độ nghiêm trọng kỹ thuật. Portal dùng các chỉ số làm căn cứ ưu tiên kiểm tra, không suy rằng máy của doanh nghiệp bị khai thác.
 
-cves.py dùng FixtureCveReadPort, snapshot Technology và đối chiếu chính xác vendor/product sau casefold. Trường version_assessment=not_performed nói rõ chưa đánh giá phiên bản bị ảnh hưởng. Xếp hạng KEV trước, EPSS giảm dần, CVSS giảm dần, ngày công bố mới trước, cuối cùng mã CVE; giá trị thiếu xếp sau giá trị có dữ liệu. Cursor gắn snapshot/context, nếu nguồn thay đổi trả xung đột thay vì phân trang sai. Ngoài cổng fixture, provider imported đọc ảnh chụp JSON do CLI portal_api.feeds.import_cves tạo từ CISA KEV và NVD API 2.0 (mục 4.9.2); mặc định vẫn là dữ liệu tổng hợp, chế độ imported bật bằng biến môi trường.
+cves.py dùng FixtureCveReadPort, snapshot Technology và đối chiếu chính xác vendor/product sau casefold. Trường version_assessment=not_performed nói rõ chưa đánh giá phiên bản bị ảnh hưởng. Xếp hạng KEV trước, EPSS giảm dần, CVSS giảm dần, ngày công bố mới trước, cuối cùng mã CVE; giá trị thiếu xếp sau giá trị có dữ liệu. Hệ thống chưa thu thập EPSS: chỉ fixture có giá trị này, còn ảnh chụp KEV/NVD thật để trống nên thứ tự thực tế dựa vào KEV, CVSS và ngày công bố. Cursor gắn snapshot/context, nếu nguồn thay đổi trả xung đột thay vì phân trang sai. Ngoài cổng fixture, provider imported đọc ảnh chụp JSON do CLI portal_api.feeds.import_cves tạo từ CISA KEV và NVD API 2.0 (mục 4.9.2); mặc định vẫn là dữ liệu tổng hợp, chế độ imported bật bằng biến môi trường.
 
 cves_status.py lưu trạng thái/note/history theo quan hệ CVE–technology, có version, context dataset và audit; GET chỉ đọc, PUT dùng BEGIN IMMEDIATE. W03-S1 có panel cục bộ với phục hồi GET-only. W03-S2 cves_status_view.py bổ sung GET /api/cves/status-view opt-in, lọc trạng thái trước phân trang, tổng hợp actionable/quá hạn theo ngày UTC, đọc technology/status trong cùng transaction SQLite và projection riêng cho leader. Trang /lo-hong gọi route này qua cùng origin (portal/web/components/cve-http-client.tsx và data/cves-http.ts) với bộ lọc trạng thái, bộ đếm và cursor; lãnh đạo chỉ thấy số tổng hợp [E5]. Phần giao diện S2 được kiểm bằng Vitest trên dữ liệu giả lập; chưa có lần chạy browser harness riêng cho S2.
 

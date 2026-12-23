@@ -38,7 +38,7 @@ def _normal_scenario(scenario: str, *, start_ui: bool = False) -> dict:
         if start_ui:
             page = httpx.get(f"{run.url}/tra-cuu", timeout=3)
             assert page.status_code == 200
-            assert "Bản thử kết nối API" in page.text
+            assert "Kết nối API portal" in page.text
             sample_page = httpx.get(f"{run.url}/tra-cuu/mau", timeout=3)
             assert sample_page.status_code == 200
             assert "Không gọi mạng" in sample_page.text
