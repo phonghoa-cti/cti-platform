@@ -1,0 +1,20 @@
+flowchart TB
+  A["Tiếp nhận<br/>feed hoặc báo cáo"]:::ngoai --> B{{"Đúng kiểu,<br/>chuẩn hóa được?"}}:::nhom
+  B -- "không" --> X["Loại, ghi lý do"]:::tuchoi
+  B -- "có" --> G["Gộp theo loại + giá trị<br/>giữ mọi nguồn và mốc thời gian"]:::nhom
+  G --> L{{"Thuộc allowlist<br/>hoặc tài sản của mình?"}}:::nhom
+  L -- "có" --> L0["Điểm 0, không xuất<br/>vẫn tra cứu được"]:::tuchoi
+  L -- "không" --> S["Chấm điểm: tin cậy, số nguồn,<br/>độ mới, liên quan tài sản"]:::nhom
+  S --> D{{"Đủ điểm, đúng TLP,<br/>đã duyệt nếu từ AI?"}}:::nguoi
+  D -- "chưa" --> S0["Lưu để tra cứu,<br/>chưa phổ biến"]:::tuchoi
+  D -- "đạt" --> P["Phổ biến có điều kiện<br/>blocklist, TAXII, portal"]:::loi
+  P --> H["Suy giảm theo thời gian,<br/>hết hạn hoặc thu hồi"]:::nhom
+  H -- "nguồn thấy lại" --> G
+  H --> K[("Lịch sử<br/>phục vụ điều tra, audit")]:::ngoai
+  L0 --> K
+  S0 --> K
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000
+  classDef tuchoi fill:#fff,stroke:#999,color:#333

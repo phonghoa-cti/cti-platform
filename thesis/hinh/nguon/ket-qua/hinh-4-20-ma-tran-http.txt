@@ -1,0 +1,47 @@
+# DỮ LIỆU GIẢ LẬP (SYNTHETIC) - ma trận HTTP quản lý tài sản W04 qua gateway và API
+$ python -m tools.local_integration.tests.run_w04_matrix    (lược số cổng, số tiến trình)
+{
+  "assertions": 71,
+  "primary": {
+    "active_asset_rows": 1,
+    "asset_rows_total": 2,
+    "audit_rows": 4,
+    "cleanup": {
+      "gateway_port_closed": true,
+      "temp_root_removed": true
+    }
+  },
+  "refresh_recovery": {
+    "asset_rows": 1,
+    "audit_rows": 1,
+    "cleanup": {
+      "gateway_port_closed": true,
+      "temp_root_removed": true
+    },
+    "mutation_requests": 1,
+    "refresh_get_requests": 2,
+    "refresh_statuses": [503, 200]
+  },
+  "roles": {
+    "w04-analyst": 200,
+    "w04-forbidden": 403,
+    "w04-it": 200,
+    "w04-missing-token": 401,
+    "w04-multi-role": 200
+  },
+  "status": "PASS",
+  "unknown_outcome": {
+    "asset_rows": 1,
+    "audit_rows": 1,
+    "mutation_requests": 1,
+    "reconcile_get_requests": 1,
+    "statuses": [503, 200]
+  }
+}
+
+# Kịch bản w04-refresh-503: ghi thành công, tải lại lỗi 503 rồi phục hồi, không ghi lặp
+$ GET, POST, GET, GET /api/assets    (nhật ký của gateway, chỉ có phương thức, đường dẫn, mã)
+{"counter":1,"method":"GET","path":"/api/assets","status":200}
+{"counter":2,"method":"POST","path":"/api/assets","status":201}
+{"counter":3,"method":"GET","path":"/api/assets","status":503}
+{"counter":4,"method":"GET","path":"/api/assets","status":200}

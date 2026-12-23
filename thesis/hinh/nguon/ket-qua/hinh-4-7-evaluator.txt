@@ -1,0 +1,36 @@
+# DỮ LIỆU GIẢ LẬP (SYNTHETIC) - evaluator C1 trên synthetic-smoke
+$ python extractor/eval/run.py --config C1 --dataset extractor/dataset/synthetic-smoke --output
+    c1.json
+$ python extractor/eval/report.py --input c1.json --output bao-cao-c1.md
+
+= Báo cáo đánh giá X01
+
+> **SYNTHETIC SMOKE — không phải chất lượng model hoặc corpus thật.**
+
+## Provenance
+
+| Config | Schema | Documents | Dataset SHA-256 | Input SHA-256 |
+|---|---:|---:|---|---|
+| C1 | 1.0 | 6 | `d42983e6a22eaf84604b8a48e9ce77e74cfa8d3e14ab4a1e8b2644241284e6e5` |
+    `8e4a1e6afbb2029ed521fcc87190e77aa337f4671bf4117fc5ce7d8682029b9f` |
+
+- C1: evaluator/provider/fixture không có trong schema C1.
+## IOC aggregate
+
+| Config | Documents | TP | FP | FN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| C1 | 6 | 7 | 3 | 1 | 0.700000 | 0.875000 | 0.777778 |
+
+C3: grounded model candidates + regex; not model-only.
+## IOC by type
+
+| Config | Type | TP | FP | FN | Precision | Recall | F1 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| C1 | domain | 2 | 2 | 0 | 0.500000 | 1.000000 | 0.666667 |
+| C1 | email | 1 | 1 | 0 | 0.500000 | 1.000000 | 0.666667 |
+| C1 | ipv6 | 0 | 0 | 1 | 0.000000 | 0.000000 | 0.000000 |
+| C1 | md5 | 1 | 0 | 0 | 1.000000 | 1.000000 | 1.000000 |
+| C1 | sha1 | 1 | 0 | 0 | 1.000000 | 1.000000 | 1.000000 |
+| C1 | sha256 | 1 | 0 | 0 | 1.000000 | 1.000000 | 1.000000 |
+| C1 | url | 1 | 0 | 0 | 1.000000 | 1.000000 | 1.000000 |
+(lược mục Result modes và Giới hạn)

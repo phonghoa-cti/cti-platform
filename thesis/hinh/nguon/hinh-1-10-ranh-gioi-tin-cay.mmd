@@ -1,0 +1,17 @@
+flowchart TB
+  A["Báo cáo, trang web<br/>KHÔNG TIN CẬY"]:::ngoai --> B["1. Cổng TLP và parser<br/>nguồn, loại tệp, kích thước"]:::nhom
+  B --> C["2. Model bị giới hạn<br/>không có công cụ, không có khóa"]:::nhom
+  C --> D["3. Validator<br/>schema, bằng chứng, catalog, allowlist"]:::nhom
+  D --> E["4. Hàng đợi, người duyệt"]:::nguoi
+  E --> F["5. Backend quyền tối thiểu<br/>kiểm lại quyền, phiên bản, chính sách"]:::nhom
+  F --> G["Kho tri thức, bản xuất"]:::loi
+  B -- "TLP cấm, tệp hỏng" --> X["Từ chối<br/>và ghi nhật ký an toàn"]:::tuchoi
+  C -- "lỗi, từ chối trả lời" --> X
+  D -- "sai schema, thiếu bằng chứng" --> X
+  E -- "người duyệt bác" --> X
+  F -- "sai quyền, sai phiên bản" --> X
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000
+  classDef tuchoi fill:#fff,stroke:#999,color:#333

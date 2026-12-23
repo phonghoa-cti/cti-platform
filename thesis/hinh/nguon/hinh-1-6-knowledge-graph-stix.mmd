@@ -1,0 +1,17 @@
+flowchart TB
+  R["<b>Report</b> (SDO)<br/>báo cáo giả định"]:::loi
+  I["<b>Indicator</b> (SDO)<br/>pattern: domain-name:value<br/>= 'example.invalid'"]:::nhom
+  M["<b>Malware</b> (SDO)<br/>họ mã độc giả định"]:::nhom
+  A["<b>Attack Pattern</b> (SDO)<br/>kỹ thuật ATT&CK"]:::nhom
+  D["<b>domain-name</b> (SCO)<br/>example.invalid"]:::ngoai
+  R -. "object_refs" .-> I
+  R -. "object_refs" .-> M
+  R -. "object_refs" .-> A
+  R -. "object_refs" .-> D
+  I == "indicates" ==> M
+  M == "uses" ==> A
+  I == "based-on" ==> O["<b>Observed Data</b> (SDO)<br/>đã thấy, số lần, thời điểm"]:::nhom
+  O -. "object_refs" .-> D
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000

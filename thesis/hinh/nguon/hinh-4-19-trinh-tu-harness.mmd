@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  participant R as Runner (harness)
+  participant X as CLI nạp và xuất
+  participant D as SQLite tạm
+  participant P as Uvicorn + API
+  participant G as Gateway 127.0.0.1
+  actor B as Trình duyệt
+  Note over R: Tạo thư mục tạm, khóa RSA, JWT GIẢ LẬP
+  R->>X: Tệp TXT/PDF giả lập
+  X->>D: Nháp pending
+  R->>P: Khởi động API
+  R->>G: Khởi động gateway (và Next.js)
+  B->>G: Mở /duyet, chọn, duyệt
+  Note over G: Bỏ JWT của client
+  G->>P: Gắn JWT giả lập
+  P->>D: Kiểm quyền, ghi audit
+  P->>G: Kết quả
+  G->>B: Đã duyệt cục bộ
+  R->>X: Xuất bản đã duyệt
+  X->>D: Chỉ đọc audit cuối
+  Note over X: Ghi tệp bundle STIX
+  Note over R: Đối chiếu hash, lựa chọn, bundle
+  Note over R: Dừng API, gateway, xóa thư mục tạm

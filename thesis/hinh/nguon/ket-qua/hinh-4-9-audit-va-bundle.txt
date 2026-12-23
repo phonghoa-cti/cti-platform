@@ -1,0 +1,44 @@
+# DỮ LIỆU GIẢ LẬP (SYNTHETIC) - duyệt cục bộ rồi xuất STIX, chưa nhập OpenCTI
+$ POST /api/v1/drafts/1/selection   (chọn mục 1)  -> HTTP 200
+$ POST /api/v1/drafts/1/decision    (approve)     -> HTTP 200
+
+# SQLite, bảng drafts
+{
+  "id": 1,
+  "source_sha256": "e73038e5d68d0aee0757bf72cd8a404b3f55a94ef9d6c519f5e0c3fb1292a655",
+  "review_status": "approved",
+  "review_version": 2,
+  "selection_version": 1,
+  "decided_by_subject": "(đã ẩn)"
+}
+# SQLite, bảng draft_audit
+{
+  "id": 1,
+  "draft_id": 1,
+  "action": "approve",
+  "previous_status": "pending",
+  "new_status": "approved",
+  "previous_version": 1,
+  "new_version": 2,
+  "actor_subject": "(đã ẩn)",
+  "selected_indices_json": "[1]",
+  "selected_sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+}
+
+$ python extractor/draft/stix_export.py export-approved --id 1 ... --output bundle.json
+{
+  "draft_id": 1,
+  "bundle_sha256": "1afc3ef76f182e18494dd53a6af142baa4eec29db659c9e11ede1653c8419d9e",
+  "object_count": 4
+}
+# Provenance ghi trong Report của bundle
+{
+  "draft_id": 1,
+  "approved_audit_id": 1,
+  "source_sha256": "e73038e5d68d0aee0757bf72cd8a404b3f55a94ef9d6c519f5e0c3fb1292a655",
+  "selected_indices": [1],
+  "selected_sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22",
+  "stix_tlp": "TLP:GREEN"
+}
+Loại đối tượng: marking-definition, identity, domain-name, report
+Đối chiếu hash nguồn, hash lựa chọn, ID audit giữa SQLite và bundle: KHỚP

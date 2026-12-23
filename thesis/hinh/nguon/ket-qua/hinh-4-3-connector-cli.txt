@@ -1,0 +1,15 @@
+# DỮ LIỆU GIẢ LẬP (SYNTHETIC) - hai lượt chạy connector MST và VSEC trên fixture
+
+$ python -m connectors.mst.src.main --fixture connectors/mst/tests/fixtures/synthetic.rss
+    --output bundle-mst-demo.json
+INFO RSS: 5 bài, 2 hợp lệ, 3 bị loại (không liên quan/thiếu trường/trùng); 0.01s
+
+$ python -m connectors.vsec.src.main --fixture connectors/vsec/tests/fixtures/synthetic.html
+    --output bundle-vsec-demo.json
+INFO HTML: 6 bài, 2 hợp lệ, 4 bị loại; 0.01s
+
+# Bảng lấy từ hai dòng nhật ký trên và từ tệp STIX vừa tạo
+
+Nguồn      Đọc   Hợp lệ   Bị loại   Report   SCO   CVE
+MST          5        2         3        2     2     1
+VSEC         6        2         4        2     2     1

@@ -1,0 +1,19 @@
+flowchart TB
+  C["Corpus 44 báo cáo thật<br/>22 tiếng Việt, 22 tiếng Anh"]:::nhom --> G["Nhãn gold do nhóm gán<br/>2 người độc lập,<br/>1 người phân xử"]:::chua
+  A["AnnoCTR: 120 báo cáo Anh<br/>có nhãn ATT&CK sẵn"]:::nhom
+  C --> C1["C1: regex, luật"]:::nhom
+  C --> C2["C2: LLM thuần<br/>C3: regex + LLM + bằng chứng<br/>C4: C3 + RAG ATT&CK"]:::chua
+  A --> C1
+  A --> C2
+  G --> S["So khớp với nhãn<br/>IOC: loại + giá trị chuẩn hóa<br/>TTP: đúng mã"]:::nhom
+  C1 --> S
+  C2 --> S
+  S --> KQ["Precision, Recall, F1, tỷ lệ thiếu<br/>bằng chứng, thời gian, token"]:::loi
+  K1["An toàn: chèn lệnh, TLP, quyền<br/>Hiệu năng: tới 100.000 IOC"]:::nhom
+  K3["Người dùng: 3–5 người,<br/>phiếu SUS"]:::chua
+  KQ --> E["Kết luận theo<br/>câu hỏi nghiên cứu"]:::loi
+  K1 --> E
+  K3 --> E
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef chua fill:#fff,stroke:#000,stroke-width:1.5px,stroke-dasharray:6 4,color:#000

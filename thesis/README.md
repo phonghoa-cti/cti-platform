@@ -12,7 +12,7 @@
 | `05-ket-luan.md` | Kết luận và hướng phát triển |
 | `90-tai-lieu-tham-khao.md` | Tài liệu tham khảo bên ngoài, một danh sách IEEE đánh số liên tục |
 | `91-phu-luc.md` | Phụ lục A–E: cài đặt, prompt, bộ dữ liệu, khai báo dùng AI, danh mục tài liệu nội bộ `[E1]`–`[E16]` |
-| `hinh/` | Ảnh chụp màn hình dùng trong quyển; ảnh chạy trên dữ liệu giả lập phải ghi rõ trong chú thích |
+| `hinh/` | Ảnh dùng trong quyển; nguồn sửa được của sơ đồ ở `hinh/nguon/`; ảnh chạy trên dữ liệu giả lập phải ghi rõ trong chú thích |
 | `CAU_HOI_NHOM.md` | Câu hỏi và quyết định chờ nhóm; không đưa vào quyển nộp |
 
 Bản thảo theo chương cũ (`chuong-*.md`) vẫn nằm ngoài git ở thư mục `thesis/` của checkout gốc; nội dung đã được gộp vào các tệp trên, không sửa tiếp ở bản cũ.
@@ -38,72 +38,72 @@ Bản thảo theo chương cũ (`chuong-*.md`) vẫn nằm ngoài git ở thư m
 
 ## Hình đã có
 
-| Tệp | Hình | Ảnh |
-|---|---|---|
-| 04-trien-khai-thuc-nghiem.md | Hình 4.8 | `hinh/duyet-ban-nhap.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.10 | `hinh/tra-cuu-lam-giau-mau.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.10a | `hinh/tra-cuu-that-tim-thay.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.10b | `hinh/tra-cuu-that-khong-thay.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.10c | `hinh/tra-cuu-that-allowlist.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.10d | `hinh/tra-cuu-loi-nguon.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.11a | `hinh/tai-san-dai-ip.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.11b | `hinh/tai-san-cong-nghe.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.12 | `hinh/lo-hong-chi-tiet.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.13 | `hinh/lo-hong-trang-thai.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.14 | `hinh/bang-dieu-khien-mau.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.14a | `hinh/bang-dieu-khien-that.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.14b | `hinh/bang-dieu-khien-that-ma-doc.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.15 | `hinh/xuat-du-lieu.png` |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.18 | `hinh/lo-hong-kev-nvd-that.png` |
+| Tệp | Hình | Ảnh | Nguồn |
+|---|---|---|---|
+| 00-mo-dau.md | Hình 0.1 | `hinh/hinh-0-1-du-lieu-den-quyet-dinh.png` | `nguon/hinh-0-1-du-lieu-den-quyet-dinh.mmd` |
+| 00-mo-dau.md | Hình 0.2 | `hinh/hinh-0-2-kien-truc-logic.png` | `nguon/hinh-0-2-kien-truc-logic.mmd` |
+| 00-mo-dau.md | Hình 0.3 | `hinh/hinh-0-3-thiet-ke-thuc-nghiem.png` | `nguon/hinh-0-3-thiet-ke-thuc-nghiem.mmd` |
+| 01-co-so-ly-thuyet.md | Hình 1.1 | `hinh/hinh-1-1-vong-doi-cti.png` | `nguon/hinh-1-1-vong-doi-cti.svg` |
+| 01-co-so-ly-thuyet.md | Hình 1.2 | `hinh/hinh-1-2-vong-doi-ioc.png` | `nguon/hinh-1-2-vong-doi-ioc.mmd` |
+| 01-co-so-ly-thuyet.md | Hình 1.3 | `hinh/hinh-1-3-pyramid-of-pain.png` | `nguon/hinh-1-3-pyramid-of-pain.svg` |
+| 01-co-so-ly-thuyet.md | Hình 1.4 | `hinh/hinh-1-4-diamond-kill-chain.png` | `nguon/hinh-1-4-diamond-kill-chain.svg` |
+| 01-co-so-ly-thuyet.md | Hình 1.5 | `hinh/hinh-1-5-cau-truc-attack.png` | `nguon/hinh-1-5-cau-truc-attack.mmd` |
+| 01-co-so-ly-thuyet.md | Hình 1.6 | `hinh/hinh-1-6-knowledge-graph-stix.png` | `nguon/hinh-1-6-knowledge-graph-stix.mmd` |
+| 01-co-so-ly-thuyet.md | Hình 1.7 | `hinh/hinh-1-7-stix-va-taxii.png` | `nguon/hinh-1-7-stix-va-taxii.mmd` |
+| 01-co-so-ly-thuyet.md | Hình 1.8 | `hinh/hinh-1-8-cong-chia-se.png` | `nguon/hinh-1-8-cong-chia-se.mmd` |
+| 01-co-so-ly-thuyet.md | Hình 1.9 | `hinh/hinh-1-9-rag-trong-extractor.png` | `nguon/hinh-1-9-rag-trong-extractor.mmd` |
+| 01-co-so-ly-thuyet.md | Hình 1.10 | `hinh/hinh-1-10-ranh-gioi-tin-cay.png` | `nguon/hinh-1-10-ranh-gioi-tin-cay.mmd` |
+| 01-co-so-ly-thuyet.md | Hình 1.11 | `hinh/hinh-1-11-telegram-mcp.png` | `nguon/hinh-1-11-telegram-mcp.mmd` |
+| 02-khao-sat.md | Hình 2.1 | `hinh/hinh-2-1-kien-truc-opencti.png` | `nguon/hinh-2-1-kien-truc-opencti.mmd` |
+| 03-phan-tich-thiet-ke.md | Hình 3.1 | `hinh/hinh-3-1-use-case.png` | `nguon/hinh-3-1-use-case.mmd` |
+| 03-phan-tich-thiet-ke.md | Hình 3.2 | `hinh/hinh-3-2-trinh-tu-duyet.png` | `nguon/hinh-3-2-trinh-tu-duyet.mmd` |
+| 03-phan-tich-thiet-ke.md | Hình 3.3 | `hinh/hinh-3-3-kien-truc-tong-the.png` | `nguon/hinh-3-3-kien-truc-tong-the.mmd` |
+| 03-phan-tich-thiet-ke.md | Hình 3.4 | `hinh/hinh-3-4-trien-khai.png` | `nguon/hinh-3-4-trien-khai.mmd` |
+| 03-phan-tich-thiet-ke.md | Hình 3.5 | `hinh/hinh-3-5-connector-viet-nam.png` | `nguon/hinh-3-5-connector-viet-nam.mmd` |
+| 03-phan-tich-thiet-ke.md | Hình 3.6 | `hinh/hinh-3-6-x01.png` | `nguon/hinh-3-6-x01.mmd` |
+| 03-phan-tich-thiet-ke.md | Hình 3.7 | `hinh/hinh-3-7-dieu-huong-portal.png` | `nguon/hinh-3-7-dieu-huong-portal.svg` |
+| 03-phan-tich-thiet-ke.md | Hình 3.8 | `hinh/hinh-3-8-doi-chieu-cve.png` | `nguon/hinh-3-8-doi-chieu-cve.mmd` |
+| 03-phan-tich-thiet-ke.md | Hình 3.9 | `hinh/hinh-3-9-trang-thai-duyet.png` | `nguon/hinh-3-9-trang-thai-duyet.mmd` |
+| 03-phan-tich-thiet-ke.md | Hình 3.10 | `hinh/hinh-3-10-trinh-tu-tro-ly.png` | `nguon/hinh-3-10-trinh-tu-tro-ly.mmd` |
+| 03-phan-tich-thiet-ke.md | Hình 3.11 | `hinh/hinh-3-11-erd-cuc-bo.png` | `nguon/hinh-3-11-erd-cuc-bo.mmd` |
+| 03-phan-tich-thiet-ke.md | Hình 3.12 | `hinh/hinh-3-12-cac-lop-phong-ve.png` | `nguon/hinh-3-12-cac-lop-phong-ve.mmd` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.1 | `hinh/hinh-4-1-kien-truc-cuc-bo.png` | `nguon/hinh-4-1-kien-truc-cuc-bo.mmd` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.2 | `hinh/hinh-4-2-core-va-tra-cuu.png` | `nguon/ket-qua/hinh-4-2-core-va-tra-cuu.txt` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.3 | `hinh/hinh-4-3-connector-cli.png` | `nguon/ket-qua/hinh-4-3-connector-cli.txt` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.4 | `hinh/hinh-4-4-bundle-stix.png` | `nguon/ket-qua/hinh-4-4-bundle-stix.txt` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.5 | `hinh/hinh-4-5-pipeline-c1-c4.png` | `nguon/hinh-4-5-pipeline-c1-c4.mmd` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.6 | `hinh/hinh-4-6-ban-nhap-json.png` | `nguon/ket-qua/hinh-4-6-ban-nhap-json.txt` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.7 | `hinh/hinh-4-7-evaluator.png` | `nguon/ket-qua/hinh-4-7-evaluator.txt` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.8 | `hinh/duyet-ban-nhap.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.9 | `hinh/hinh-4-9-audit-va-bundle.png` | `nguon/ket-qua/hinh-4-9-audit-va-bundle.txt` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.10 | `hinh/tra-cuu-lam-giau-mau.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.10a | `hinh/tra-cuu-that-tim-thay.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.10b | `hinh/tra-cuu-that-khong-thay.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.10c | `hinh/tra-cuu-that-allowlist.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.10d | `hinh/tra-cuu-loi-nguon.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.11a | `hinh/tai-san-dai-ip.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.11b | `hinh/tai-san-cong-nghe.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.12 | `hinh/lo-hong-chi-tiet.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.13 | `hinh/lo-hong-trang-thai.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.14 | `hinh/bang-dieu-khien-mau.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.14a | `hinh/bang-dieu-khien-that.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.14b | `hinh/bang-dieu-khien-that-ma-doc.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.15 | `hinh/xuat-du-lieu.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.18 | `hinh/lo-hong-kev-nvd-that.png` | chụp màn hình |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.19 | `hinh/hinh-4-19-trinh-tu-harness.png` | `nguon/hinh-4-19-trinh-tu-harness.mmd` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.20 | `hinh/hinh-4-20-ma-tran-http.png` | `nguon/ket-qua/hinh-4-20-ma-tran-http.txt` |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.21 | `hinh/hinh-4-21-pytest-vitest.png` | `nguon/ket-qua/hinh-4-21-pytest-vitest.txt` |
 
-Ảnh giao diện chụp lại ngày 23/12/2026. Hình 4.10a–c, 4.14a–b và 4.18 dùng dữ liệu thật, các hình còn lại dùng dữ liệu giả lập; chú thích trong quyển đã ghi rõ.
+Sơ đồ và ảnh kết quả chạy dựng lại từ `hinh/nguon/`; cách sửa và lệnh dựng ở [hinh/nguon/README.md](hinh/nguon/README.md).
+
+Ảnh giao diện chụp lại ngày 23/12/2026. Hình 4.10a–c, 4.14a–b và 4.18 dùng dữ liệu thật, các ảnh giao diện còn lại dùng dữ liệu giả lập; chú thích trong quyển đã ghi rõ.
 
 ## Hình còn thiếu
 
-Các hình dưới đây mới là mô tả, chưa vẽ hoặc chụp. Danh sách sinh từ các marker `[HÌNH:]`:
+| Tệp | Hình | Nội dung cần có | Vì sao chưa có |
+|---|---|---|---|
+| 04-trien-khai-thuc-nghiem.md | Hình 4.16 | Bot Telegram trả lời /ioc và /dexuat chan với dữ liệu fixture, có nút Duyệt/Từ chối | cần bot Telegram thật |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.17 | Giao diện OpenCTI trên lab với danh sách Attack-Pattern sau khi nạp MITRE ATT&CK và số Vulnerability từ KEV | cần đăng nhập OpenCTI trên lab |
+| 04-trien-khai-thuc-nghiem.md | Hình 4.22 | Biểu đồ cột F1 theo cấu hình C1–C4, tách IOC và TTP | chờ kết quả LLM |
 
-| Tệp | Hình | Nội dung cần có |
-|---|---|---|
-| 00-mo-dau.md | Hình 0.1 | Từ dữ liệu mối đe dọa rời rạc đến CTI có ngữ cảnh và quyết định có người kiểm soát |
-| 00-mo-dau.md | Hình 0.2 | Kiến trúc logic đề xuất của Phong Hỏa |
-| 00-mo-dau.md | Hình 0.3 | Thiết kế thực nghiệm dự kiến: corpus và gold label → bốn cấu hình trích xuất → đối chiếu kết quả |
-| 01-co-so-ly-thuyet.md | Hình 1.1 | Vòng đời CTI sáu giai đoạn: định hướng → thu thập → xử lý → phân tích → phổ biến → phản hồi → định hướng |
-| 01-co-so-ly-thuyet.md | Hình 1.2 | Vòng đời IOC dự kiến: đầu vào, kiểm tra kiểu và chuẩn hóa, gộp nguồn, chấm điểm và duyệt, phổ biến có điều kiện, decay/thu hồi |
-| 01-co-so-ly-thuyet.md | Hình 1.3 | Kim tự tháp Pyramid of Pain do nhóm vẽ lại: Hash values → IP addresses → Domain names → Network/host artifacts → Tools → TTPs |
-| 01-co-so-ly-thuyet.md | Hình 1.4 | Diamond Model với bốn đỉnh và quan hệ ở mức khái niệm |
-| 01-co-so-ly-thuyet.md | Hình 1.5 | Sơ đồ cấu trúc ATT&CK: tactic liên kết technique và sub-technique, có quan hệ với group/software/campaign và ví dụ hành vi |
-| 01-co-so-ly-thuyet.md | Hình 1.6 | Minh họa knowledge graph STIX gồm Report tham chiếu các đối tượng, Malware liên hệ Attack Pattern, Indicator liên hệ đối tượng phù hợp và SCO biểu diễn domain |
-| 01-co-so-ly-thuyet.md | Hình 1.7 | Phân biệt STIX (mô hình nội dung) với TAXII (cơ chế trao đổi): client được xác thực → discovery/API Root → Collection → đối tượng CTI được phép |
-| 01-co-so-ly-thuyet.md | Hình 1.8 | Cổng kiểm soát chia sẻ: dữ liệu và marking + danh tính/vai trò + phạm vi nhận + trạng thái duyệt → bộ kiểm chính sách backend → cho phép có audit hoặc từ chối |
-| 01-co-so-ly-thuyet.md | Hình 1.9 | RAG trong extractor: báo cáo và query → catalog ATT&CK ghim phiên bản → context tham chiếu |
-| 01-co-so-ly-thuyet.md | Hình 1.10 | Ranh giới tin cậy của extractor và agent: báo cáo không tin cậy → cổng TLP/parser → model bị giới hạn → validator → hàng đợi người duyệt → backend có quyền tối thiểu → kho/bản xuất |
-| 01-co-so-ly-thuyet.md | Hình 1.11 | Người dùng Telegram → Hermes/host → MCP client → MCP server công cụ hẹp → API Phong Hỏa/OpenCTI theo quyền đọc |
-| 02-khao-sat.md | Hình 2.1 | Kiến trúc khái niệm OpenCTI gồm platform/API, worker, connector và các dịch vụ dữ liệu phụ trợ |
-| 03-phan-tich-thiet-ke.md | Hình 3.1 | Sơ đồ use case tổng quát |
-| 03-phan-tich-thiet-ke.md | Hình 3.2 | Sơ đồ trình tự UC07–UC08, từ tiếp nhận văn bản tới quyết định của analyst |
-| 03-phan-tich-thiet-ke.md | Hình 3.3 | Kiến trúc tổng thể đề xuất Phong Hỏa. Tô rõ OpenCTI là lõi tích hợp và bốn thành phần nhóm tự phát triển |
-| 03-phan-tich-thiet-ke.md | Hình 3.4 | Sơ đồ deployment dự kiến, phân biệt cổng Internet có xác thực (chưa triển khai), mạng dịch vụ nội bộ, máy lab Ubuntu và máy phát triển/kiểm thử riêng. |
-| 03-phan-tich-thiet-ke.md | Hình 3.5 | Pipeline connector Việt Nam |
-| 03-phan-tich-thiet-ke.md | Hình 3.6 | Sơ đồ X01 |
-| 03-phan-tich-thiet-ke.md | Hình 3.7 | Cây điều hướng portal và mẫu bố cục W02/W05 theo DESIGN.md. Gợi ý Mermaid: flowchart TD |
-| 03-phan-tich-thiet-ke.md | Hình 3.8 | Sơ đồ đối chiếu CVE–công nghệ, phân biệt dữ liệu tham chiếu với trạng thái khai báo. Gợi ý Mermaid: flowchart LR |
-| 03-phan-tich-thiet-ke.md | Hình 3.9 | Sơ đồ trạng thái review bản nháp |
-| 03-phan-tich-thiet-ke.md | Hình 3.10 | Sơ đồ trình tự Hermes tra cứu và đề xuất |
-| 03-phan-tich-thiet-ke.md | Hình 3.11 | ERD logic cho nghiệp vụ cục bộ |
-| 03-phan-tich-thiet-ke.md | Hình 3.12 | Các lớp phòng vệ |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.1 | Sơ đồ kiến trúc hiện thực cục bộ, từ TXT/PDF hoặc fixture đến core/extractor, SQLite, FastAPI, gateway và portal |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.2 | Kết quả kiểm thử core và ví dụ tra cứu fixture có thẻ giải thích điểm/allowlist |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.3 | Hai lượt CLI chạy fixture MST/VSEC và bảng số bài hợp lệ/bị loại |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.4 | Trích JSON STIX với Report, SCO, Vulnerability, marking, link nguồn và kết quả validator |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.5 | Pipeline X01 C1–C4 |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.6 | JSON draft mẫu có source SHA-256, evidence/span, mục keep=true, mục bị allowlist hoặc thiếu bằng chứng và injection_warning |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.7 | Ví dụ báo cáo evaluator synthetic-smoke, bảng TP/FP/FN và metric có nhãn dữ liệu giả lập |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.9 | Đối chiếu bản ghi draft/audit (ẩn định danh nhạy cảm) và bundle STIX final selection, checksum, số object |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.16 | Bot Telegram trả lời /ioc và /dexuat chan với dữ liệu fixture, có nút Duyệt/Từ chối |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.17 | Giao diện OpenCTI trên lab với danh sách Attack-Pattern sau khi nạp MITRE ATT&CK và số Vulnerability từ KEV |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.19 | Sơ đồ sequence cục bộ: extractor/ingest CLI → SQLite → Uvicorn → gateway → browser → audit → STIX file, chỉ rõ JWT giả lập và bước cleanup. |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.20 | Kết quả một ma trận HTTP/browser có trạng thái PASS và trace lỗi/phục hồi, ẩn bí mật, chỉ dùng fixture. |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.21 | Log pytest/Vitest của lần chạy ngày 23/12/2026 trên nhánh chính, phân biệt passed/skipped |
-| 04-trien-khai-thuc-nghiem.md | Hình 4.22 | Biểu đồ cột F1 theo cấu hình C1–C4, tách IOC và TTP |
-
-Tổng cộng 41 hình còn thiếu.
+Tổng cộng 3 hình còn thiếu.

@@ -45,7 +45,9 @@ Hồ sơ portal yêu cầu Node.js từ 22.12 trở lên. Lần chạy lại b�
 
 *Bảng 4.2 — Phân bố trách nhiệm trong mã nguồn.*
 
-[HÌNH: Hình 4.1 — Sơ đồ kiến trúc hiện thực cục bộ, từ TXT/PDF hoặc fixture đến core/extractor, SQLite, FastAPI, gateway và portal; tách nhánh connector → tệp STIX; nhánh MCP/bot Telegram đọc fixture; OpenCTI trên lab đặt ngoài khung bằng nét đứt với nhãn CHƯA KẾT NỐI PORTAL. Ghi rõ phạm vi giả lập.]
+![Hình 4.1 — Kiến trúc hiện thực cục bộ](hinh/hinh-4-1-kien-truc-cuc-bo.png)
+
+*Hình 4.1 — Kiến trúc hiện thực cục bộ. Dữ liệu vào là fixture và báo cáo giả lập, trừ khi bật chế độ live. OpenCTI trên lab vẽ nét đứt vì portal chưa truy vấn trực tiếp, chỉ đọc tệp ảnh chụp do job đồng bộ ghi.*
 
 Sự tách biệt giữa giao diện và adapter có ý nghĩa: khi chưa có nguồn CTI thật, nhóm vẫn có thể kiểm giao diện và lỗi API bằng cùng hợp đồng dữ liệu. Không chuyển ngầm sang mẫu khi nguồn API không khả dụng, vì như vậy người dùng dễ nhầm dữ liệu minh họa với tình hình thực tế.
 
@@ -91,9 +93,11 @@ value = min(100.0, 100 * inp.reliability * confirm * fresh * asset)
 
 Kết quả trả score, parts và reason để nhân viên IT biết vì sao cần ưu tiên một dấu hiệu. Hàm penalize_false_positive giảm độ tin cậy mỗi lần được báo nhầm 0,02, với sàn 0,1; hàm mới có test đơn vị, chưa luồng nào trong hệ thống gọi tới, và chưa có vòng phản hồi thực tế hoặc tác vụ scorer định kỳ (mục 4.12). Điểm cao không phải xác suất doanh nghiệp bị tấn công và không kích hoạt chặn tự động.
 
-Kiểm thử core/tests bao gồm chuẩn hóa, trích xuất, allowlist, điểm, gộp liên nguồn, làm giàu và preflight cấu hình demo; trên nhánh chính có 132 ca, cùng đạt trong lần chạy toàn bộ ngày 19/12/2026 (mục 4.10.3).
+Kiểm thử core/tests bao gồm chuẩn hóa, trích xuất, allowlist, điểm, gộp liên nguồn, làm giàu và preflight cấu hình demo; trên nhánh chính có 187 ca, cùng đạt trong lần chạy ngày 23/12/2026 (Hình 4.2).
 
-[HÌNH: Hình 4.2 — Kết quả kiểm thử core và ví dụ tra cứu fixture có thẻ giải thích điểm/allowlist; ghi dữ liệu giả lập, không dùng tên miền thật như cảnh báo.]
+![Hình 4.2 — Kết quả kiểm thử core và hai lượt tra cứu qua API cục bộ, một IOC có điểm kèm lý do và một IOC thuộc allowlist](hinh/hinh-4-2-core-va-tra-cuu.png)
+
+*Hình 4.2 — Kết quả kiểm thử core và hai lượt tra cứu qua API cục bộ, một IOC có điểm kèm lý do và một IOC thuộc allowlist. Đầu ra thật của lệnh chạy ngày 23/12/2026 trên dữ liệu giả lập.*
 
 ### 4.2.3. Làm giàu IOC (F03)
 
@@ -175,8 +179,13 @@ objects.update((o["id"], o) for o in related)
 
 Các test connector kiểm parser, dữ liệu biên, URL/ngày sai, mock fetch, cấu trúc/ID bundle và trường hợp CLI. Nhánh chính có 14 ca test cho MST và 12 ca cho VSEC, cùng đạt trong lần chạy toàn bộ ngày 19/12/2026 (mục 4.10.3).
 
-[HÌNH: Hình 4.3 — Hai lượt CLI chạy fixture MST/VSEC và bảng số bài hợp lệ/bị loại; chụp sau khi tái chạy, ghi rõ SYNTHETIC.]
-[HÌNH: Hình 4.4 — Trích JSON STIX với Report, SCO, Vulnerability, marking, link nguồn và kết quả validator; không chụp secret.]
+![Hình 4.3 — Hai lượt chạy connector MST và VSEC trên fixture tổng hợp](hinh/hinh-4-3-connector-cli.png)
+
+*Hình 4.3 — Hai lượt chạy connector MST và VSEC trên fixture tổng hợp (SYNTHETIC), kèm số bài hợp lệ và bị loại; chạy ngày 23/12/2026.*
+
+![Hình 4.4 — Trích bundle STIX của connector MST tạo từ fixture tổng hợp và kết quả stix2_validator](hinh/hinh-4-4-bundle-stix.png)
+
+*Hình 4.4 — Trích bundle STIX của connector MST tạo từ fixture tổng hợp và kết quả stix2_validator. Các trường không liên quan đã lược; chạy ngày 23/12/2026.*
 
 ### 4.3.4. Bộ lập lịch, feed IOC quốc tế và gộp liên nguồn (F01/F02)
 
@@ -290,8 +299,13 @@ score = len(overlap) / len(query_tokens)
 
 RAG (Retrieval-Augmented Generation — bổ sung tri thức truy hồi trước sinh câu trả lời) ở C4 mới chứng minh đường truyền context riêng với provider giả lập. ttp_audit.py đối chiếu source hash, quote/span và mã trong catalog; kỹ thuật vẫn semantic_status=unverified, không đủ điều kiện draft vận hành. Không coi mã ATT&CK hợp lệ là bằng chứng kỹ thuật đã thực sự xảy ra. Không đưa TTP/malware/actor chưa kiểm vào pipeline approve IOC.
 
-[HÌNH: Hình 4.5 — Pipeline X01 C1–C4; phân biệt nhánh provider giả lập, bộ kiểm bằng chứng, ATT&CK pin và các đầu ra chỉ dùng đánh giá.]
-[HÌNH: Hình 4.6 — JSON draft mẫu có source SHA-256, evidence/span, mục keep=true, mục bị allowlist hoặc thiếu bằng chứng và injection_warning; chỉ dùng báo cáo giả lập.]
+![Hình 4.5 — Pipeline X01 C1–C4](hinh/hinh-4-5-pipeline-c1-c4.png)
+
+*Hình 4.5 — Pipeline X01 C1–C4. Nhánh LLM cục bộ vẽ nét đứt vì chưa chạy; kiểm thử dùng provider phát lại JSON giả lập.*
+
+![Hình 4.6 — Bản nháp JSON tạo từ báo cáo giả lập](hinh/hinh-4-6-ban-nhap-json.png)
+
+*Hình 4.6 — Bản nháp JSON tạo từ báo cáo giả lập: SHA-256 nguồn, bằng chứng và vị trí, mục được giữ, mục bị allowlist loại và cảnh báo chèn lệnh. Mục thiếu bằng chứng ở phần dưới do gọi riêng hàm kiểm; chạy ngày 23/12/2026.*
 
 ### 4.4.4. Evaluator và chuẩn bị bộ dữ liệu
 
@@ -310,7 +324,9 @@ Trên nền evaluator này, bộ máy đánh giá chương 4 (extractor/eval/cha
 
 Lần chạy kiểm bộ máy trên synthetic-smoke (6 văn bản tổng hợp) cho C1 IOC Precision 0,700, Recall 0,875, F1 micro 0,778 (TP 7, FP 3, FN 1), khớp với evaluator cũ; đây là số GIẢ LẬP, chỉ chứng minh bộ máy tính đúng, không phải kết quả đánh giá (artifact extractor/eval/results/2026-12-19-synthetic-smoke/summary.md). Các số chạy trên dữ liệu thật được trình bày tại mục 4.11.
 
-[HÌNH: Hình 4.7 — Ví dụ báo cáo evaluator synthetic-smoke, bảng TP/FP/FN và metric có nhãn dữ liệu giả lập; chụp từ artifact tái lập.]
+![Hình 4.7 — Báo cáo evaluator của C1 trên synthetic-smoke, dữ liệu giả lập, không phải chất lượng trên báo cáo thật](hinh/hinh-4-7-evaluator.png)
+
+*Hình 4.7 — Báo cáo evaluator của C1 trên synthetic-smoke, dữ liệu giả lập, không phải chất lượng trên báo cáo thật; chạy ngày 23/12/2026.*
 
 ## 4.5. Kho bản nháp và xuất STIX có kiểm soát (W05/X01)
 
@@ -346,7 +362,9 @@ Bundle deterministic, xuất tệp mới bằng cơ chế no-clobber từ temp/h
 ![Hình 4.8 — Màn /duyet với hàng đợi bản nháp, văn bản nguồn, mục trích xuất khớp nguồn và các thao tác Lưu lựa chọn, Duyệt, Từ chối](hinh/duyet-ban-nhap.png)
 
 *Hình 4.8 — Màn duyệt bản nháp với analyst giả lập và bốn bản nháp tổng hợp (kịch bản analyst-self của harness cục bộ); bản nháp này không có mục bị loại.*
-[HÌNH: Hình 4.9 — Đối chiếu bản ghi draft/audit (ẩn định danh nhạy cảm) và bundle STIX final selection, checksum, số object; ghi approved cục bộ.]
+![Hình 4.9 — Đối chiếu bản ghi draft, audit và bundle STIX sau khi duyệt cục bộ](hinh/hinh-4-9-audit-va-bundle.png)
+
+*Hình 4.9 — Đối chiếu bản ghi draft, audit và bundle STIX sau khi duyệt cục bộ: lựa chọn cuối, SHA-256 và số object. Dữ liệu giả lập, chưa nhập OpenCTI; chạy ngày 23/12/2026.*
 
 [CHỜ NHÓM: kiểm quyền tài khoản thật, nhập bundle đã duyệt qua ImportFileStix ở chế độ draft mặc định của OpenCTI 7.261124.0, kiểm work ID, object refs, TLP và nhập lặp.]
 
@@ -606,8 +624,13 @@ Hai lát cắt minh họa:
 
 Harness còn có ma trận W02, W04 domain/CIDR, Technology, W03 CVE, W03 status. Kịch bản vai trò sai, thiếu token, input sai, xung đột, dữ liệu hỏng, lỗi nguồn và phục hồi được kiểm ở cấp phù hợp. Không suy ra mọi kịch bản đã chạy browser thật hoặc cùng phiên bản; kiểm từng biên bản.
 
-[HÌNH: Hình 4.19 — Sơ đồ sequence cục bộ: extractor/ingest CLI → SQLite → Uvicorn → gateway → browser → audit → STIX file, chỉ rõ JWT giả lập và bước cleanup.]
-[HÌNH: Hình 4.20 — Kết quả một ma trận HTTP/browser có trạng thái PASS và trace lỗi/phục hồi, ẩn bí mật, chỉ dùng fixture.]
+![Hình 4.19 — Trình tự tích hợp cục bộ của harness](hinh/hinh-4-19-trinh-tu-harness.png)
+
+*Hình 4.19 — Trình tự tích hợp cục bộ của harness. JWT và khóa đều là giả lập, thư mục tạm bị xóa sau mỗi lượt chạy.*
+
+![Hình 4.20 — Ma trận HTTP của màn tài sản W04 đạt PASS với 71 phép kiểm, và nhật ký kịch bản lỗi 503 rồi phục hồi không ghi lặp](hinh/hinh-4-20-ma-tran-http.png)
+
+*Hình 4.20 — Ma trận HTTP của màn tài sản W04 đạt PASS với 71 phép kiểm, và nhật ký kịch bản lỗi 503 rồi phục hồi không ghi lặp. Dữ liệu giả lập; chạy ngày 23/12/2026.*
 
 ### 4.10.2. Phương pháp kiểm thử
 
@@ -649,7 +672,9 @@ Mọi cổng trong bảng được chạy trên cùng một mốc mã; bảng gh
 
 Các số đo hiệu năng, tài nguyên, độ ổn định và chất lượng trích xuất được trình bày tại mục 4.11. Báo cáo ngày 12/11/2026 ghi bằng chứng giao diện chủ yếu ở độ phân giải 1280×720, viewport 360/1440 chưa kiểm đầy đủ [E16]; cần tái xác nhận ở bản tích hợp cuối. Kết quả kiểm thử chức năng lớn không đồng nghĩa MVP hoàn thành.
 
-[HÌNH: Hình 4.21 — Log pytest/Vitest của lần chạy ngày 23/12/2026 trên nhánh chính, phân biệt passed/skipped; dữ liệu tổng hợp.]
+![Hình 4.21 — Kết quả pytest và Vitest chạy lại ngày 23/12/2026 trên máy phát triển, đã lược dòng tiến độ](hinh/hinh-4-21-pytest-vitest.png)
+
+*Hình 4.21 — Kết quả pytest và Vitest chạy lại ngày 23/12/2026 trên máy phát triển, đã lược dòng tiến độ. Các ca kiểm dùng fixture và dữ liệu tổng hợp.*
 
 ## 4.11. Thực nghiệm và đánh giá
 

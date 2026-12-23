@@ -1,0 +1,43 @@
+flowchart TB
+  F["Feed IOC quốc tế"]:::ngoai
+  K["ATT&CK, CISA KEV"]:::ngoai
+  VN["Tin cảnh báo<br/>tiếng Việt"]:::ngoai
+  R["Báo cáo TXT/PDF"]:::ngoai
+  subgraph PH["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;Phong Hỏa"]
+    C["Bộ lập lịch,<br/>connector feed"]:::nhom
+    V["<b>1. Connector<br/>Việt Nam</b>"]:::nhom
+    X["<b>2. AI extractor</b>"]:::nhom
+    O[("OpenCTI<br/>lõi STIX 2.1")]:::loi
+    subgraph P["4. Portal SME"]
+      DB[("SQLite<br/>nghiệp vụ")]:::nhom
+      Q{{"W05<br/>người duyệt"}}:::nguoi
+      API["FastAPI: quyền, TLP,<br/>điểm, làm giàu"]:::nhom
+      W["Next.js"]:::nhom
+      E{{"Cổng xuất: TLP, allowlist,<br/>ngưỡng điểm, nhật ký"}}:::nhom
+    end
+    subgraph H["3. Trợ lý&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;"]
+      M["Máy chủ MCP<br/>chỉ đọc"]:::nhom
+      B["Bot Telegram"]:::nhom
+    end
+  end
+  F --> C --> O
+  K -- "connector có sẵn" --> O
+  VN --> V
+  V -.-> X
+  V -.-> O
+  R --> X --> DB
+  DB <--> Q
+  Q -. "nhập tệp STIX đã duyệt" .-> O
+  O -- "ảnh chụp IOC" --> API
+  API <--> DB
+  API <--> W
+  API --> E
+  API -.-> M
+  M <--> B
+  W <-. "Cloudflare Access" .-> U["Người dùng"]:::nguoi
+  B <-. "Telegram" .-> U
+  E --> Z["Firewall, IDS, SIEM"]:::ngoai
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000

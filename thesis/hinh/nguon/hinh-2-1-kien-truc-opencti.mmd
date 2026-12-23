@@ -1,0 +1,27 @@
+flowchart TB
+  subgraph PN["Phong Hỏa: nhóm phát triển"]
+    F["Bộ lập lịch<br/>và connector feed"]:::nhom
+    V["Connector tin<br/>tiếng Việt"]:::nhom
+    X["AI extractor +<br/>hàng đợi duyệt"]:::nhom
+  end
+  subgraph OC["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;OpenCTI: tái sử dụng, không sửa mã"]
+    C["Connector có sẵn<br/>MITRE ATT&CK, CISA KEV"]:::loi
+    A["Platform<br/>giao diện + API GraphQL"]:::loi
+    Q["RabbitMQ<br/>hàng đợi"]:::loi
+    W["Worker<br/>ghi dữ liệu"]:::loi
+    E["Elasticsearch<br/>dữ liệu và tìm kiếm"]:::loi
+    R["Redis<br/>sự kiện, cache"]:::loi
+    S["Kho đối tượng S3<br/>tệp"]:::loi
+    C --> Q
+    A --> Q --> W --> A
+    A --> E
+    A --> R
+    A --> S
+  end
+  F -- "bundle STIX" --> A
+  V -.-> A
+  X -.-> A
+  A -- "job đồng bộ<br/>ghi ảnh chụp" --> P["Portal SME"]:::nhom
+  A -.-> M["Máy chủ MCP"]:::nhom
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000

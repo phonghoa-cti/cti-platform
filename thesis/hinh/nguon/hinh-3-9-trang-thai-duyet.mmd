@@ -1,0 +1,14 @@
+flowchart TB
+  A((" ")) --> P(["<b>pending</b><br/>chờ duyệt"]):::nhom
+  P -- "lưu lựa chọn IOC,<br/>tăng phiên bản" --> P
+  P -- "duyệt: khác người tạo,<br/>đúng phiên bản, lựa chọn không rỗng" --> D(["<b>approved</b><br/>duyệt cục bộ, kết thúc"]):::loi
+  P -- "từ chối kèm lý do,<br/>đúng phiên bản" --> R(["<b>rejected</b><br/>kết thúc"]):::loi
+  subgraph X["Trạng thái của tệp&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;"]
+    E(["Đã xuất tệp STIX ngoại tuyến<br/>xuất lại mà khác nội dung thì từ chối"]):::nhom
+    O(["Đã nhập OpenCTI"]):::chua
+    E -. "dự kiến" .-> O
+  end
+  D -- "CLI xuất theo audit cuối" --> E
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef chua fill:#fff,stroke:#000,stroke-width:1.5px,stroke-dasharray:6 4,color:#000

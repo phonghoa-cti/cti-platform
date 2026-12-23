@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="16" fill="#000" viewBox="0 0 740 524" width="740" height="524">
+<defs><marker id="mt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<rect width="740" height="524" fill="#fff"/>
+<rect x="255" y="20" width="230" height="84" fill="#eeeeee" stroke="#000" stroke-width="1.5"/>
+<text x="370" y="44" text-anchor="middle" font-weight="700">1. Định hướng</text>
+<text x="370" y="68" text-anchor="middle">Hồ sơ SME, tài sản,</text>
+<text x="370" y="89" text-anchor="middle">câu hỏi cần trả lời</text>
+<rect x="490" y="140" width="230" height="84" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="605" y="164" text-anchor="middle" font-weight="700">2. Thu thập</text>
+<text x="605" y="188" text-anchor="middle">Connector feed,</text>
+<text x="605" y="209" text-anchor="middle">connector tin tiếng Việt</text>
+<rect x="490" y="300" width="230" height="84" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="605" y="324" text-anchor="middle" font-weight="700">3. Xử lý</text>
+<text x="605" y="348" text-anchor="middle">Chuẩn hóa IOC, nạp báo cáo,</text>
+<text x="605" y="369" text-anchor="middle">AI extractor, kiểm STIX</text>
+<rect x="255" y="420" width="230" height="84" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="370" y="444" text-anchor="middle" font-weight="700">4. Phân tích</text>
+<text x="370" y="468" text-anchor="middle">Làm giàu, chấm điểm, duyệt,</text>
+<text x="370" y="489" text-anchor="middle">đối chiếu tài sản</text>
+<rect x="20" y="300" width="230" height="84" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="135" y="324" text-anchor="middle" font-weight="700">5. Phổ biến</text>
+<text x="135" y="348" text-anchor="middle">Portal, bản tin, TXT/CSV,</text>
+<text x="135" y="369" text-anchor="middle">Suricata, Sigma, TAXII</text>
+<rect x="20" y="140" width="230" height="84" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="135" y="164" text-anchor="middle" font-weight="700">6. Phản hồi</text>
+<text x="135" y="188" text-anchor="middle">Lịch sử duyệt, ghi chú CVE,</text>
+<text x="135" y="209" text-anchor="middle">báo nhầm, rà chính sách</text>
+<path d="M485 62H605V138" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<path d="M605 224V298" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<path d="M605 384V462H487" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<path d="M255 462H135V386" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<path d="M135 300V226" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<path d="M135 140V62H253" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<text x="370" y="255" text-anchor="middle" font-weight="700" font-size="18">Vòng đời CTI</text>
+<text x="370" y="280" text-anchor="middle">lặp liên tục</text>
+</svg>

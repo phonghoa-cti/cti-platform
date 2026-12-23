@@ -1,0 +1,20 @@
+flowchart LR
+  DR["<b>drafts</b><br/>PK id<br/>payload_json (bất biến)<br/>source_sha256<br/>created_by_subject<br/>review_status, review_version<br/>selection_version<br/>decided_by_subject"]:::loi
+  DS["<b>draft_selection_audit</b><br/>PK id, FK draft_id<br/>selection_version<br/>selected_sha256"]:::nhom
+  DA["<b>draft_audit</b><br/>PK id, FK draft_id (duy nhất)<br/>action, actor_subject<br/>selected_sha256"]:::nhom
+  DP["<b>draft_ingest_provenance</b><br/>PK, FK draft_id<br/>envelope_sha256 (duy nhất)<br/>raw_sha256<br/>canonical_text_sha256"]:::nhom
+  T["<b>technology_assets</b><br/>PK id<br/>vendor_key, product_key<br/>software_version<br/>record_version"]:::loi
+  TA["<b>technology_asset_audit</b><br/>PK id, technology_id<br/>action<br/>before_json, after_json"]:::nhom
+  CS["<b>cve_status_records</b><br/>PK technology_id, cve_id,<br/>vendor_key, product_key<br/>status, status_version"]:::nhom
+  CA["<b>cve_status_audit</b><br/>PK id<br/>cùng khóa ghép<br/>event"]:::nhom
+  AS["<b>assets</b><br/>PK id<br/>type: domain, ip_range<br/>canonical_value, version"]:::loi
+  AA["<b>asset_audit</b><br/>PK id, asset_id<br/>action, actor_subject"]:::nhom
+  DR -- "1 : n" --> DS
+  DR -- "1 : 0..1" --> DA
+  DR -- "1 : 0..1" --> DP
+  T -. "1 : n" .-> TA
+  T -. "1 : n" .-> CS
+  CS -. "1 : n" .-> CA
+  AS -. "1 : n" .-> AA
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000

@@ -1,0 +1,18 @@
+flowchart TB
+  C["TAXII client<br/>SIEM, TIP khác"]:::ngoai
+  subgraph T["TAXII 2.1: HTTPS&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;"]
+    A{{"Xác thực<br/>và kiểm quyền"}}:::nhom
+    D["Discovery<br/>/taxii2/"]:::nhom
+    R["API Root"]:::nhom
+    L["Collection"]:::nhom
+    A -- "được phép" --> D --> R --> L
+  end
+  S["<b>STIX 2.1: nội dung trao đổi</b><br/>Report, Indicator, Malware,<br/>marking TLP"]:::loi
+  C -- "GET" --> A
+  A -- "không" --> N["401 hoặc 403"]:::tuchoi
+  L -- "objects: chỉ đối tượng<br/>được phép" --> S
+  S -- "envelope JSON" --> C
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef tuchoi fill:#fff,stroke:#999,color:#333

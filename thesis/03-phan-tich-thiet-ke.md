@@ -110,40 +110,9 @@ Tác nhân gồm người dùng theo vai trò và dịch vụ với quyền gi�
 
 *Bảng 3.4 — Tác nhân và vai trò trong hệ thống.*
 
-[HÌNH: Hình 3.1 — Sơ đồ use case tổng quát; tác nhân nằm ngoài khung Phong Hỏa. Biểu diễn riêng luồng đọc, đề xuất và duyệt. Sơ đồ Mermaid sau là gợi ý vẽ, không phải UML đã hoàn thiện.]
+![Hình 3.1 — Sơ đồ use case tổng quát](hinh/hinh-3-1-use-case.png)
 
-~~~mermaid
-flowchart LR
-  L[Lãnh đạo]
-  I[Nhân viên IT]
-  A[Analyst]
-  D[Admin]
-  B[Hermes]
-  N[Nguồn tin]
-  K[Consumer phòng thủ]
-  subgraph PH[Phong Hỏa]
-    U1([Xem tổng quan])
-    U2([Tra cứu IOC])
-    U3([Quản lý tài sản])
-    U4([Xem và theo dõi CVE])
-    U5([Tiếp nhận báo cáo / tạo nháp])
-    U6([Đề xuất hành động])
-    U7([Duyệt hoặc từ chối])
-    U8([Phổ biến dữ liệu được duyệt])
-    U9([Quản trị và audit])
-    U10([Thu nhận và chuẩn hóa])
-  end
-  L --> U1 & U4
-  I --> U2 & U3 & U4 & U6
-  A --> U2 & U5 & U7 & U6
-  D --> U9 & U7
-  B --> U1 & U2 & U5 & U6
-  N --> U10
-  U5 -. cần người duyệt .-> U7
-  U6 -. cần người duyệt .-> U7
-  U7 -. kiểm chính sách .-> U8
-  K --> U8
-~~~
+*Hình 3.1 — Sơ đồ use case tổng quát; tác nhân nằm ngoài khung Phong Hỏa. Khối viền đậm là bước duyệt mà nháp và đề xuất phải đi qua. Hàng chờ đề xuất hiện chỉ có trong bot, chưa có trên portal.*
 
 ### 3.3.2. Danh mục ca sử dụng
 
@@ -188,29 +157,9 @@ Ngoại lệ: không khớp trả danh sách rỗng có nguồn/thời điểm; 
 
 Ngoại lệ: hạn chế TLP, parser lỗi, evidence sai, lựa chọn rỗng, xung đột phiên bản hoặc thiếu quyền thì xử lý theo chính sách và không xuất trái phép.
 
-[HÌNH: Hình 3.2 — Sơ đồ trình tự UC07–UC08, từ tiếp nhận văn bản tới quyết định của analyst; phần nhập OpenCTI dùng nét đứt để chỉ bước tích hợp dự kiến.]
+![Hình 3.2 — Trình tự UC07–UC08, từ tiếp nhận văn bản tới quyết định của người duyệt](hinh/hinh-3-2-trinh-tu-duyet.png)
 
-~~~mermaid
-sequenceDiagram
-  actor U as Người tiếp nhận
-  participant X as Extractor
-  participant Q as Kho bản nháp
-  actor A as Analyst
-  participant P as Portal API
-  participant O as OpenCTI (dự kiến)
-  U->>X: Báo cáo và metadata nguồn
-  X->>X: Parser, TLP, trích xuất, kiểm bằng chứng
-  X->>Q: Payload pending và provenance
-  A->>P: Đọc bản nháp theo quyền
-  P->>Q: Lấy dữ liệu và version
-  Q-->>P: Payload, review, selection
-  P-->>A: Bằng chứng và cảnh báo
-  A->>P: Lưu lựa chọn / quyết định
-  P->>Q: Kiểm quyền, version, audit
-  Q-->>P: Quyết định cục bộ
-  P-->>A: Đã duyệt cục bộ hoặc từ chối
-  P-->>O: Sau cổng xuất/nhập được phép
-~~~
+*Hình 3.2 — Trình tự UC07–UC08, từ tiếp nhận văn bản tới quyết định của người duyệt; bước nhập OpenCTI vẽ nét đứt vì là tích hợp dự kiến.*
 
 ### 3.3.6. Ca sử dụng UC09 và UC11 — Trợ lý đề xuất, con người quyết định
 
@@ -240,48 +189,9 @@ Kiến trúc mô-đun cho phép thay adapter thật bằng fixture để kiểm 
 
 *Bảng 3.6 — Phân lớp kiến trúc và trách nhiệm.*
 
-[HÌNH: Hình 3.3 — Kiến trúc tổng thể đề xuất Phong Hỏa. Tô rõ OpenCTI là lõi tích hợp và bốn thành phần nhóm tự phát triển; khung nét đứt cho biên triển khai chưa nghiệm thu. Các đường xuất chỉ nối tới cổng chính sách/duyệt.]
+![Hình 3.3 — Kiến trúc tổng thể Phong Hỏa](hinh/hinh-3-3-kien-truc-tong-the.png)
 
-~~~mermaid
-flowchart LR
-  F[Nguồn IOC quốc tế]
-  K[ATT&CK / CVE / KEV / EPSS]
-  VN[Nguồn báo cáo Việt Nam]
-  R[Báo cáo Analyst cung cấp]
-  subgraph PH[Phong Hỏa - kiến trúc dự kiến]
-    C[Connector feed]
-    V[1. Connector Việt Nam]
-    X[2. AI extractor]
-    O[(OpenCTI - lõi STIX 2.1)]
-    S[Enrichment / scoring]
-    subgraph P[4. Portal SME]
-      W[Next.js]
-      API[FastAPI - quyền và TLP]
-      DB[(SQLite nghiệp vụ)]
-      Q{{W05 - người duyệt}}
-    end
-    subgraph H[3. Hermes]
-      M[MCP server]
-      B[Hermes Agent]
-    end
-    E[Cổng xuất được phép]
-  end
-  F --> C --> O
-  K --> C
-  VN --> V --> X
-  R --> X --> DB --> Q
-  Q -->|duyệt và kiểm chính sách| O
-  O <--> S
-  O <--> API
-  API <--> DB
-  W <--> API
-  B <--> M <--> API
-  O --> E
-  Q -->|phê duyệt phạm vi xuất| E
-  U[Người dùng] -->|HTTPS qua Access dự kiến| W
-  T[Telegram] <--> B
-  E --> Z[TAXII / TXT / CSV]
-~~~
+*Hình 3.3 — Kiến trúc tổng thể Phong Hỏa. OpenCTI (xám đậm) là lõi tích hợp; bốn thành phần nhóm tự phát triển được đánh số. Nét liền là phần đã có trong mã, nét đứt là phần dự kiến hoặc chưa nghiệm thu. Dữ liệu chỉ ra ngoài qua cổng xuất của portal.*
 
 ### 3.4.3. Kiến trúc triển khai vật lý dự kiến
 
@@ -291,42 +201,9 @@ Portal web/API giao tiếp qua HTTPS; dịch vụ nội bộ chỉ mở cổng c
 
 Dự trù tài nguyên cho dữ liệu, log và sao lưu; chưa có phép đo thực để xác nhận sizing.
 
-[HÌNH: Hình 3.4 — Sơ đồ deployment dự kiến, phân biệt cổng Internet có xác thực (chưa triển khai), mạng dịch vụ nội bộ, máy lab Ubuntu và máy phát triển/kiểm thử riêng.]
+![Hình 3.4 — Sơ đồ triển khai](hinh/hinh-3-4-trien-khai.png)
 
-~~~mermaid
-flowchart TB
-  U[Trình duyệt SME]
-  T[Telegram]
-  CF[HTTPS / Cloudflare Access - dự kiến]
-  subgraph HOST[Ubuntu lab i3 / 16 GB - dự kiến]
-    subgraph APP[Mạng ứng dụng]
-      WEB[Next.js]
-      API[FastAPI]
-      DB[(SQLite)]
-      X[Extractor / importer]
-      M[MCP]
-      H[Hermes - user riêng]
-    end
-    subgraph CTI[Mạng kho tri thức]
-      O[OpenCTI + worker]
-      ES[(Search engine)]
-      RED[(Redis)]
-      MQ[(RabbitMQ)]
-      S3[(Object storage)]
-      C[Connector / scorer]
-    end
-    WEB --> API
-    API --> DB
-    X --> DB
-    API --> O
-    H --> M --> API
-    O --> ES & RED & MQ & S3
-    C --> O
-  end
-  U --> CF --> WEB
-  T <--> H
-  DEV[Máy phát triển và kiểm thử] -. kiểm thử được phép .-> API
-~~~
+*Hình 3.4 — Sơ đồ triển khai. Nét đứt là phần dự kiến trên máy lab Ubuntu; nét liền là phần đã chạy trên máy phát triển. Cổng Internet có xác thực chưa triển khai.*
 
 ### 3.4.4. Ba luồng dữ liệu chính và vòng phản hồi
 
@@ -439,22 +316,9 @@ Envelope logic gồm source_id, URL/định danh bài, tiêu đề, thời đi�
 
 ### 3.6.2. Luồng thu nhận, trích nội dung và xử lý lỗi
 
-[HÌNH: Hình 3.5 — Pipeline connector Việt Nam; nhánh từ chối nguồn/quyền, nhánh nội dung trùng hoặc lỗi parser, đầu ra là envelope chuyển extractor chứ không vào thẳng OpenCTI.]
+![Hình 3.5 — Pipeline connector Việt Nam](hinh/hinh-3-5-connector-viet-nam.png)
 
-~~~mermaid
-flowchart TD
-  A[Lịch hoặc yêu cầu hợp lệ] --> B{Nguồn và quyền được phép?}
-  B -->|Không| Z[Ghi trạng thái từ chối]
-  B -->|Có| C[Nhận HTML / RSS / tài liệu có giới hạn]
-  C --> D{Đọc và parse thành công?}
-  D -->|Không| E[Ghi lỗi, backoff có giới hạn]
-  D -->|Có| F[Giữ nội dung, metadata, hash và TLP]
-  F --> G{Đã nhận cùng phiên bản?}
-  G -->|Có| H[Không tạo nháp lặp]
-  G -->|Không| I[Envelope pending xử lý]
-  I --> J[AI extractor]
-  J --> K[Hàng chờ W05]
-~~~
+*Hình 3.5 — Pipeline connector Việt Nam. Nét liền là phần đã có: connector tạo tệp STIX để kiểm tra. Nét đứt là đường chuyển envelope sang extractor, chưa hiện thực.*
 
 HTML chỉ lấy nội dung cần thiết, bỏ script; giới hạn kích thước, thời gian và chuyển hướng. Tệp không hỗ trợ phải báo lỗi.
 
@@ -477,26 +341,9 @@ X01 trích xuất IOC/TTP có bằng chứng, tách parser, ứng viên, xác mi
 
 *Bảng 3.10 — Cấu hình trích xuất và giới hạn hiện trạng.*
 
-[HÌNH: Hình 3.6 — Sơ đồ X01; tách nhánh thí nghiệm C1–C4 khỏi nhánh nháp vận hành; mọi nhánh model đều đi qua cổng chính sách, model không có tool thay đổi hệ thống.]
+![Hình 3.6 — Sơ đồ X01, tách nhánh thí nghiệm C1–C4 khỏi nhánh nháp vận hành](hinh/hinh-3-6-x01.png)
 
-~~~mermaid
-flowchart TD
-  R[Báo cáo + nguồn + TLP] --> P[Parser và snapshot]
-  P --> S[Quét dấu hiệu injection]
-  S --> C{Chính sách cho phép cloud?}
-  P --> RX[Regex / normalize C1]
-  C -->|Không| F[Regex cục bộ hoặc từ chối]
-  C -->|Có| L[LLM schema C2/C3/C4]
-  K[ATT&CK catalog đã ghim] --> Q[Truy hồi lexical C4]
-  Q --> L
-  RX --> G[Hợp nhất và grounding]
-  L --> G
-  F --> G
-  G --> A[Audit mã và evidence; allowlist]
-  A --> D[Nháp pending đủ điều kiện]
-  A -. artifact so sánh .-> E[Evaluator ngoại tuyến]
-  D --> W[W05 - người duyệt]
-~~~
+*Hình 3.6 — Sơ đồ X01, tách nhánh thí nghiệm C1–C4 khỏi nhánh nháp vận hành. Mọi lời gọi model qua cổng chính sách TLP. Model vẽ nét đứt vì chưa chạy với LLM thật.*
 
 C2 là LLM thuần đối chứng, chỉ dùng đánh giá cách ly, không nối đường chưa kiểm tới xuất/nhập kho.
 
@@ -554,7 +401,9 @@ DESIGN.md [E15] định hướng màn hình gọn, rõ trạng thái loading/emp
 
 *Bảng 3.11 — Các màn hình nghiệp vụ theo W00–W05.*
 
-[HÌNH: Hình 3.7 — Cây điều hướng portal và mẫu bố cục W02/W05 theo DESIGN.md. Gợi ý Mermaid: flowchart TD; Root["Phong Hỏa"] --> W01["Tổng quan"]; Root --> W02["Tra cứu"]; Root --> W03["Lỗ hổng"]; Root --> W04["Tài sản"]; Root --> W05["Duyệt"]; W05 --> D["Bản nháp"]; W05 --> A["Đề xuất"]; vẽ khung màn hình minh họa riêng, ghi chú vai trò và trạng thái dữ liệu giả lập.]
+![Hình 3.7 — Cây điều hướng portal theo mã hiện hành và bố cục rút gọn của W02, W05](hinh/hinh-3-7-dieu-huong-portal.png)
+
+*Hình 3.7 — Cây điều hướng portal theo mã hiện hành và bố cục rút gọn của W02, W05. Nét đứt là mục có trong thiết kế nhưng chưa hiện thực. Khung màn hình là hình minh họa, không phải ảnh chụp.*
 
 ### 3.8.2. Tổng quan W01 và tra cứu W02
 
@@ -580,7 +429,9 @@ Các ADR W03 chia read model và status thành ba lát [E3], [E14]:
 
 Các trạng thái được khai báo gồm chưa thiết lập, open, patching, patched, not_affected; review_required là cờ cần xem lại. Bộ đếm actionable tính CVE duy nhất có ít nhất một quan hệ cần xử lý; overdue KEV chỉ tính khi có due date trước ngày tham chiếu, không tính ngày hôm nay hoặc null. Lãnh đạo nhận projection tóm tắt không có metadata tài sản hay status từng quan hệ; backend không trả chi tiết rồi để frontend ẩn. Người cập nhật trạng thái chịu trách nhiệm kiểm bản vá, version và nguồn xác minh ngoài portal. W03-S2 hiện mới có backend cục bộ theo hồ sơ B01; frontend tích hợp còn là việc cần làm.
 
-[HÌNH: Hình 3.8 — Sơ đồ đối chiếu CVE–công nghệ, phân biệt dữ liệu tham chiếu với trạng thái khai báo. Gợi ý Mermaid: flowchart LR; C["Snapshot CVE/KEV/EPSS"] --> M["Khớp vendor + product"]; A["TechnologyStore"] --> M; M --> R["Rank ứng viên"]; S["Status và audit"] --> R; R --> D["Chi tiết IT/Analyst"]; R --> L["Tóm tắt lãnh đạo"]; thêm nhánh "Kiểm phiên bản thủ công".]
+![Hình 3.8 — Đối chiếu CVE với công nghệ doanh nghiệp khai báo](hinh/hinh-3-8-doi-chieu-cve.png)
+
+*Hình 3.8 — Đối chiếu CVE với công nghệ doanh nghiệp khai báo. Hệ thống chỉ khớp tên nhà cung cấp và sản phẩm; phiên bản do người kiểm.*
 
 ### 3.8.4. Hàng đợi bản nháp W05 và quyết định có audit
 
@@ -590,22 +441,11 @@ Hợp đồng cục bộ W05 lưu payload schema 1.0 bất biến với status=p
 
 ADR 0014 chọn snapshot selection và audit riêng thay vì ghi đè payload. Selection là tập index IOC eligible (kind=ioc, keep=true, status=ok), có version và SHA-256 JSON canonical. Save no-op không tăng version/audit; thay đổi hợp lệ tăng đồng thời review_version và selection_version. Tập rỗng được lưu nhưng không thể approve. ADR 0015 tách API v1 để giữ tương thích legacy; list/detail và save/decision dùng transaction nhất quán, kiểm expected_version và giới hạn số nguyên an toàn JavaScript. Approve/reject chỉ một lần, cấm tự approve và cấm approve nếu creator không rõ; reject cần lý do. Final audit ghi đúng snapshot đã quyết định, không đọc lại một tập có thể đã thay đổi.
 
-[HÌNH: Hình 3.9 — Sơ đồ trạng thái review bản nháp; phân biệt trạng thái cục bộ và xuất/nhập dự kiến.]
+![Hình 3.9 — Trạng thái duyệt bản nháp](hinh/hinh-3-9-trang-thai-duyet.png)
 
-~~~mermaid
-stateDiagram-v2
-  [*] --> Pending
-  Pending --> Pending: Lưu selection hợp lệ
-  Pending --> Approved: Approve khác người tạo, đúng version
-  Pending --> Rejected: Reject có lý do
-  Approved --> Exported: Xuất offline theo final audit
-  Exported --> Imported: Tích hợp OpenCTI dự kiến
-  Approved --> Approved: Chưa xuất / xuất lỗi có đối soát
-  Exported --> Exported: Chưa nhập / nhập lỗi có đối soát
-  Rejected --> [*]
-~~~
+*Hình 3.9 — Trạng thái duyệt bản nháp. Khung dưới là trạng thái của tệp xuất, không phải của bản nháp; bước nhập OpenCTI (nét đứt) là dự kiến.*
 
-Approved và Rejected là trạng thái review terminal; Exported và Imported trong hình là trạng thái luồng artifact/tích hợp, không phải giá trị review mới trong schema 1.0. ADR 0016 mô tả converter CLI chỉ đọc final approve audit và tạo bundle STIX ngoại tuyến. Output đã tồn tại cùng byte là thành công idempotent; khác byte bị từ chối, không overwrite. Không có outbox hoặc import OpenCTI trong lát cắt này. API cần báo đúng đã duyệt cục bộ; khi tích hợp sau này phải ghi ID bundle, digest, trạng thái gửi/đối soát và lỗi riêng. Mất phản hồi sau commit không được tự lặp POST.
+Approved và Rejected là trạng thái review terminal; đã xuất và đã nhập trong hình là trạng thái luồng artifact/tích hợp, không phải giá trị review mới trong schema 1.0. ADR 0016 mô tả converter CLI chỉ đọc final approve audit và tạo bundle STIX ngoại tuyến. Output đã tồn tại cùng byte là thành công idempotent; khác byte bị từ chối, không overwrite. Không có outbox hoặc import OpenCTI trong lát cắt này. API cần báo đúng đã duyệt cục bộ; khi tích hợp sau này phải ghi ID bundle, digest, trạng thái gửi/đối soát và lỗi riêng. Mất phản hồi sau commit không được tự lặp POST.
 
 Tab đề xuất hành động W05 chỉ hỗ trợ xem xét; không tự chặn hoặc sửa hệ thống.
 
@@ -616,15 +456,15 @@ Các endpoint dưới đây được phân loại theo đặc tả tổng thể 
 | Đường dẫn/nhóm | Mục đích | Mức hiện trạng |
 |---|---|---|
 | GET /api/ioc; POST /api/ioc/batch | Tra cứu, tối đa 50 giá trị theo W02. | Tra cứu cục bộ; batch/enrichment thật cần nghiệm thu theo từng endpoint. |
-| GET /api/overview | Dashboard W01. | Thiết kế; chưa nghiệm thu dashboard thật. |
+| GET /api/dashboard | Bảng điều khiển F06. | Đã hiện thực, đọc ảnh chụp F07; W01 dùng lại GET /api/cves. |
 | /api/assets; /api/assets/technologies | CRUD tài sản domain/CIDR và công nghệ. | Contract cục bộ đã kiểm thử, không phải toàn bộ W04. |
 | GET /api/cves | Read model W03-R. | Fixture tổng hợp hoặc ảnh chụp KEV/NVD thật (chế độ imported); không kết luận version ảnh hưởng. |
 | Nhóm status/status-history W03-S1 | Đọc/PUT trạng thái và lịch sử. | Backend và frontend cục bộ theo hồ sơ, còn giới hạn bằng chứng browser. |
 | GET /api/cves/status-view | Read model W03-S2, bộ đếm, lọc trạng thái. | Backend in-process; trang /lo-hong gọi route này, kiểm bằng Vitest. |
 | GET list/detail, POST decision /api/drafts | Review legacy. | Lát cắt cục bộ. |
 | /api/v1/drafts (list/detail/selection/decision) | Selection snapshot và final audit. | Contract/API và harness cục bộ; không có OpenCTI. |
-| /api/actions; /api/blocklist.txt | Đề xuất, quyết định, xuất. | Thiết kế mục tiêu; chưa có bằng chứng chạy thật. |
-| GET /api/health | Kiểm phụ thuộc và trạng thái. | Mục tiêu triển khai; không suy ra OpenCTI khỏe khi chưa kết nối. |
+| /api/export/* | Xuất blocklist và luật F07. | Đã hiện thực (mục 3.5.5); /api/actions cho đề xuất hành động chưa có. |
+| GET /api/health | Kiểm phụ thuộc và trạng thái. | Mục tiêu triển khai, chưa có route; không suy ra OpenCTI khỏe khi chưa kết nối. |
 
 *Bảng 3.12 — Hợp đồng API chính và ranh giới minh chứng.*
 
@@ -662,28 +502,9 @@ A01 [E12] định hướng Hermes làm lớp điều phối hội thoại và c�
 
 Bản hiện thực đầu tiên (mục 4.7) khác thiết kế A01 ở hai điểm. Thứ nhất, máy chủ MCP chỉ có tám công cụ đọc: lookup_ioc, related_cves, kev_affecting, pending_drafts, search_reports, overview, weekly_brief và events_since; không có extract_report hay propose_block. Thứ hai, việc tạo đề xuất chặn hoặc đề xuất đọc báo cáo nằm ở bot Telegram dưới dạng bản ghi cục bộ chờ người có vai trò duyệt, chưa nối với hàng đợi W05. Bot là chương trình Python độc lập gọi máy chủ MCP qua stdio, chưa phải tích hợp với Hermes Agent [24].
 
-[HÌNH: Hình 3.10 — Sơ đồ trình tự Hermes tra cứu và đề xuất; nhấn mạnh đường cấm giữa agent và OpenCTI.]
+![Hình 3.10 — Trình tự trợ lý tra cứu và đề xuất](hinh/hinh-3-10-trinh-tu-tro-ly.png)
 
-~~~mermaid
-sequenceDiagram
-  actor U as Người dùng Telegram
-  participant H as Hermes
-  participant M as MCP server
-  participant P as Portal API
-  participant Q as W05
-  actor A as Analyst
-  U->>H: Hỏi IOC / yêu cầu xem xét chặn
-  H->>M: lookup_ioc
-  M->>P: Đọc theo quyền agent
-  P-->>M: Điểm, lý do, dữ liệu được phép
-  M-->>H: DTO giới hạn
-  H-->>U: Trả lời có nguồn
-  H->>M: propose_block
-  M->>P: Tạo pending
-  P->>Q: Đề xuất và audit
-  H-->>U: Chờ duyệt, link portal
-  A->>Q: Duyệt / từ chối theo quyền
-~~~
+*Hình 3.10 — Trình tự trợ lý tra cứu và đề xuất. Mũi tên nét đứt là phần chưa nghiệm thu hoặc dự kiến. Đề xuất nằm trong SQLite của bot, chưa nối W05.*
 
 Telegram user/chat ID allowlist là điều kiện kênh, không thay RBAC. Đề xuất cần liên kết với danh tính đã xác thực hoặc chủ thể dịch vụ và người yêu cầu đủ tin cậy; không nhận role từ văn bản chat. Trợ lý phải trả trạng thái đúng như API, không tự nói đã chặn, đã vá hay đã duyệt. Không để nội dung một cuộc chat hoặc dữ liệu nhớ dài hạn trở thành nguồn cấp quyền cho người khác. Nếu dữ liệu đến từ TLP:GREEN, kiểm cả phạm vi cộng đồng nhận và chính sách gửi Telegram/model; nếu không đủ quyền thì lược bỏ hoặc từ chối.
 
@@ -716,20 +537,9 @@ OpenCTI sở hữu thực thể tri thức STIX; dữ liệu ứng dụng cục 
 
 *Bảng 3.15 — Thực thể khái niệm, khóa và quyền sở hữu.*
 
-[HÌNH: Hình 3.11 — ERD logic cho nghiệp vụ cục bộ; CTI ID ngoài SQLite là tham chiếu nghiệp vụ, không phải khóa ngoại xuyên kho.]
+![Hình 3.11 — ERD của nghiệp vụ cục bộ, rút gọn cột](hinh/hinh-3-11-erd-cuc-bo.png)
 
-~~~mermaid
-erDiagram
-  DRAFT ||--o{ SELECTION_AUDIT : "lưu lựa chọn"
-  DRAFT ||--o| FINAL_AUDIT : "quyết định"
-  DRAFT ||--o| INGEST_PROVENANCE : "xuất xứ"
-  TECHNOLOGY ||--o{ CVE_STATUS_RELATION : "theo dõi"
-  CVE_STATUS_RELATION ||--o{ CVE_STATUS_AUDIT : "lịch sử"
-  ASSET ||--o{ ASSET_AUDIT : "lịch sử"
-  USER_SUBJECT ||--o{ DRAFT : "tạo"
-  USER_SUBJECT ||--o{ FINAL_AUDIT : "quyết định"
-  USER_SUBJECT ||--o{ ACTION_PROPOSAL : "đề xuất"
-~~~
+*Hình 3.11 — ERD của nghiệp vụ cục bộ, rút gọn cột. Nét liền là khóa ngoại thật trong SQLite, nét đứt là liên kết logic. CVE và ID của OpenCTI là tham chiếu nghiệp vụ, không phải khóa ngoại xuyên kho.*
 
 ERD logic minh họa khóa và liên kết nghiệp vụ; schema vật lý theo migration và hợp đồng cục bộ, không coi sơ đồ là triển khai đầy đủ.
 
@@ -825,22 +635,9 @@ F05 cũ nêu X-API-Key cho truy vấn máy; thiết kế cần tách service cre
 
 Quy tắc quan trọng là dữ liệu không có quyền ra lệnh. Báo cáo, nội dung web, kết quả tool và context ATT&CK đều là dữ liệu không tin cậy đối với model. Scanner dấu hiệu injection chỉ hỗ trợ nhận biết, false không chứng minh an toàn. Extractor không có tool; Hermes chỉ có tool đọc và tạo pending. Kiểm schema/evidence và catalog không cấp quyền tác động. Analyst thấy căn cứ, phạm vi, TLP và hậu quả; backend kiểm subject, role, version, policy hiện hành trước quyết định. Xuất/nhập là bước riêng có kiểm quyền và đối soát. Không cho model tự dùng thông tin trong báo cáo để thay đổi chính sách, mở tool mới hoặc tự phê duyệt.
 
-[HÌNH: Hình 3.12 — Các lớp phòng vệ; mỗi biên có nhánh từ chối, audit và không có đường tắt từ model đến kho/thiết bị.]
+![Hình 3.12 — Các lớp phòng vệ](hinh/hinh-3-12-cac-lop-phong-ve.png)
 
-~~~mermaid
-flowchart LR
-  U[Dữ liệu không tin cậy] --> G[Quyền nguồn / TLP / parser]
-  G --> L[Model giới hạn quyền]
-  L --> V[Schema / evidence / catalog]
-  V --> Q[Pending]
-  Q --> A[Người duyệt có quyền]
-  A --> P[Backend kiểm lại version và policy]
-  P --> E[Artifact / tích hợp được phép]
-  G -. từ chối .-> Z[Log an toàn]
-  V -. từ chối .-> Z
-  A -. từ chối .-> Z
-  P -. từ chối .-> Z
-~~~
+*Hình 3.12 — Các lớp phòng vệ; mỗi lớp có nhánh từ chối và nhật ký. Đường nét đứt có dấu x là đường bị cấm, không tồn tại trong hệ thống.*
 
 Audit gồm actor, time, action, target, kết quả và correlation ID; không ghi secret hoặc nội dung nhạy cảm không cần thiết.
 

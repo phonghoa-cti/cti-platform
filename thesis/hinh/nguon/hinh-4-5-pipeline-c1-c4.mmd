@@ -1,0 +1,24 @@
+flowchart TB
+  T["Văn bản báo cáo"]:::ngoai --> R["C1: regex IOC<br/>+ mã ATT&CK viết sẵn"]:::nhom
+  T --> N{{"Có nguồn model?"}}:::nhom
+  N -- "bộ test" --> FK["ScriptedProvider<br/>phát lại JSON GIẢ LẬP,<br/>không ra mạng"]:::nhom
+  N -- "đánh giá" --> LM["LLM cục bộ<br/>CHƯA CHẠY"]:::chua
+  N -- "không" --> NA["C2–C4 ghi<br/>&quot;không khả dụng&quot;"]:::tuchoi
+  K[("ATT&CK Enterprise 20.1<br/>ghim SHA-256")]:::loi -- "C4: context top 5" --> FK
+  K -.-> LM
+  FK --> J["Kiểm schema JSON<br/>sai thì thử lại, rồi về C1"]:::nhom
+  LM -.-> J
+  J -- "C2" --> C2["Giữ ứng viên thô"]:::nhom
+  J -- "C3, C4" --> E["Bộ kiểm bằng chứng<br/>quote, vị trí, allowlist,<br/>cách ly đoạn bị gắn cờ"]:::loi
+  R -- "hợp nhất" --> E
+  K -- "C4: kiểm mã" --> E
+  R --> Z["Bộ chấm điểm: P, R, F1<br/>CHỈ DÙNG ĐÁNH GIÁ"]:::nhom
+  C2 --> Z
+  E --> Z
+  R --> D["Bản nháp C1 pending<br/>vận hành, chờ W05"]:::nguoi
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef chua fill:#fff,stroke:#000,stroke-width:1.5px,stroke-dasharray:6 4,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000
+  classDef tuchoi fill:#fff,stroke:#999,color:#333

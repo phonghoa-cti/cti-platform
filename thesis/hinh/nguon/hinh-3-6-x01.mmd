@@ -1,0 +1,34 @@
+flowchart TB
+  R["Báo cáo + nguồn + TLP"]:::ngoai --> P["Parser, văn bản chuẩn, SHA-256"]:::nhom
+  P --> S["Quét dấu hiệu chèn lệnh"]:::nhom
+  P --> RX["Regex và chuẩn hóa"]:::nhom
+  subgraph TN["Nhánh thí nghiệm: chỉ để đánh giá"]
+    C{{"Cổng chính sách TLP:<br/>được gửi tới model này?"}}:::loi
+    L["Model, không có công cụ<br/>C2, C3, C4"]:::chua
+    KB["ATT&CK đã ghim,<br/>truy hồi cho C4"]:::nhom
+    GR["C3, C4: hợp nhất regex,<br/>kiểm bằng chứng, cách ly"]:::nhom
+    E["Bộ chấm điểm ngoại tuyến"]:::nhom
+    C -- "được" --> L
+    KB --> L
+    L -- "C2: giữ nguyên" --> E
+    L --> GR --> E
+  end
+  subgraph VH["Vận hành&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;"]
+    G["Kiểm bằng chứng IOC,<br/>allowlist"]:::nhom
+    D["Bản nháp pending"]:::nhom
+    W["W05, người duyệt"]:::nguoi
+    G --> D --> W
+  end
+  P --> C
+  C -- "không" --> F["Từ chối gọi model"]:::tuchoi
+  RX -- "C1" --> E
+  RX --> GR
+  RX --> G
+  S -- "cảnh báo" --> D
+  GR -. "sau khi chọn cấu hình" .-> D
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef chua fill:#fff,stroke:#000,stroke-width:1.5px,stroke-dasharray:6 4,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000
+  classDef tuchoi fill:#fff,stroke:#999,color:#333

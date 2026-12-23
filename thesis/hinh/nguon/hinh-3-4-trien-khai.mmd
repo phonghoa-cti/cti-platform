@@ -1,0 +1,34 @@
+flowchart TB
+  U["Trình duyệt SME"]:::nguoi
+  T["Telegram"]:::ngoai
+  CF{{"Cổng Internet: HTTPS +<br/>Cloudflare Access<br/>CHƯA TRIỂN KHAI"}}:::chua
+  subgraph HOST["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;Máy lab Ubuntu, i3, 16 GB (dự kiến, chưa đo)"]
+    subgraph APP["Mạng ứng dụng"]
+      WEB["Next.js"]:::chua
+      API["FastAPI + SQLite"]:::chua
+      M["Bot, MCP<br/>user riêng"]:::chua
+    end
+    subgraph CTI["Mạng dịch vụ nội bộ (Docker Compose)"]
+      O["OpenCTI + worker"]:::chua
+      SV["Elasticsearch, Redis,<br/>RabbitMQ, kho S3"]:::chua
+      C["Connector, bộ lập lịch"]:::chua
+    end
+  end
+  subgraph DEV["Máy phát triển và kiểm thử, Windows 11 (đã chạy)"]
+    D1["Portal, API, test<br/>chỉ nghe 127.0.0.1"]:::nhom
+    D2["WSL Ubuntu 24.04:<br/>OpenCTI, 1 worker, MITRE, KEV<br/>cổng 127.0.0.1:8080"]:::loi
+    D2 -- "tệp ảnh chụp IOC" --> D1
+  end
+  U -.-> CF -.-> WEB
+  T <-.-> M
+  WEB -.-> API
+  M -.-> API
+  O -. "ảnh chụp IOC" .-> API
+  C -.-> O
+  O -.-> SV
+  CTI -. "chuyển bản đã kiểm thử" .- DEV
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef chua fill:#fff,stroke:#000,stroke-width:1.5px,stroke-dasharray:6 4,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000

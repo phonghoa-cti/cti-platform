@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="16" fill="#000" viewBox="0 0 740 672" width="740" height="672">
+<defs><marker id="mt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<rect width="740" height="672" fill="#fff"/>
+<rect x="310" y="10" width="120" height="34" fill="#cfcfcf" stroke="#000" stroke-width="3"/>
+<text x="370" y="33" text-anchor="middle" font-weight="700">Phong Hỏa</text>
+<path d="M370 44V60" fill="none" stroke="#000" stroke-width="1.5" />
+<path d="M130 60H610" fill="none" stroke="#000" stroke-width="1.5" />
+<path d="M130 60V74" fill="none" stroke="#000" stroke-width="1.5" />
+<rect x="70" y="74" width="120" height="30" fill="#e9e9e9" stroke="#000" stroke-width="1.5"/>
+<text x="130" y="94" text-anchor="middle" font-weight="700">Giám sát</text>
+<rect x="40" y="118" width="200" height="44" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="140" y="137" text-anchor="middle">Tổng quan</text>
+<text x="140" y="155" text-anchor="middle" font-family="Consolas, monospace" font-size="15">/tong-quan</text>
+<path d="M30 89V140H40" fill="none" stroke="#000" stroke-width="1.5" />
+<rect x="40" y="170" width="200" height="44" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="140" y="189" text-anchor="middle">Bảng điều khiển</text>
+<text x="140" y="207" text-anchor="middle" font-family="Consolas, monospace" font-size="15">/bang-dieu-khien</text>
+<path d="M30 89V192H40" fill="none" stroke="#000" stroke-width="1.5" />
+<rect x="40" y="222" width="200" height="44" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="140" y="241" text-anchor="middle">Điều tra IOC</text>
+<text x="140" y="259" text-anchor="middle" font-family="Consolas, monospace" font-size="15">/tra-cuu</text>
+<path d="M30 89V244H40" fill="none" stroke="#000" stroke-width="1.5" />
+<path d="M30 89H70" fill="none" stroke="#000" stroke-width="1.5" />
+<path d="M370 60V74" fill="none" stroke="#000" stroke-width="1.5" />
+<rect x="310" y="74" width="120" height="30" fill="#e9e9e9" stroke="#000" stroke-width="1.5"/>
+<text x="370" y="94" text-anchor="middle" font-weight="700">Rủi ro</text>
+<rect x="280" y="118" width="200" height="44" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="380" y="137" text-anchor="middle">Lỗ hổng</text>
+<text x="380" y="155" text-anchor="middle" font-family="Consolas, monospace" font-size="15">/lo-hong</text>
+<path d="M270 89V140H280" fill="none" stroke="#000" stroke-width="1.5" />
+<rect x="280" y="170" width="200" height="44" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="380" y="189" text-anchor="middle">Tài sản</text>
+<text x="380" y="207" text-anchor="middle" font-family="Consolas, monospace" font-size="15">/tai-san</text>
+<path d="M270 89V192H280" fill="none" stroke="#000" stroke-width="1.5" />
+<path d="M270 89H310" fill="none" stroke="#000" stroke-width="1.5" />
+<path d="M610 60V74" fill="none" stroke="#000" stroke-width="1.5" />
+<rect x="550" y="74" width="120" height="30" fill="#e9e9e9" stroke="#000" stroke-width="1.5"/>
+<text x="610" y="94" text-anchor="middle" font-weight="700">Vận hành</text>
+<rect x="520" y="118" width="200" height="44" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="620" y="137" text-anchor="middle">Hàng chờ duyệt</text>
+<text x="620" y="155" text-anchor="middle" font-family="Consolas, monospace" font-size="15">/duyet</text>
+<path d="M510 89V140H520" fill="none" stroke="#000" stroke-width="1.5" />
+<rect x="520" y="170" width="200" height="44" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="620" y="189" text-anchor="middle">Xuất dữ liệu</text>
+<text x="620" y="207" text-anchor="middle" font-family="Consolas, monospace" font-size="15">/xuat-du-lieu</text>
+<path d="M510 89V192H520" fill="none" stroke="#000" stroke-width="1.5" />
+<path d="M510 89H550" fill="none" stroke="#000" stroke-width="1.5" />
+<rect x="280" y="222" width="200" height="44" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="380" y="241" text-anchor="middle">Cài đặt /cai-dat</text>
+<text x="380" y="259" text-anchor="middle">chưa hiện thực</text>
+<rect x="520" y="222" width="200" height="44" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="620" y="241" text-anchor="middle">Tab đề xuất hành động</text>
+<text x="620" y="259" text-anchor="middle">chưa hiện thực</text>
+<path d="M510 141V244H520" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="10" y="330" width="350" height="330" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="185.0" y="320" text-anchor="middle" font-weight="700">W02 Điều tra IOC (IT, analyst, admin)</text>
+<rect x="20" y="340" width="60" height="310" fill="#e9e9e9" stroke="#000" stroke-width="1.5"/>
+<text x="50.0" y="500.0" text-anchor="middle" font-size="15">Menu</text>
+<rect x="90" y="340" width="185" height="34" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="182.5" y="362.0" text-anchor="middle" font-size="15">Ô nhập IOC</text>
+<rect x="283" y="340" width="67" height="34" fill="#cfcfcf" stroke="#000" stroke-width="1.5"/>
+<text x="316.5" y="362.0" text-anchor="middle" font-size="15">Tra cứu</text>
+<rect x="90" y="384" width="260" height="34" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="220.0" y="406.0" text-anchor="middle" font-size="15">IOC defang, loại, nhãn TLP</text>
+<rect x="90" y="428" width="260" height="60" fill="#e9e9e9" stroke="#000" stroke-width="1.5"/>
+<text x="220.0" y="453.5" text-anchor="middle" font-size="15">Điểm 0–100, mức, lý do</text>
+<text x="220.0" y="472.5" text-anchor="middle" font-size="15">nhãn: DỮ LIỆU GIẢ LẬP</text>
+<rect x="90" y="498" width="82" height="60" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="131.0" y="523.5" text-anchor="middle" font-size="15">Nguồn</text>
+<text x="131.0" y="542.5" text-anchor="middle" font-size="15">đã báo</text>
+<rect x="179" y="498" width="82" height="60" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="220.0" y="533.0" text-anchor="middle" font-size="15">Liên quan</text>
+<rect x="268" y="498" width="82" height="60" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="309.0" y="533.0" text-anchor="middle" font-size="15">Làm giàu</text>
+<rect x="90" y="568" width="260" height="82" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="220.0" y="595.0" text-anchor="middle" font-size="14.5">Khối Làm giàu, nút “Làm giàu ngay”</text>
+<text x="220.0" y="614.0" text-anchor="middle" font-size="14.5">bảng nguồn, trạng thái, thông tin</text>
+<text x="220.0" y="633.0" text-anchor="middle" font-size="14.5">điểm khi tính thêm làm giàu</text>
+<rect x="380" y="330" width="350" height="330" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="555.0" y="320" text-anchor="middle" font-weight="700">W05 Hàng chờ duyệt (analyst, admin)</text>
+<rect x="390" y="340" width="52" height="310" fill="#e9e9e9" stroke="#000" stroke-width="1.5"/>
+<text x="416.0" y="500.0" text-anchor="middle" font-size="15">Menu</text>
+<rect x="450" y="340" width="78" height="310" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="489.0" y="490.5" text-anchor="middle" font-size="15">Hàng đợi</text>
+<text x="489.0" y="509.5" text-anchor="middle" font-size="15">bản nháp</text>
+<rect x="536" y="340" width="184" height="50" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="628.0" y="360.5" text-anchor="middle" font-size="15">Nguồn, TLP, model,</text>
+<text x="628.0" y="379.5" text-anchor="middle" font-size="15">SHA-256, trạng thái</text>
+<rect x="536" y="400" width="88" height="120" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="580.0" y="455.5" text-anchor="middle" font-size="15">Văn bản</text>
+<text x="580.0" y="474.5" text-anchor="middle" font-size="15">nguồn</text>
+<rect x="632" y="400" width="88" height="120" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="676.0" y="436.5" text-anchor="middle" font-size="15">Mục trích</text>
+<text x="676.0" y="455.5" text-anchor="middle" font-size="15">xuất, ô</text>
+<text x="676.0" y="474.5" text-anchor="middle" font-size="15">chọn,</text>
+<text x="676.0" y="493.5" text-anchor="middle" font-size="15">khớp nguồn</text>
+<rect x="536" y="530" width="184" height="44" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="628.0" y="557.0" text-anchor="middle" font-size="15">Lưu lựa chọn | Hủy</text>
+<rect x="536" y="584" width="184" height="66" fill="#cfcfcf" stroke="#000" stroke-width="1.5"/>
+<text x="628.0" y="612.5" text-anchor="middle" font-size="15">Lý do từ chối</text>
+<text x="628.0" y="631.5" text-anchor="middle" font-size="15">Duyệt | Từ chối</text>
+</svg>
