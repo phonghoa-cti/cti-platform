@@ -132,6 +132,7 @@ function Heatmap({ iocs, m }: { iocs: DashboardIocs; m: Messages }) {
       {!expanded && column.items.length > HEATMAP_TOP && <p>{fill(m.heatmapMoreHere, { count: column.items.length - HEATMAP_TOP })}</p>}
     </section>)}</div>
     <p className="f06-scale" aria-hidden="true">{m.few}{[1, 2, 3, 4, 5].map((level) => <span key={level} className={`f06-heat--${level}`} />)}{m.many}</p>
+    <p className="f06-credit" lang="en">{attack.notice}</p>
   </>;
 }
 

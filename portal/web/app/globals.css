@@ -750,6 +750,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .f06-heat--5 { background: var(--brand); color: var(--background); }
 .f06-scale { display: flex; align-items: center; gap: 4px; margin: 12px 0 0; color: var(--text-helper); font-size: 12px; }
 .f06-scale span { width: 16px; height: 10px; }
+.f06-credit { margin: 8px 0 0; color: var(--text-helper); font-size: 12px; }
 .f07-scope { margin: 0; padding: 8px 12px; border-left: 3px solid var(--interactive); background: var(--layer-01); color: var(--text-secondary); line-height: 20px; }
 .f07-field { display: grid; gap: 6px; max-width: 360px; margin-bottom: 8px; }
 .f07-field label { font-weight: 600; }

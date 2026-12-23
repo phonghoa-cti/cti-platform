@@ -72,6 +72,7 @@ describe("F06 dashboard page", () => {
     const named = await screen.findByLabelText("T1486 Data Encrypted for Impact, Gây tác động: 3 IOC");
     expect(within(named).getByTitle("Data Encrypted for Impact")).toHaveTextContent("Data Encrypted for Impact");
     expect(within(screen.getByLabelText("T9999, Gây tác động: 1 IOC")).queryByTitle(/./)).not.toBeInTheDocument();
+    expect(screen.getByText("© 2026 The MITRE Corporation · MITRE ATT&CK®")).toBeInTheDocument();
   });
 
   it("shows five techniques per tactic, says how many are hidden and expands from the keyboard", async () => {

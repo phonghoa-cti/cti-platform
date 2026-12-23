@@ -3,6 +3,7 @@
  "copyright": "© 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.",
  "license": "The MITRE Corporation (MITRE) hereby grants you a non-exclusive, royalty-free license to use ATT&CK® for research, development, and commercial purposes. Any copy you make for such purposes is authorized provided that you reproduce MITRE's copyright designation and this license in any such copy.",
  "trademark": "Copyright 2015-2026, The MITRE Corporation. MITRE ATT&CK and ATT&CK are registered trademarks of The MITRE Corporation.",
+ "notice": "© 2026 The MITRE Corporation · MITRE ATT&CK®",
  "techniques": {
   "T0800": "Activate Firmware Update Mode",
   "T0801": "Monitor Process State",
