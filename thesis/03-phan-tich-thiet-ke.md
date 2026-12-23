@@ -675,7 +675,7 @@ ADR trùng số 0006/0008/0017 được gọi theo nhánh chức năng. Phân bi
 | Portal | Next.js/FastAPI cục bộ; W01 tổng quan, bảng điều khiển F06, W02 có khối làm giàu, W04 có xuất CSV, W03 với ảnh chụp CVE thật, status/history, W05, trang xuất dữ liệu F07, audit, các hợp đồng JWT/SQLite và harness tổng hợp. | Kết nối OpenCTI thật, HTTPS thật. |
 | STIX và xuất | Xuất bundle offline IOC đã duyệt; Indicator gộp liên nguồn; TAXII 2.1 chỉ đọc, blocklist TXT/CSV, luật Suricata/Sigma; validator theo profile có giới hạn. | Mapping TTP đầy đủ, OpenCTI import, danh tính máy cho firewall/SIEM, kiểm luật bằng Suricata và pySigma thật. |
 | Hermes | Máy chủ MCP tám công cụ đọc; bot Telegram với đề xuất cục bộ chờ duyệt; dữ liệu fixture. | Chạy với OpenCTI/portal và Telegram thật, lịch bản tin, nối W05, kiểm thử hành động nhạy cảm. |
-| Kiểm thử | Nhánh chính ngày 23/12/2026: 2.158 test Python đạt (3 bỏ qua), 481 test giao diện đạt (7 bỏ qua); smoke đầu-cuối trên lab 12/12; dữ liệu nghiệp vụ fixture/tổng hợp. | Phần portal của kịch bản đầu-cuối, hiệu năng 100.000 IOC, ổn định 7 ngày và khảo sát người dùng [CHỜ NHÓM]. |
+| Kiểm thử | Nhánh chính ngày 23/12/2026: 2.158 test Python đạt (3 bỏ qua), 483 test giao diện đạt (7 bỏ qua); smoke đầu-cuối trên lab 12/12; dữ liệu nghiệp vụ fixture/tổng hợp. | Phần portal của kịch bản đầu-cuối, hiệu năng 100.000 IOC, ổn định 7 ngày và khảo sát người dùng [CHỜ NHÓM]. |
 | Mở rộng F18–F22 | Đặc tả chờ duyệt; MVP ngoại tuyến F19–F22. | Giao diện, sender Telegram, nối API/MCP, chạy trên dữ liệu thật; phần còn lại của F18 chuyển sang hướng phát triển. |
 
 *Bảng 3.21 — Phân loại minh chứng hiện trạng và công việc còn lại.*
