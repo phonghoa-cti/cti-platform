@@ -195,7 +195,7 @@ export function DashboardApp({ mode, provider }: { mode: "sample" | "api"; provi
   const iocs = data?.iocs ?? null;
   const cves = data?.cves ?? null;
   const cvesHref = sample ? "/lo-hong/mau" : "/lo-hong";
-  const assetsHref = sample ? "/tai-san/mau" : "/tai-san";
+  const assetsHref = `${sample ? "/tai-san/mau" : "/tai-san"}#cong-nghe`;
 
   return <PortalShell current="dashboard" locale={locale} sample={sample} onLocaleChange={setLocale}>
       <main className="overview-content" aria-busy={refreshing}>

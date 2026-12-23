@@ -125,7 +125,7 @@ describe("F06 dashboard page", () => {
 
     expect(await screen.findByText("Điểm cao nhất hiện có: 30; mức Cao cần từ 70.")).toBeInTheDocument();
     expect(screen.getAllByText("Chưa khai công nghệ nên chưa có CVE nào để đối chiếu.")).toHaveLength(2);
-    expect(screen.getByRole("link", { name: /Khai công nghệ ở trang Tài sản/ })).toHaveAttribute("href", "/tai-san");
+    expect(screen.getByRole("link", { name: /Khai công nghệ ở trang Tài sản/ })).toHaveAttribute("href", "/tai-san#cong-nghe");
     expect(screen.getByText("Dữ liệu bắt đầu từ ngày 16/12/2026: cả 10 IOC đang theo dõi đều thấy lần đầu từ ngày đó, nên các ngày trước để trống.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "English" }));
     expect(screen.getByText("Highest score right now: 30; High starts at 70.")).toBeInTheDocument();
