@@ -58,6 +58,7 @@ Lề trang 24 · giữa các panel 16 · đệm trong panel 16 · giữa nhãn v
 ## Mật độ
 Mỗi màn tối đa 6–8 khối. Các panel cùng hàng phải cao bằng nhau (flex `align-items: stretch`) để không có khoảng trống thừa.
 Bảng hiển thị 6–10 dòng kèm phân trang thay vì kéo dài vô tận.
+Heatmap ATT&CK hiện 5 kỹ thuật nhiều IOC nhất mỗi chiến thuật, ghi rõ số đang ẩn và có nút mở hết/thu gọn.
 
 ## Khung trang
 - Mọi trang dùng chung `PortalShell` (`portal/web/components/portal-sidebar.tsx`); mobile: menu là một dải cuộn ngang.

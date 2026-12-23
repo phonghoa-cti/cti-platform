@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { CopyIcon } from "@/components/copy-button";
 import { EnrichmentPanel } from "@/components/enrichment-panel";
 import { PortalShell } from "@/components/portal-sidebar";
+import { SeenTime } from "@/components/seen-time";
 import { Skeleton } from "@/components/skeleton";
 import { sampleLookupSource, type LookupDataOrigin, type LookupDataSource, type LookupResponse, type LookupResult } from "@/data/ioc-lookup";
 import { fill } from "@/lib/fill";
@@ -40,11 +41,11 @@ function ResultView({ result, messages, locale, copied, onCopy }: {
           <span>{messages.levels[result.score.level]}</span>
           <i className="ioc-lookup__meter" aria-hidden="true"><b style={{ width: `${result.score.value}%` }} /></i>
           <p>{result.score.reason}</p>
-          <small>{fill(messages.sourceCount, { count: result.sources.length })}{lastSeen && <> · {messages.lastSeen}: <time className="mono" dateTime={lastSeen}>{new Date(lastSeen).toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}</time></>}</small>
+          <small>{fill(messages.sourceCount, { count: result.sources.length })}{lastSeen && <> · {messages.lastSeen}: <SeenTime value={lastSeen} locale={locale} /></>}</small>
         </section>
       )}
       <div className="ioc-lookup__columns">
-        <section><h2>{messages.sources}</h2>{result.sources.length ? <ul>{result.sources.map((item) => <li key={`${item.name}-${item.firstSeen}`}><span>{item.name}</span><time dateTime={item.firstSeen}>{item.firstSeen}</time></li>)}</ul> : <p>{messages.noSources}</p>}</section>
+        <section><h2>{messages.sources}</h2>{result.sources.length ? <ul>{result.sources.map((item) => <li key={`${item.name}-${item.firstSeen}`}><span>{item.name}</span><small>{messages.firstSeen}: <SeenTime value={item.firstSeen} locale={locale} /></small>{item.lastSeen && <small>{messages.lastSeen}: <SeenTime value={item.lastSeen} locale={locale} /></small>}</li>)}</ul> : <p>{messages.noSources}</p>}</section>
         <section><h2>{messages.related}</h2>{related.length ? <ul>{related.map((item) => <li key={item}>{item}</li>)}</ul> : <p>{messages.noRelated}</p>}</section>
         <section><h2>{messages.enrichment}</h2>{enrichment.length ? <ul>{enrichment.map((item) => <li key={item}>{item}</li>)}</ul> : <p>{messages.noEnrichment}</p>}</section>
       </div>

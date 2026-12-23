@@ -11,7 +11,7 @@
 | M3 — Đánh giá trích xuất | Pipeline C1–C4, kiểm bằng chứng, bộ máy đánh giá tái lập; corpus 44 báo cáo và AnnoCTR; C1 trên AnnoCTR test: TTP precision 0,769, recall 0,301; C1 trên corpus: 0/1.282 IOC không định vị được sau khi sửa regex; injection: bộ quét 9/10 sau vá | P/R/F1 IOC trên corpus có nhãn [CHỜ NHÓM]; C2–C4 và injection với LLM thật [CHỜ LLM] |
 | M4 — Hỗ trợ nghiệp vụ SME | Bảy màn portal: tổng quan, bảng điều khiển, tra cứu IOC có làm giàu, tài sản có xuất CSV, lỗ hổng, hàng đợi duyệt, xuất dữ liệu | Kết nối OpenCTI thật; khảo sát khả dụng [CHỜ NHÓM] |
 | M5 — Trợ lý có kiểm soát | Máy chủ MCP tám công cụ chỉ đọc, chỉ trả TLP:CLEAR/GREEN; bot Telegram với đề xuất chờ người duyệt; chạy trên fixture | Chạy với OpenCTI và Telegram thật; bộ test yêu cầu nhạy cảm [CHỜ NHÓM] |
-| M6 — Đánh giá hệ thống | 2.151 test Python và 475 test giao diện đạt trên nhánh chính; smoke đầu-cuối 12/12 trên lab, OpenCTI nhập 5.086 Indicator trong 932 giây; C1 xử lý khoảng 111 báo cáo/giây; xuất F07 với 100.000 IOC giả lập khoảng 10 giây lần đầu | RAM trên lab, p95 tra cứu với 100.000 IOC và ổn định 7 ngày [CHỜ NHÓM] |
+| M6 — Đánh giá hệ thống | 2.151 test Python và 479 test giao diện đạt trên nhánh chính; smoke đầu-cuối 12/12 trên lab, OpenCTI nhập 5.086 Indicator trong 932 giây; C1 xử lý khoảng 111 báo cáo/giây; xuất F07 với 100.000 IOC giả lập khoảng 10 giây lần đầu | RAM trên lab, p95 tra cứu với 100.000 IOC và ổn định 7 ngày [CHỜ NHÓM] |
 
 *Bảng KL.1 — Đối chiếu kết quả với mục tiêu tại ngày 23/12/2026.*
 

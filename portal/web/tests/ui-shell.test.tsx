@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
@@ -46,6 +47,15 @@ describe("B58 shared shell", () => {
     await user.click(screen.getByRole("button", { name: "Bỏ lọc Chỉ KEV" }));
     expect(screen.getByRole("checkbox", { name: "Chỉ KEV" })).not.toBeChecked();
     await waitFor(() => expect(screen.queryByRole("button", { name: "Xóa bộ lọc" })).not.toBeInTheDocument());
+  });
+
+  // jsdom không dàn trang: test chỉ khóa các luật CSS; bề rộng thật đo bằng trình duyệt (B61).
+  it("lets the CVE table fit beside the detail panel at 1440 and keeps the affected column readable", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    const beside = 1440 - 15 - 232 - 48 - 16 - 400; // thanh cuộn, menu, lề trang, khe, cột chi tiết
+    expect(Number(/\.cve-app__table \{[^}]*min-width: (\d+)px/.exec(css)?.[1])).toBeLessThanOrEqual(beside);
+    expect(Number(/\.cve-app__table th:nth-child\(3\) \{ min-width: (\d+)px/.exec(css)?.[1])).toBeGreaterThanOrEqual(110);
+    expect(css).not.toMatch(/\.cve-app__table td[^{]*\{ white-space: nowrap/);
   });
 
   it("keeps figures visible while refreshing and exposes chart values to the keyboard", async () => {
