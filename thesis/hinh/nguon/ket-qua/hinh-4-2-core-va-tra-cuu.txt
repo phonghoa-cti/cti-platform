@@ -1,9 +1,9 @@
 # DỮ LIỆU GIẢ LẬP (SYNTHETIC) - kiểm thử thư viện core và tra cứu qua API cục bộ
 $ python -m pytest core/tests
-........................................................................ [ 38%]
-........................................................................ [ 77%]
-...........................................                              [100%]
-187 passed in 10.58s
+........................................................................ [ 37%]
+........................................................................ [ 74%]
+.................................................                        [100%]
+193 passed in 3.65s
 
 $ GET /api/ioc?value=evil[.]example    (vai IT, lược các trường khác)
 {
@@ -17,8 +17,8 @@ $ GET /api/ioc?value=evil[.]example    (vai IT, lược các trường khác)
   "score": {
     "value": 40,
     "level": "medium",
-    "reason": "Nguồn tin cậy 0.80 × 1 nguồn xác nhận (0.50) × thấy lần cuối 0 ngày trước (1.00) = 40
-         điểm",
+    "reason": "Nguồn tin cậy 0.80 × 1 nguồn xác nhận (0.50) × thấy lần cuối dưới 1 giờ trước (1.00)
+        = 40 điểm",
     "parts": {
       "reliability": 0.8,
       "confirmation": 0.5,

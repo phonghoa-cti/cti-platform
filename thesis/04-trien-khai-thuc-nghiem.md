@@ -93,7 +93,7 @@ value = min(100.0, 100 * inp.reliability * confirm * fresh * asset)
 
 Kết quả trả score, parts và reason để nhân viên IT biết vì sao cần ưu tiên một dấu hiệu. Hàm penalize_false_positive giảm độ tin cậy mỗi lần được báo nhầm 0,02, với sàn 0,1; hàm mới có test đơn vị, chưa luồng nào trong hệ thống gọi tới, và chưa có vòng phản hồi thực tế hoặc tác vụ scorer định kỳ (mục 4.12). Điểm cao không phải xác suất doanh nghiệp bị tấn công và không kích hoạt chặn tự động.
 
-Kiểm thử core/tests bao gồm chuẩn hóa, trích xuất, allowlist, điểm, gộp liên nguồn, làm giàu và preflight cấu hình demo; trên nhánh chính có 187 ca, cùng đạt trong lần chạy ngày 23/12/2026 (Hình 4.2).
+Kiểm thử core/tests bao gồm chuẩn hóa, trích xuất, allowlist, điểm, gộp liên nguồn, làm giàu và preflight cấu hình demo; trên nhánh chính có 193 ca, cùng đạt trong lần chạy ngày 23/12/2026 (Hình 4.2).
 
 ![Hình 4.2 — Kết quả kiểm thử core và hai lượt tra cứu qua API cục bộ, một IOC có điểm kèm lý do và một IOC thuộc allowlist](hinh/hinh-4-2-core-va-tra-cuu.png)
 
@@ -659,8 +659,8 @@ Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ
 | Cổng | Lệnh | Kết quả |
 |---|---|---|
 | Ruff | ruff check .; ruff format --check . | Sạch; 395 tệp đã định dạng |
-| pytest | python -m pytest -q | 2.151 đạt, 3 bỏ qua, 0 lỗi (một tiến trình) |
-| Vitest | npx vitest run --maxWorkers=2 | 479 đạt, 7 bỏ qua, 0 lỗi |
+| pytest | python -m pytest -q | 2.158 đạt, 3 bỏ qua, 0 lỗi (một tiến trình) |
+| Vitest | npx vitest run --maxWorkers=2 | 481 đạt, 7 bỏ qua, 0 lỗi |
 | TypeScript | npx tsc --noEmit | Không lỗi |
 | ESLint | npx eslint . --max-warnings=0 | Sạch |
 | Build giao diện | npm run build | Thành công |
@@ -668,7 +668,7 @@ Bảng 4.13 là số liệu kiểm thử chính thức của quyển, lấy từ
 
 *Bảng 4.13 — Kết quả cổng kiểm thử trên nhánh chính ngày 23/12/2026; dữ liệu nghiệp vụ trong test là giả lập.*
 
-Mọi cổng trong bảng được chạy trên cùng một mốc mã; bảng ghi kết quả cuối cùng của từng cổng. Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố 2.154 ca pytest (kể cả 3 ca bỏ qua) theo mô-đun: core 187, extractor 1.104, portal_api 605, connectors 205 (MST 14, VSEC 12, playbook 40, Feodo Tracker 8, CERT-FR 6, IPsum 7, ThreatFox 18, URLhaus 4, bộ lập lịch 96), mcp-server 40 và scripts 13. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
+Mọi cổng trong bảng được chạy trên cùng một mốc mã; bảng ghi kết quả cuối cùng của từng cổng. Ba ca pytest bỏ qua thuộc phần kiểm catalog ATT&CK chính thức, cần biến môi trường trỏ tới snapshot v20.1 đã ghim ngoài kho mã; bảy ca Vitest bỏ qua cần bản ghi phản hồi thật của API CVE. Phân bố 2.161 ca pytest (kể cả 3 ca bỏ qua) theo mô-đun: core 193, extractor 1.104, portal_api 606, connectors 205 (MST 14, VSEC 12, playbook 40, Feodo Tracker 8, CERT-FR 6, IPsum 7, ThreatFox 18, URLhaus 4, bộ lập lịch 96), mcp-server 40 và scripts 13. Các ca dùng fixture, mock hoặc dữ liệu tổng hợp; số test đạt không phải chất lượng mô hình hay kết quả trên dữ liệu thật.
 
 Các số đo hiệu năng, tài nguyên, độ ổn định và chất lượng trích xuất được trình bày tại mục 4.11. Báo cáo ngày 12/11/2026 ghi bằng chứng giao diện chủ yếu ở độ phân giải 1280×720, viewport 360/1440 chưa kiểm đầy đủ [E16]; cần tái xác nhận ở bản tích hợp cuối. Kết quả kiểm thử chức năng lớn không đồng nghĩa MVP hoàn thành.
 
@@ -872,7 +872,7 @@ Các mục trên để dành cho kết quả sau khi nhóm thực hiện và lư
 
 ## 4.13. Tiểu kết chương
 
-Đến ngày 23/12/2026, Phong Hỏa đã có nền xử lý IOC với làm giàu và gộp liên nguồn, bộ lập lịch thu thập với bốn feed IOC quốc tế đã chạy thật và luồng đầu-cuối từ feed qua OpenCTI tới blocklist, TAXII đã chạy đạt trên lab, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, bảy màn nghiệp vụ gồm bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Bộ kiểm thử trên nhánh chính có 2.151 ca Python và 479 ca giao diện đạt.
+Đến ngày 23/12/2026, Phong Hỏa đã có nền xử lý IOC với làm giàu và gộp liên nguồn, bộ lập lịch thu thập với bốn feed IOC quốc tế đã chạy thật và luồng đầu-cuối từ feed qua OpenCTI tới blocklist, TAXII đã chạy đạt trên lab, extractor có kiểm bằng chứng, hai connector tin Việt Nam ở mức mã và kiểm thử ngoại tuyến, hàng đợi duyệt và xuất STIX, bảy màn nghiệp vụ gồm bảng điều khiển và trang xuất dữ liệu cho thiết bị phòng thủ, máy chủ MCP và bot Telegram, cùng các lát cắt MVP F19–F22. OpenCTI đã chạy trên lab với dữ liệu MITRE ATT&CK và CISA KEV, và portal đã hiển thị ảnh chụp CVE thật. Bộ kiểm thử trên nhánh chính có 2.158 ca Python và 481 ca giao diện đạt.
 
 Về thực nghiệm, đề tài đã có bộ dữ liệu 44 báo cáo thật, bộ nhãn công khai AnnoCTR và bộ máy đánh giá tái lập. Kết quả đầu tiên cho thấy C1 xử lý khoảng 111 báo cáo mỗi giây, trích TTP với precision 0,769 nhưng recall chỉ 0,301 trên tập test của AnnoCTR, vì phần lớn kỹ thuật được mô tả bằng lời chứ không bằng mã; đây là căn cứ để đưa LLM vào C2–C4. Phép đo prompt injection đã lộ ra và giúp vá hai điểm yếu của lớp phòng vệ; lần chạy C1 trên corpus thật lộ ra lỗi cắt IOC của regex, đã được sửa để tỉ lệ IOC không định vị được về 0/1.282. Lần chạy trên lab cho thấy cơ chế suy giảm loại đúng IOC cũ khỏi blocklist, đồng thời làm lộ và giúp sửa lỗi mốc thời gian dùng chung giữa các IOC cùng nguồn.
 

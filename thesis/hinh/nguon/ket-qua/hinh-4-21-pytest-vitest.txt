@@ -1,4 +1,4 @@
-# Kiểm thử toàn bộ trên mã ecb18cd; ca kiểm dùng fixture và dữ liệu tổng hợp
+# Kiểm thử toàn bộ trên mã 0a3a162; ca kiểm dùng fixture và dữ liệu tổng hợp
 $ python -m pytest -rs    (lược các dòng tiến độ)
 SKIPPED [1] extractor\tests\test_attack_catalog_official.py:57: set
     PHONGHOA_ATTACK_OFFICIAL_SNAPSHOT to the pinned MITRE v20.1 asset
@@ -6,10 +6,10 @@ SKIPPED [1] extractor\tests\test_attack_catalog_official.py:176: set
     PHONGHOA_ATTACK_OFFICIAL_SNAPSHOT to the pinned MITRE v20.1 asset
 SKIPPED [1] extractor\tests\test_attack_catalog_official.py:192: set
     PHONGHOA_ATTACK_OFFICIAL_SNAPSHOT to the pinned MITRE v20.1 asset
-2151 passed, 3 skipped in 290.79s (0:04:50)
+2158 passed, 3 skipped in 141.24s (0:02:21)
 
 $ npx vitest run --maxWorkers=2 --testTimeout=30000    (trong portal/web, lược từng tệp)
 RUN  v5.1.0 portal/web
 Test Files  27 passed | 1 skipped (28)
-Tests  479 passed | 7 skipped (486)
-Duration  69.05s (environment 42%, tests 41%, setup 12%, import 5%, transform 1%)
+Tests  481 passed | 7 skipped (488)
+Duration  46.09s (tests 51%, environment 36%, setup 9%, import 3%)

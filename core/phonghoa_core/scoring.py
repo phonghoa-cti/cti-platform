@@ -82,11 +82,19 @@ def score(inp: ScoreInput) -> ScoreResult:
     reason = (
         f"Nguồn tin cậy {parts['reliability']:.2f}"
         f" × {inp.confirmations} nguồn xác nhận ({parts['confirmation']:.2f})"
-        f" × thấy lần cuối {inp.days_since_last_seen:g} ngày trước ({parts['freshness']:.2f})"
+        f" × thấy lần cuối {_ago(inp.days_since_last_seen)} ({parts['freshness']:.2f})"
         + (" × liên quan tài sản (1.30)" if inp.asset_match else "")
         + f" = {round(value)} điểm"
     )
     return ScoreResult(round(value), parts, reason)
+
+
+def _ago(days: float) -> str:
+    """Tuổi cho người đọc (làm tròn xuống); điểm vẫn tính trên số ngày chính xác."""
+    if days >= 1:
+        return f"{int(days)} ngày trước"
+    hours = int(days * 24)
+    return f"{hours} giờ trước" if hours else "dưới 1 giờ trước"
 
 
 def penalize_false_positive(reliability: float) -> float:

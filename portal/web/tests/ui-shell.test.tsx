@@ -58,6 +58,13 @@ describe("B58 shared shell", () => {
     expect(css).not.toMatch(/\.cve-app__table td[^{]*\{ white-space: nowrap/);
   });
 
+  it("lets the CVE detail panel scroll on its own instead of stretching the row past the table (B64)", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    const beside = /^\.cve-app__detail \{([^}]*)\}/m.exec(css)?.[1] ?? "";
+    for (const rule of ["position: sticky", "contain: size", "align-self: stretch", "min-height: min(600px, calc(100vh - 80px))", "overflow-y: auto"]) expect(beside).toContain(rule);
+    expect(css).toMatch(/\.cve-app__detail \{ position: static; align-self: auto; contain: none; min-height: 0; max-height: none; \}/);
+  });
+
   it("keeps figures visible while refreshing and exposes chart values to the keyboard", async () => {
     const sample = createSampleDashboardProvider();
     const load = vi.fn().mockImplementationOnce(() => sample.load()).mockReturnValue(new Promise(() => {}));

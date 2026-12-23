@@ -41,7 +41,7 @@ python thesis/hinh/nguon/dung_hinh.py hinh-4-2-core-va-tra-cuu hinh-4-7-evaluato
 ```
 
 Cần cài các tệp `*.lock` như `.github/workflows/ci.yml` và `stix2-validator`. Riêng 4-21 cần `npm ci` trong `portal/web` và chạy khoảng 6 phút; 4-20 và 4-9 mở cổng 127.0.0.1 tạm rồi tự đóng.
-Lần chạy hiện có: ngày 23/12/2026, mã `ecb18cd`. Số ca kiểm thử đổi thì sửa cả Hình 4.21 lẫn Bảng 4.13.
+Lần chạy hiện có: ngày 23/12/2026, mã `0a3a162`. Số ca kiểm thử đổi thì sửa cả Hình 4.21 lẫn Bảng 4.13.
 
 ## Hình chưa có
 

@@ -6,6 +6,7 @@
    "window_days": 30,
    "total": 382,
    "high": 18,
+   "max_score": 70,
    "new_24h": 2,
    "by_type": [
     {
@@ -414,6 +415,7 @@
    ]
   },
   "cves": {
+   "has_technologies": true,
    "matched": 2,
    "kev": 1,
    "top": [
