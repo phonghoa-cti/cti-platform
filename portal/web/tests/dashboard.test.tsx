@@ -64,6 +64,36 @@ describe("F06 dashboard page", () => {
     expect(screen.getByRole("link", { name: "Về trang API" })).toHaveAttribute("href", "/bang-dieu-khien");
   });
 
+  it("shows five techniques per tactic, says how many are hidden and expands from the keyboard", async () => {
+    const data = copy();
+    const many = Array.from({ length: 8 }, (_, index) => ({ technique: `T1${100 + index}`, tactic: "execution" as const, count: 20 - index }));
+    data.iocs!.techniques = [...many, { technique: "T1486", tactic: "impact", count: 1 }];
+    const user = userEvent.setup();
+    render(<DashboardApp mode="api" provider={provider(async () => data)} />);
+
+    const toggle = await screen.findByRole("button", { name: "Hiện tất cả 9 kỹ thuật" });
+    const execution = screen.getByRole("region", { name: "Thực thi" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("5 kỹ thuật nhiều IOC nhất mỗi chiến thuật · đang ẩn 3 trên 9 kỹ thuật")).toBeInTheDocument();
+    expect(within(execution).getAllByRole("listitem")).toHaveLength(5);
+    expect(within(execution).getByLabelText("T1100, Thực thi: 20 IOC")).toBeInTheDocument();
+    expect(within(execution).getByText("+3 đang ẩn")).toBeInTheDocument();
+
+    toggle.focus();
+    await user.keyboard("{Enter}");
+    expect(within(execution).getAllByRole("listitem")).toHaveLength(8);
+    expect(toggle).toHaveFocus();
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle).toHaveTextContent("Thu gọn");
+    expect(screen.queryByText(/đang ẩn/)).not.toBeInTheDocument();
+
+    await user.keyboard("{Enter}");
+    expect(within(execution).getAllByRole("listitem")).toHaveLength(5);
+    await user.click(screen.getByRole("button", { name: "English" }));
+    expect(screen.getByRole("button", { name: "Show all 9 techniques" })).toBeInTheDocument();
+    expect(screen.getByText("Top 5 techniques by IOC count per tactic · 3 of 9 hidden")).toBeInTheDocument();
+  });
+
   it("keeps the CVE block when the IOC snapshot is missing, and says empty is not safe", async () => {
     render(<DashboardApp mode="api" provider={provider(async () => ({ ...copy(), iocs: null }))} />);
 

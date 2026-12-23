@@ -453,9 +453,9 @@ Giới hạn hiện tại: mỗi kỹ thuật ATT&CK chỉ được xếp vào m
 
 Ngày 23/12/2026, sau khi có thêm ThreatFox, hai khối mã độc và heatmap đã có dữ liệu thật (Hình 4.14a, 4.14b). Ảnh chụp có 7.701 IOC, trong đó 877 IOC có quan hệ còn hiệu lực. Dashboard đếm 7.183 IOC sau khi bỏ IOC thuộc allowlist, trong đó 3.136 IOC thấy lần đầu trong 24 giờ; biểu đồ theo ngày tách được ba ngày có dữ liệu (19/12: 3.772 IOC, 22/12: 1.642, 23/12: 1.769) thay vì dồn vào một ngày. IPsum không công bố ngày thấy của từng IP, nên với nguồn này “thấy lần đầu” là ngày hệ thống nhận IP lần đầu. Năm mã độc nhiều IOC nhất là IClickFix 211, ZStealer 210, ClearFake 66, ValleyRAT 56 và Vidar 52; heatmap có 139 kỹ thuật, suy ra từ quan hệ uses của MITRE ATT&CK với các mã độc trùng tên. Đây là kỹ thuật mã độc đó từng dùng, không phải kỹ thuật quan sát được trên từng IOC. 348 trong 877 IOC có quan hệ mang cờ trang hợp pháp bị chiếm quyền, nên thứ hạng mã độc phản ánh một phần số trang bị chiếm chứ không chỉ số máy chủ của kẻ tấn công. Khối nhóm tấn công vẫn trống vì ThreatFox không ghi nhóm, còn quan hệ tới nhóm của CERT-FR thuộc IOC đã bị thu hồi. Khối CVE bằng 0 vì phiên demo chưa khai báo công nghệ.
 
-![Hình 4.14a — Bảng điều khiển trên ảnh chụp lab ngày 23/12/2026: 7.183 IOC, IOC mới theo ngày, IOC theo loại và phần đầu heatmap ATT&CK](hinh/bang-dieu-khien-that.png)
+![Hình 4.14a — Bảng điều khiển trên ảnh chụp lab ngày 23/12/2026: 7.183 IOC, IOC mới theo ngày, IOC theo loại và heatmap ATT&CK thu gọn](hinh/bang-dieu-khien-that.png)
 
-*Hình 4.14a — Bảng điều khiển trên dữ liệu thật của lab, sau khi mỗi IOC có mốc thời gian riêng (mục 4.11.7).*
+*Hình 4.14a — Bảng điều khiển trên dữ liệu thật của lab, sau khi mỗi IOC có mốc thời gian riêng (mục 4.11.7). Heatmap mặc định hiện năm kỹ thuật nhiều IOC nhất mỗi chiến thuật, đang ẩn 87 trên 139; nút "Hiện tất cả" mở phần còn lại.*
 
 ![Hình 4.14b — Phần dưới của bảng điều khiển: mã độc nổi bật, nhóm tấn công trống, IOC theo nguồn](hinh/bang-dieu-khien-that-ma-doc.png)
 

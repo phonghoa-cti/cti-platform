@@ -87,6 +87,25 @@ describe("IOC lookup interaction", () => {
     expect(screen.getByText("API connection · F07 snapshot synced from OpenCTI · TLP:CLEAR/GREEN indicators only")).toBeInTheDocument();
   });
 
+  it("labels and formats first and last seen per source instead of raw ISO values", async () => {
+    const result = { ...found, sources: [
+      { name: "Nguồn A", firstSeen: "2026-12-19T09:57:53.909000Z", lastSeen: "2026-12-22T20:29:00Z" },
+      { name: "Nguồn B", firstSeen: "2026-12-20T01:00:00Z" },
+    ] } as LookupResponse;
+    const user = await submit("evil.com", source(vi.fn().mockResolvedValue(result)));
+
+    const first = (await screen.findByText("Nguồn A")).closest("li")!;
+    expect(first).toHaveTextContent("Thấy lần đầu: 16:57 19/12/26");
+    expect(first).toHaveTextContent("Thấy gần nhất: 03:29 23/12/26");
+    const second = screen.getByText("Nguồn B").closest("li")!;
+    expect(second).toHaveTextContent("Thấy lần đầu: 08:00 20/12/26");
+    expect(second).not.toHaveTextContent("Thấy gần nhất");
+    expect(screen.queryByText(/2026-12-19T/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "English" }));
+    expect(first).toHaveTextContent("First seen: 19/12/2026, 16:57");
+  });
+
   it("starts idle, sends one exact value, and announces loading", async () => {
     const pending = deferred<LookupResponse>();
     const lookup = vi.fn().mockReturnValue(pending.promise);
