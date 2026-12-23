@@ -283,6 +283,17 @@ describe("W04 technology panel", () => {
 });
 
 describe("W04 technology tab injection", () => {
+  it("opens the technology tab when the address ends in #cong-nghe (B64)", async () => {
+    window.history.replaceState(null, "", "/tai-san#cong-nghe");
+    try {
+      render(<AssetsApp dataSource={assets} technologyProvider={provider()} />);
+      await waitFor(() => expect(screen.getByRole("tab", { name: "Công nghệ" })).toHaveAttribute("aria-selected", "true"));
+      expect(await screen.findByText("FortiOS", { exact: false })).toBeVisible();
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+  });
+
   it("keeps a pending mutation owned by the same provider across tabs and requires a later successful reconcile", async () => {
     const mutation = deferred<TechnologyItem>();
     const source = provider({

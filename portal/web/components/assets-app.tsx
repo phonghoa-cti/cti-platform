@@ -95,6 +95,11 @@ export function AssetsApp({
     };
   }, [load, type]);
 
+  // Bảng điều khiển dẫn tới /tai-san#cong-nghe. Đọc sau khi gắn trang vì bản prerender không biết hash.
+  useEffect(() => {
+    if (window.location.hash === "#cong-nghe") queueMicrotask(() => setTechnologyActive(true));
+  }, []);
+
   const switchType = (next: AssetType) => {
     if (next === type && !technologyActive) return;
     const reloadCurrentType = next === type && technologyActive;
