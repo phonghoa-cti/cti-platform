@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  actor U as Người nạp
+  participant X as Extractor (CLI)
+  participant Q as Kho nháp SQLite
+  participant P as Portal API
+  actor A as Người duyệt
+  participant O as OpenCTI
+  U->>X: Báo cáo, nguồn, TLP
+  Note over X: Parser, quét chèn lệnh, trích IOC, kiểm bằng chứng
+  X->>Q: Ghi nháp pending
+  Note over A: Phải khác người tạo nháp
+  A->>P: Mở bản nháp
+  P->>Q: Đọc nháp
+  P-->>A: Văn bản, bằng chứng, cảnh báo
+  A->>P: Lưu lựa chọn IOC
+  P->>Q: Kiểm phiên bản, ghi audit
+  A->>P: Duyệt hoặc từ chối
+  P->>Q: Đổi trạng thái và ghi audit
+  Note over Q,P: Một giao dịch duy nhất
+  P-->>A: Kết quả
+  Note over Q,O: Bản đã duyệt được CLI xuất ra tệp STIX
+  Q-->>O: Nhập tệp STIX (dự kiến, chưa hiện thực)

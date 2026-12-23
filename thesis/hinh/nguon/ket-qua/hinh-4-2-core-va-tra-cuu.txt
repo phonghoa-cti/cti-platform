@@ -1,0 +1,55 @@
+# DỮ LIỆU GIẢ LẬP (SYNTHETIC) - kiểm thử thư viện core và tra cứu qua API cục bộ
+$ python -m pytest core/tests
+........................................................................ [ 38%]
+........................................................................ [ 77%]
+...........................................                              [100%]
+187 passed in 10.58s
+
+$ GET /api/ioc?value=evil[.]example    (vai IT, lược các trường khác)
+{
+  "ioc": {
+    "type": "domain",
+    "value": "evil.example",
+    "display": "evil[.]example"
+  },
+  "state": "found",
+  "tlp": "TLP:GREEN",
+  "score": {
+    "value": 40,
+    "level": "medium",
+    "reason": "Nguồn tin cậy 0.80 × 1 nguồn xác nhận (0.50) × thấy lần cuối 0 ngày trước (1.00) = 40
+         điểm",
+    "parts": {
+      "reliability": 0.8,
+      "confirmation": 0.5,
+      "freshness": 1.0,
+      "asset": 1.0
+    }
+  },
+  "sources": [
+    {
+      "name": "Synthetic Alpha",
+      "first_seen": "2026-11-11T00:00:00Z",
+      "last_seen": "2026-11-11T00:00:00Z",
+      "tlp": "TLP:GREEN"
+    }
+  ]
+}
+
+$ GET /api/ioc?value=8.8.8.8    (vai IT, lược các trường khác)
+{
+  "ioc": {
+    "type": "ipv4",
+    "value": "8.8.8.8",
+    "display": "8[.]8[.]8[.]8"
+  },
+  "state": "allowlisted",
+  "tlp": "TLP:CLEAR",
+  "score": {
+    "value": 0,
+    "level": "low",
+    "reason": "IOC nằm trong allowlist (hạ tầng hợp pháp) nên điểm = 0.",
+    "parts": null
+  },
+  "sources": []
+}

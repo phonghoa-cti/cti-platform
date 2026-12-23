@@ -1,0 +1,14 @@
+flowchart TB
+  C["Dữ liệu tham chiếu<br/>ảnh chụp CVE: KEV, NVD<br/>(EPSS chưa thu thập)"]:::ngoai --> M["Khớp nhà cung cấp + sản phẩm<br/>đúng chữ, không phân biệt hoa thường"]:::nhom
+  A["Doanh nghiệp khai báo<br/>TechnologyStore"]:::ngoai --> M
+  M --> R["Xếp hạng ứng viên<br/>KEV, EPSS, CVSS, ngày công bố"]:::nhom
+  S["Trạng thái do người ghi<br/>đang mở, đang xử lý, đã vá,<br/>không ảnh hưởng + audit"]:::ngoai --> G["Ghép trạng thái<br/>theo từng cặp công nghệ, CVE"]:::nhom
+  R --> G
+  G --> V["Kiểm phiên bản thủ công<br/>hệ thống KHÔNG đánh giá"]:::nguoi
+  G --> D["IT, analyst, admin:<br/>danh sách và chi tiết"]:::loi
+  G --> L["Lãnh đạo:<br/>chỉ số tổng hợp"]:::loi
+  V -- "cập nhật trạng thái" --> S
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000

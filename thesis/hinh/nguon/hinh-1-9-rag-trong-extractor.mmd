@@ -1,0 +1,18 @@
+flowchart TB
+  B["Báo cáo gốc<br/>(dữ liệu không tin cậy)"]:::ngoai
+  B -- "tạo query" --> Q["Truy hồi theo từ khóa<br/>top 5, tối đa 4.096 byte"]:::nhom
+  K[("Catalog ATT&CK<br/>ghim phiên bản và hash")]:::loi --> Q
+  Q --> C["Context tham chiếu<br/>không phải bằng chứng"]:::nhom
+  B -- "trường riêng: báo cáo" --> L["LLM (nhiệt độ 0)"]:::chua
+  C -- "trường riêng: context" --> L
+  L --> V{{"Kiểm schema, quote<br/>và mã trong catalog"}}:::nhom
+  B -- "quote phải có trong báo cáo gốc" --> V
+  K -- "mã phải còn hiệu lực" --> V
+  V -- "đạt" --> D["Bản nháp, chờ người duyệt"]:::nguoi
+  V -- "không đạt" --> X["Loại hoặc đánh dấu<br/>thiếu bằng chứng"]:::tuchoi
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef chua fill:#fff,stroke:#000,stroke-width:1.5px,stroke-dasharray:6 4,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000
+  classDef tuchoi fill:#fff,stroke:#999,color:#333

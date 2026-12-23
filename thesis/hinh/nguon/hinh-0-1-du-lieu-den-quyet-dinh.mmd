@@ -1,0 +1,19 @@
+flowchart TB
+  subgraph V["Dữ liệu rời rạc"]
+    A["Feed IOC"]:::ngoai
+    B["Bản tin, báo cáo Việt/Anh"]:::ngoai
+    C["CVE, KEV, ATT&CK"]:::ngoai
+  end
+  V --> X["<b>Xử lý</b><br/>chuẩn hóa, khử trùng lặp,<br/>giữ nguồn và thời điểm"]:::nhom
+  X --> P["<b>Phân tích</b><br/>chấm điểm, làm giàu,<br/>kiểm bằng chứng"]:::nhom
+  T["Hồ sơ doanh nghiệp:<br/>tên miền, dải IP, công nghệ"]:::ngoai --> D
+  P --> D["<b>Đối chiếu tài sản</b><br/>có liên quan tới mình không?"]:::nhom
+  D --> I["<b>CTI có ngữ cảnh</b><br/>nguồn, thời điểm, điểm, lý do"]:::loi
+  I --> N{{"Người có thẩm quyền<br/>quyết định"}}:::nguoi
+  N --> R1["Theo dõi hoặc điều tra"]:::nhom
+  N --> R2["Cập nhật quy tắc<br/>phòng thủ"]:::nhom
+  N -. "phản hồi: báo nhầm,<br/>nhu cầu mới" .-> X
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000

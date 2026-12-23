@@ -1,0 +1,19 @@
+flowchart TB
+  A["Lịch hoặc yêu cầu hợp lệ"]:::ngoai --> B{{"Nguồn và quyền<br/>được xác nhận?"}}:::nhom
+  B -- "chưa" --> Z["Bỏ qua, ghi trạng thái"]:::tuchoi
+  B -- "có" --> C["Kiểm robots, tải RSS/HTML<br/>tối đa 2 MiB, 15 giây"]:::nhom
+  C --> D{{"Tải và parse<br/>thành công?"}}:::nhom
+  D -- "không" --> E["Ghi lỗi, giãn cách thử lại<br/>giữ dữ liệu cũ"]:::tuchoi
+  D -- "có" --> F["Lọc bài, trích IOC và CVE<br/>giữ URL nguồn, ngày, TLP"]:::nhom
+  F -- "sai trường, trùng,<br/>không liên quan" --> L["Loại, đếm số bài"]:::tuchoi
+  F --> S["Tệp STIX để kiểm tra<br/>nhãn unverified"]:::nhom
+  F -.-> G{{"Đã nhận cùng<br/>phiên bản nội dung?"}}:::chua
+  G -. "có" .-> H["Không tạo nháp lặp"]:::chua
+  G -. "không" .-> I["Envelope: văn bản,<br/>metadata, hash, TLP"]:::chua
+  I -.-> J["AI extractor"]:::nhom
+  J --> K["Hàng chờ duyệt W05"]:::nguoi
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef chua fill:#fff,stroke:#000,stroke-width:1.5px,stroke-dasharray:6 4,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000
+  classDef tuchoi fill:#fff,stroke:#999,color:#333

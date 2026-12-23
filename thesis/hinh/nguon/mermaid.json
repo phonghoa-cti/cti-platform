@@ -1,0 +1,27 @@
+{
+  "theme": "base",
+  "look": "classic",
+  "themeCSS": ".messageText { paint-order: stroke; stroke: #fff; stroke-width: 5px; }",
+  "layout": "elk",
+  "elk": { "mergeEdges": false, "nodePlacementStrategy": "NETWORK_SIMPLEX", "considerModelOrder": "NODES_AND_EDGES" },
+  "themeVariables": {
+    "fontFamily": "Arial, sans-serif",
+    "fontSize": "16px",
+    "useGradient": false,
+    "dropShadow": "none",
+    "primaryColor": "#ffffff",
+    "primaryBorderColor": "#222222",
+    "primaryTextColor": "#000000",
+    "lineColor": "#222222",
+    "textColor": "#000000",
+    "clusterBkg": "#fafafa",
+    "clusterBorder": "#555555",
+    "edgeLabelBackground": "#ffffff",
+    "actorBkg": "#eeeeee",
+    "actorBorder": "#222222",
+    "noteBkgColor": "#f2f2f2",
+    "noteBorderColor": "#777777"
+  },
+  "flowchart": { "nodeSpacing": 28, "rankSpacing": 38, "padding": 10, "wrappingWidth": 320, "htmlLabels": true, "useMaxWidth": false },
+  "sequence": { "actorMargin": 30, "width": 126, "wrap": true, "messageFontSize": 16, "noteFontSize": 15, "actorFontSize": 16, "mirrorActors": false, "useMaxWidth": false }
+}

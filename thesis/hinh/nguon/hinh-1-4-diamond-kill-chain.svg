@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="16" fill="#000" viewBox="0 0 770 490" width="770" height="490">
+<defs><marker id="mt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<rect width="770" height="490" fill="#fff"/>
+<text x="200" y="24" text-anchor="middle" font-weight="700">Diamond Model: một sự kiện, bốn đỉnh</text>
+<path d="M200 80L340 215L200 350L60 215z" fill="none" stroke="#000" stroke-width="1.5"/>
+<path d="M200 80V350" fill="none" stroke="#000" stroke-width="1.5" />
+<path d="M60 215H340" fill="none" stroke="#000" stroke-width="1.5" />
+<rect x="138" y="55" width="124" height="50" fill="#eeeeee" stroke="#000" stroke-width="1.5"/>
+<text x="200" y="76" text-anchor="middle" font-weight="700">Adversary</text>
+<text x="200" y="96" text-anchor="middle">đối tượng</text>
+<rect x="268" y="190" width="124" height="50" fill="#eeeeee" stroke="#000" stroke-width="1.5"/>
+<text x="330" y="211" text-anchor="middle" font-weight="700">Capability</text>
+<text x="330" y="231" text-anchor="middle">năng lực</text>
+<rect x="138" y="325" width="124" height="50" fill="#eeeeee" stroke="#000" stroke-width="1.5"/>
+<text x="200" y="346" text-anchor="middle" font-weight="700">Victim</text>
+<text x="200" y="366" text-anchor="middle">nạn nhân</text>
+<rect x="10" y="190" width="124" height="50" fill="#eeeeee" stroke="#000" stroke-width="1.5"/>
+<text x="72" y="211" text-anchor="middle" font-weight="700">Infrastructure</text>
+<text x="72" y="231" text-anchor="middle">hạ tầng</text>
+<path d="M420 10V480" fill="none" stroke="#000" stroke-width="1.5" stroke="#999" stroke-dasharray="4 4"/>
+<text x="590" y="24" text-anchor="middle" font-weight="700">Cyber Kill Chain: theo giai đoạn</text>
+<rect x="490" y="40" width="200" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="590" y="57" text-anchor="middle">Reconnaissance</text>
+<path d="M590 64V73" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<rect x="490" y="74" width="200" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="590" y="91" text-anchor="middle">Weaponization</text>
+<path d="M590 98V107" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<rect x="490" y="108" width="200" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="590" y="125" text-anchor="middle">Delivery</text>
+<path d="M590 132V141" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<rect x="490" y="142" width="200" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="590" y="159" text-anchor="middle">Exploitation</text>
+<path d="M590 166V175" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<rect x="490" y="176" width="200" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="590" y="193" text-anchor="middle">Installation</text>
+<path d="M590 200V209" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<rect x="490" y="210" width="200" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="590" y="227" text-anchor="middle">Command and Control</text>
+<path d="M590 234V243" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<rect x="490" y="244" width="200" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="590" y="261" text-anchor="middle">Actions on Objectives</text>
+<text x="590" y="306" text-anchor="middle" font-weight="700">ATT&amp;CK: theo mục tiêu và hành vi</text>
+<rect x="440" y="320" width="120" height="30" fill="#dddddd" stroke="#000" stroke-width="1.5"/>
+<text x="500" y="340" text-anchor="middle">Initial Access</text>
+<rect x="580" y="320" width="172" height="30" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="666" y="340" text-anchor="middle">Phishing</text>
+<path d="M560 335H578" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<rect x="440" y="362" width="120" height="30" fill="#dddddd" stroke="#000" stroke-width="1.5"/>
+<text x="500" y="382" text-anchor="middle">Persistence</text>
+<rect x="580" y="362" width="172" height="30" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="666" y="382" text-anchor="middle">Scheduled Task/Job</text>
+<path d="M560 377H578" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<rect x="440" y="404" width="120" height="30" fill="#dddddd" stroke="#000" stroke-width="1.5"/>
+<text x="500" y="424" text-anchor="middle">Exfiltration</text>
+<rect x="580" y="404" width="172" height="30" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="666" y="424" text-anchor="middle">Exfiltration Over C2</text>
+<path d="M560 419H578" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#mt)"/>
+<text x="590" y="466" text-anchor="middle">không bắt buộc thứ tự, có thể lặp</text>
+<text x="200" y="420" text-anchor="middle">Nối các đỉnh để hỏi tiếp:</text>
+<text x="200" y="442" text-anchor="middle">hạ tầng này thuộc ai, nhắm vào ai,</text>
+<text x="200" y="464" text-anchor="middle">dùng năng lực gì?</text>
+</svg>

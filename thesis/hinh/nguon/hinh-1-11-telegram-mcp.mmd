@@ -1,0 +1,16 @@
+flowchart TB
+  U["Người dùng Telegram<br/>đã đăng ký"]:::nguoi --> H["Trợ lý (Hermes / bot)<br/>= MCP host"]:::nhom
+  H --> C["MCP client"]:::nhom
+  C --> S["MCP server<br/>công cụ hẹp, chỉ đọc"]:::nhom
+  S -. "đọc theo quyền" .-> P["API Phong Hỏa"]:::nhom
+  S -. "đọc theo quyền" .-> O[("OpenCTI")]:::loi
+  H -- "đề xuất, không thực thi" --> Q["Hàng đợi đề xuất"]:::nhom
+  Q --> A{{"Người duyệt<br/>khác người đề xuất"}}:::nguoi
+  A -. "đồng ý" .-> B["Backend thực hiện<br/>theo chính sách, ghi audit"]:::chua
+  A -- "từ chối" --> X["Đóng đề xuất"]:::tuchoi
+  B -.-> O
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef chua fill:#fff,stroke:#000,stroke-width:1.5px,stroke-dasharray:6 4,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000
+  classDef tuchoi fill:#fff,stroke:#999,color:#333

@@ -34,7 +34,9 @@ Theo tài liệu triển khai OpenCTI [4], hệ thống gồm platform, worker v
 
 OpenCTI phân loại connector theo các nhóm chức năng, chẳng hạn nhập từ nguồn bên ngoài, làm giàu dữ liệu, phân tích nội bộ, nhập/xuất tệp và tích hợp stream. Connector không chỉ sao chép dữ liệu: nó phải chuyển đổi phù hợp, cung cấp metadata và kiểm soát lỗi. Cần phân biệt connector gọi nguồn với thành phần nhận đầu ra LLM; nguồn có cấu trúc có thể được kiểm tra theo chính sách nguồn, còn bản nháp AI phải có quyết định duyệt.
 
-[HÌNH: Hình 2.1 — Kiến trúc khái niệm OpenCTI gồm platform/API, worker, connector và các dịch vụ dữ liệu phụ trợ; bên ngoài là connector Việt Nam, AI extractor/hàng đợi, portal và MCP của Phong Hỏa. Chú thích phần nào tái sử dụng, phần nào nhóm dự kiến phát triển.]
+![Hình 2.1 — Kiến trúc khái niệm OpenCTI và phần nối với Phong Hỏa](hinh/hinh-2-1-kien-truc-opencti.png)
+
+*Hình 2.1 — Kiến trúc khái niệm OpenCTI và phần nối với Phong Hỏa. Khối xám viền đậm là phần tái sử dụng, khối trắng là phần nhóm phát triển. Nét liền là phần đã có trong mã, nét đứt là phần dự kiến hoặc chưa nghiệm thu.*
 
 Tài liệu triển khai cho thấy OpenCTI và các phụ thuộc cần tài nguyên đáng kể. Với máy Ubuntu i3/16 GB, nhóm dự kiến giảm số worker/connector hoạt động và đo mức dùng RAM, disk và độ ổn định trước khi tăng tải. Theo tài liệu triển khai chính thức, mức khuyến nghị tối thiểu là OpenCTI Core 2 nhân/≥ 8 GB RAM, ElasticSearch/OpenSearch 2 nhân/≥ 8 GB RAM/SSD ≥ 16 GB, Redis 1 nhân/≥ 1 GB, RabbitMQ 1 nhân/≥ 512 MB, MinIO/S3 1 nhân/≥ 128 MB và mỗi worker 1 nhân/≥ 128 MB [4]. Tổng RAM tối thiểu đã vượt 16 GB, nên máy i3/16 GB thấp hơn mức khuyến nghị và cần giảm tải hoặc có phương án thay thế. Nhóm đã chốt OpenCTI 7.261124.0 với cấu hình Docker Compose một worker trong gói triển khai thử nghiệm [E5]; mức RAM thực tế trên lab được đo ở mục 4.11.5 [CHỜ NHÓM]. Không lấy mức tài nguyên ước tính trong khung đồ án tháng 10 làm kết quả đo.
 

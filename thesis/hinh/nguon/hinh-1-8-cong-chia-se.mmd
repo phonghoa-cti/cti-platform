@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph V["Đầu vào của quyết định"]
+    A["Dữ liệu và<br/>marking TLP"]:::ngoai
+    B["Danh tính<br/>và vai trò"]:::ngoai
+    C["Bên nhận và<br/>phạm vi nhận"]:::ngoai
+    D["Trạng thái<br/>duyệt"]:::ngoai
+  end
+  V --> K{{"Bộ kiểm chính sách<br/>ở backend"}}:::loi
+  K -- "thiếu thông tin, sai quyền<br/>hoặc dịch vụ lỗi" --> N["Từ chối (fail-closed)<br/>không nêu lý do nhạy cảm"]:::tuchoi
+  K -- "đủ điều kiện" --> Y["Cho phép theo chính sách<br/>của từng kênh, ghi audit<br/>không ghi được thì không trả dữ liệu"]:::nhom
+  Y --> E["Từng kênh riêng: LLM, TAXII,<br/>bản tin Telegram, bản xuất tệp"]:::nhom
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef tuchoi fill:#fff,stroke:#999,color:#333

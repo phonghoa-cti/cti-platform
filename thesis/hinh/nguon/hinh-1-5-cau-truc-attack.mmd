@@ -1,0 +1,19 @@
+flowchart TB
+  G["Group<br/>nhóm tấn công"]:::ngoai
+  C["Campaign<br/>chiến dịch"]:::ngoai
+  S["Software<br/>mã độc, công cụ"]:::ngoai
+  T["<b>Tactic</b>: mục tiêu<br/>ví dụ TA0001 Initial Access"]:::loi
+  K["<b>Technique</b>: cách đạt mục tiêu<br/>ví dụ T1566 Phishing"]:::nhom
+  U["<b>Sub-technique</b>: hành vi cụ thể hơn<br/>ví dụ T1566.001 Spearphishing Attachment"]:::nhom
+  P["Procedure example: <br/>cách làm đã được ghi nhận<br/>ví dụ gửi thư kèm tệp đính kèm độc hại"]:::ngoai
+  C -- "gán cho" --> G
+  G -- "dùng" --> S
+  G -- "dùng" --> K
+  C -- "dùng" --> K
+  S -- "dùng" --> K
+  K -- "phục vụ" --> T
+  U -- "là một dạng của" --> K
+  P -- "minh họa" --> U
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000

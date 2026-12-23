@@ -1,0 +1,50 @@
+# DỮ LIỆU GIẢ LẬP (SYNTHETIC) - bốn trong số các đối tượng của bundle MST, lược bớt trường
+{
+  "type": "marking-definition",
+  "id": "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9",
+  "name": "TLP:WHITE",
+  "definition": {
+    "tlp": "white"
+  }
+}
+{
+  "type": "domain-name",
+  "id": "domain-name--2276b59a-46f2-5037-aa6e-1f96b375f0ea",
+  "value": "demo.example",
+  "object_marking_refs": ["marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"]
+}
+{
+  "type": "vulnerability",
+  "id": "vulnerability--4f4e082d-234e-5eeb-afeb-37f851529e78",
+  "name": "CVE-2099-12345",
+  "external_references": [
+    {
+      "source_name": "cve",
+      "external_id": "CVE-2099-12345"
+    }
+  ]
+}
+{
+  "type": "report",
+  "id": "report--153d4cdd-7ab6-5dd2-9c5c-5bc11e310f0c",
+  "name": "Cảnh báo lỗ hổng và IOC (GIẢ LẬP)",
+  "published": "2026-11-26T02:00:00.000Z",
+  "labels": ["TLP:CLEAR", "unverified", "synthetic"],
+  "object_refs": [
+    "domain-name--2276b59a-46f2-5037-aa6e-1f96b375f0ea",
+    "url--57075237-379c-5b63-ae9a-bd0e401d9f4e",
+    "vulnerability--4f4e082d-234e-5eeb-afeb-37f851529e78"
+  ],
+  "external_references": [
+    {
+      "source_name": "Cổng Thông tin điện tử Bộ Khoa học và Công nghệ",
+      "url": "https://mst.gov.vn/b03-fixture-a.htm"
+    }
+  ]
+}
+
+$ stix2_validator --version 2.1 --enforce-refs bundle-mst-demo.json
+[-] Results for: bundle-mst-demo.json
+[+] STIX JSON: Valid
+    (lược 7 cảnh báo: 5 mã 103 - ID không phải UUIDv4,
+    2 mã 302 - liên kết nguồn không kèm hash)

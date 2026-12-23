@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  actor U as Người dùng
+  participant H as Bot Telegram
+  participant M as MCP server (chỉ đọc)
+  participant P as Portal API
+  participant Q as Hàng đợi đề xuất
+  actor A as Người duyệt
+  U->>H: /ioc giá trị
+  Note over H: Kiểm chat ID, user ID
+  H->>M: lookup_ioc
+  M-->>P: Đọc theo quyền
+  P-->>M: Điểm, lý do, nguồn
+  Note over M,P: Chế độ live, chưa nghiệm thu. Chỉ trả TLP CLEAR/GREEN
+  M->>H: Kết quả trong thẻ dữ liệu
+  H->>U: Trả lời, IOC dạng defang
+  U->>H: /dexuat chan
+  H->>Q: Tạo đề xuất pending
+  H->>U: Đang chờ duyệt
+  A->>Q: Duyệt hoặc từ chối
+  Note over H,Q: Hiện tại: hàng đợi là SQLite của bot, duyệt chỉ ghi nhận quyết định
+  Q-->>P: Nối hàng đợi W05 (dự kiến)
+  Note over U,A: CẤM: trợ lý không ghi vào OpenCTI, không chặn trực tiếp

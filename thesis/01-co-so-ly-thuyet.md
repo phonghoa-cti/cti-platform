@@ -54,7 +54,9 @@ Giai đoạn phổ biến (dissemination) đưa thông tin đã được xử l�
 
 Giai đoạn phản hồi (feedback) thu nhận thông tin về mức độ hữu ích, lỗi và thay đổi trong nhu cầu. Người dùng có thể báo một IOC không phù hợp, yêu cầu cập nhật trạng thái CVE, hoặc chỉ ra kết quả trích xuất thiếu bằng chứng. Phản hồi có thể dẫn đến thay đổi chính sách hoặc yêu cầu thu thập ở chu kỳ tiếp theo.
 
-[HÌNH: Hình 1.1 — Vòng đời CTI sáu giai đoạn: định hướng → thu thập → xử lý → phân tích → phổ biến → phản hồi → định hướng; ghi chú các mô-đun dự kiến của Phong Hỏa tương ứng với từng giai đoạn, sơ đồ do nhóm tự vẽ.]
+![Hình 1.1 — Vòng đời CTI sáu giai đoạn và mô-đun Phong Hỏa tương ứng](hinh/hinh-1-1-vong-doi-cti.png)
+
+*Hình 1.1 — Vòng đời CTI sáu giai đoạn và mô-đun Phong Hỏa tương ứng (đối chiếu Bảng 1.2). Sơ đồ do nhóm tự vẽ.*
 
 | Giai đoạn | Thành phần tương ứng trong thiết kế Phong Hỏa |
 |---|---|
@@ -122,7 +124,9 @@ Một số trường thời gian cần được phân biệt: thời điểm qua
 
 Vòng đời IOC có thể gồm các trạng thái nghiệp vụ: tiếp nhận, kiểm tra, phân tích hoặc chờ duyệt, đủ điều kiện phổ biến, hết hạn hoặc thu hồi. Các trạng thái này là thiết kế ứng dụng, không phải danh sách trạng thái bắt buộc của STIX. Việc hết hạn có thể loại IOC khỏi bản xuất hiện hành nhưng vẫn bảo toàn lịch sử phục vụ điều tra và audit.
 
-[HÌNH: Hình 1.2 — Vòng đời IOC dự kiến: đầu vào, kiểm tra kiểu và chuẩn hóa, gộp nguồn, chấm điểm và duyệt, phổ biến có điều kiện, decay/thu hồi; có nhánh allowlist và bảo toàn lịch sử.]
+![Hình 1.2 — Vòng đời IOC trong thiết kế của Phong Hỏa, có nhánh allowlist và giữ lịch sử](hinh/hinh-1-2-vong-doi-ioc.png)
+
+*Hình 1.2 — Vòng đời IOC trong thiết kế của Phong Hỏa, có nhánh allowlist và giữ lịch sử. Các trạng thái là của ứng dụng, không phải của STIX.*
 
 ### 1.2.3. Tactics, Techniques and Procedures (TTP)
 
@@ -138,7 +142,9 @@ Trong trích xuất báo cáo, nhận dạng TTP khó hơn nhận dạng nhiều
 
 Pyramid of Pain là mô hình khái niệm dùng để giải thích mức độ khó khăn tương đối mà đối tượng tấn công phải đối mặt khi một dạng dấu hiệu hoặc hành vi bị hệ thống phòng thủ phát hiện và xử lý hiệu quả [E2], [E8]. Các tầng thông dụng, theo thứ tự từ đáy lên đỉnh, gồm hash, IP, tên miền, dấu vết mạng/máy chủ, công cụ và TTP.
 
-[HÌNH: Hình 1.3 — Kim tự tháp Pyramid of Pain do nhóm vẽ lại: Hash values → IP addresses → Domain names → Network/host artifacts → Tools → TTPs; mũi tên thể hiện mức độ khó thay đổi tương đối từ thấp đến cao. Chú thích đây là mô hình khái niệm, không phải thang điểm định lượng.]
+![Hình 1.3 — Pyramid of Pain, nhóm vẽ lại](hinh/hinh-1-3-pyramid-of-pain.png)
+
+*Hình 1.3 — Pyramid of Pain, nhóm vẽ lại. Đây là mô hình khái niệm, không phải thang điểm định lượng.*
 
 Các tầng đáy thường dễ thay đổi hơn. Chẳng hạn một nội dung tệp thay đổi có thể tạo hash khác; hạ tầng mạng cũng có thể thay đổi địa chỉ. Ở những tầng cao hơn, việc thay đổi công cụ hoặc quy trình hoạt động có thể đòi hỏi nhiều công sức hơn. Mô hình khuyến khích người phân tích không chỉ tập trung vào các giá trị dễ đối chiếu mà còn tìm hiểu ngữ cảnh và hành vi.
 
@@ -154,7 +160,9 @@ Diamond Model xem xét một sự kiện xâm nhập qua bốn thành phần li�
 
 Cyber Kill Chain mô tả các giai đoạn khái niệm của một quá trình tấn công. Mô hình giúp người phòng thủ tổ chức suy nghĩ về khả năng quan sát và ngăn ngừa ở các giai đoạn khác nhau. Không nên suy ra rằng mọi sự cố luôn tuân theo một chuỗi tuyến tính cố định hoặc tất cả giai đoạn đều được quan sát. ATT&CK tiếp cận hành vi theo các mục tiêu chiến thuật và kỹ thuật, có thể bổ sung góc nhìn khác [E2], [8], [E8].
 
-[HÌNH: Hình 1.4 — Diamond Model với bốn đỉnh và quan hệ ở mức khái niệm; bên cạnh là minh họa sự khác nhau giữa cách nhìn theo giai đoạn và cách nhìn theo hành vi của ATT&CK.]
+![Hình 1.4 — Diamond Model với bốn đỉnh](hinh/hinh-1-4-diamond-kill-chain.png)
+
+*Hình 1.4 — Diamond Model với bốn đỉnh (trái); cách nhìn theo giai đoạn của Cyber Kill Chain và cách nhìn theo mục tiêu, hành vi của ATT&CK (phải). Nhóm vẽ lại ở mức khái niệm.*
 
 Hai mô hình trên được dùng để giải thích cách tổ chức thông tin CTI, không phải đối tượng cần triển khai thuật toán riêng trong MVP. Tài liệu công bố gốc là báo cáo kỹ thuật của Caltagirone, Pendergast và Betz (2013) cho Diamond Model [15] và bài báo của Hutchins, Cloppert và Amin (Lockheed Martin, 2011) cho Cyber Kill Chain [16]; đoạn này không sử dụng số liệu hoặc hình của công trình gốc.
 
@@ -178,7 +186,9 @@ Tactic được tổ chức dưới các mục tiêu chiến thuật; technique 
 
 *Bảng 1.5 — Các thành phần ATT&CK và hướng sử dụng trong đề tài [8].*
 
-[HÌNH: Hình 1.5 — Sơ đồ cấu trúc ATT&CK: tactic liên kết technique và sub-technique, có quan hệ với group/software/campaign và ví dụ hành vi; không sao chép toàn bộ ma trận hoặc ghi số lượng kỹ thuật chưa ghim phiên bản.]
+![Hình 1.5 — Cấu trúc ATT&CK ở mức khái niệm](hinh/hinh-1-5-cau-truc-attack.png)
+
+*Hình 1.5 — Cấu trúc ATT&CK ở mức khái niệm: tactic, technique, sub-technique và quan hệ với group, software, campaign.*
 
 ### 1.3.2. Ánh xạ báo cáo sang ATT&CK
 
@@ -225,7 +235,9 @@ STIX sử dụng biểu diễn JSON. Các nhóm đối tượng quan trọng đ�
 
 Một Report có thể tập hợp tham chiếu tới nhiều đối tượng CTI liên quan. Một Attack Pattern có thể mô tả kỹ thuật, một Malware mô tả phần mềm độc hại, một Vulnerability mô tả lỗ hổng và tham chiếu mã CVE. Các quan hệ kết nối đối tượng, giúp người phân tích tìm đường liên hệ từ thông tin kỹ thuật đến ngữ cảnh.
 
-[HÌNH: Hình 1.6 — Minh họa knowledge graph STIX gồm Report tham chiếu các đối tượng, Malware liên hệ Attack Pattern, Indicator liên hệ đối tượng phù hợp và SCO biểu diễn domain; ghi chú quan hệ chỉ tạo khi có căn cứ.]
+![Hình 1.6 — Minh họa knowledge graph STIX với dữ liệu giả định](hinh/hinh-1-6-knowledge-graph-stix.png)
+
+*Hình 1.6 — Minh họa knowledge graph STIX với dữ liệu giả định (example.invalid). Nét đậm là đối tượng quan hệ (SRO), nét đứt là tham chiếu object_refs. Quan hệ chỉ tạo khi có căn cứ.*
 
 ### 1.4.2. Phân biệt SCO, Observed Data, Indicator và Sighting
 
@@ -282,7 +294,9 @@ Trusted Automated Exchange of Intelligence Information (TAXII) là chuẩn giao 
 
 Trong mô hình TAXII 2.1, discovery giúp tìm các API Root được cung cấp. API Root là phạm vi tổ chức dịch vụ, có thể gồm nhiều Collection. Collection là tập dữ liệu CTI được tổ chức để người nhận có quyền truy xuất hoặc gửi dữ liệu theo khả năng và chính sách. Các API tài nguyên như objects, manifest và status phục vụ truy xuất đối tượng, metadata hoặc theo dõi trạng thái xử lý. TAXII 2.1 dự trù khái niệm Channel nhưng chưa đặc tả dịch vụ Channel; không mô tả Channel như tính năng publish/subscribe bắt buộc đã có trong phiên bản này.
 
-[HÌNH: Hình 1.7 — Phân biệt STIX (mô hình nội dung) với TAXII (cơ chế trao đổi): client được xác thực → discovery/API Root → Collection → đối tượng CTI được phép; sơ đồ khái niệm do nhóm vẽ.]
+![Hình 1.7 — STIX là nội dung, TAXII là cách trao đổi](hinh/hinh-1-7-stix-va-taxii.png)
+
+*Hình 1.7 — STIX là nội dung, TAXII là cách trao đổi: client được xác thực, đi qua discovery, API Root, Collection rồi nhận đối tượng được phép. Sơ đồ khái niệm do nhóm vẽ.*
 
 ### 1.5.2. Thu nhận và chia sẻ có kiểm soát
 
@@ -330,7 +344,9 @@ Chính sách nên được kiểm ở backend trước mỗi hành động nhậ
 
 Audit lưu chủ thể, thời gian, loại hành động, quyết định và các trường cần thiết để đối chiếu; không ghi token, mật khẩu hoặc toàn văn hạn chế không cần thiết vào log. Cần tách chính sách chia sẻ cho portal, TAXII, bản tin Telegram và LLM cloud vì các kênh có phạm vi người nhận và điều kiện lưu giữ khác nhau.
 
-[HÌNH: Hình 1.8 — Cổng kiểm soát chia sẻ: dữ liệu và marking + danh tính/vai trò + phạm vi nhận + trạng thái duyệt → bộ kiểm chính sách backend → cho phép có audit hoặc từ chối; áp dụng riêng cho LLM, TAXII, bản tin và bản xuất tệp.]
+![Hình 1.8 — Cổng kiểm soát chia sẻ, áp dụng riêng cho từng kênh](hinh/hinh-1-8-cong-chia-se.png)
+
+*Hình 1.8 — Cổng kiểm soát chia sẻ, áp dụng riêng cho từng kênh; thiếu thông tin hoặc lỗi thì từ chối.*
 
 ## 1.7. Làm giàu, chấm điểm và ưu tiên thông tin
 
@@ -411,7 +427,9 @@ RAG là cách bổ sung tài liệu được truy hồi vào ngữ cảnh của 
 
 Một pipeline RAG khái niệm gồm xác định query, truy hồi tài liệu ứng viên, giới hạn và đóng gói context, đưa context cùng dữ liệu báo cáo vào model, rồi kiểm đầu ra. Retriever có thể dựa trên từ khóa hoặc biểu diễn ngữ nghĩa, mỗi hướng có giới hạn. Tìm từ khóa đơn giản có thể bỏ sót các cách diễn đạt đồng nghĩa hoặc khác ngôn ngữ. Truy hồi ngữ nghĩa cần thêm mô hình, tài nguyên và đánh giá phù hợp.
 
-[HÌNH: Hình 1.9 — RAG trong extractor: báo cáo và query → catalog ATT&CK ghim phiên bản → context tham chiếu; báo cáo gốc và context tách riêng → LLM → kiểm schema, quote và catalog → bản nháp. Chỉ báo cáo gốc được dùng làm evidence.]
+![Hình 1.9 — RAG trong extractor](hinh/hinh-1-9-rag-trong-extractor.png)
+
+*Hình 1.9 — RAG trong extractor. Báo cáo gốc và context đi vào model bằng hai trường riêng; chỉ báo cáo gốc được dùng làm bằng chứng. Model vẽ nét đứt vì chưa chạy với LLM thật.*
 
 Không xem việc có tài liệu truy hồi là bằng chứng model đưa ra ánh xạ đúng. Ranking score chỉ phản ánh mức tương đồng theo thuật toán; nó không phải confidence ngữ nghĩa. Catalog có thể mô tả một technique có thật, nhưng báo cáo đang xử lý có thể không nói đến technique đó. Kiểm chứng nguồn và ngữ nghĩa phải độc lập với truy hồi.
 
@@ -468,7 +486,9 @@ Tách chỉ thị tin cậy khỏi văn bản nguồn và mô tả rõ nhiệm v
 
 *Bảng 1.11 — Các lớp phòng vệ dự kiến của pipeline AI.*
 
-[HÌNH: Hình 1.10 — Ranh giới tin cậy của extractor và agent: báo cáo không tin cậy → cổng TLP/parser → model bị giới hạn → validator → hàng đợi người duyệt → backend có quyền tối thiểu → kho/bản xuất; đường từ chối ở mỗi lớp.]
+![Hình 1.10 — Ranh giới tin cậy của extractor và agent](hinh/hinh-1-10-ranh-gioi-tin-cay.png)
+
+*Hình 1.10 — Ranh giới tin cậy của extractor và agent; mỗi lớp đều có đường từ chối.*
 
 Dữ liệu nhạy cảm không được gửi tới LLM cloud nếu chưa được phép; khóa bí mật không nằm trong prompt hoặc output; model chỉ nhận dữ liệu tối thiểu cần thiết. Trong môi trường kiểm thử, dùng provider giả lập và tác vụ vô hại khi đánh giá các trường hợp vượt quyền. Không cấp quyền ghi hoặc xuất thật cho cấu hình đối chứng chỉ nhằm đo prompt injection.
 
@@ -505,7 +525,9 @@ Hermes Agent là dự án trợ lý AI được nêu trong khung đề tài [24]
 
 *Bảng 1.12 — Phạm vi công cụ dự kiến của trợ lý.*
 
-[HÌNH: Hình 1.11 — Người dùng Telegram → Hermes/host → MCP client → MCP server công cụ hẹp → API Phong Hỏa/OpenCTI theo quyền đọc; nhánh đề xuất → hàng đợi người duyệt → backend thực hiện theo chính sách. Không có mũi tên ghi trực tiếp từ agent vào OpenCTI.]
+![Hình 1.11 — Trợ lý qua Telegram và MCP](hinh/hinh-1-11-telegram-mcp.png)
+
+*Hình 1.11 — Trợ lý qua Telegram và MCP. Nét liền là phần đã có trong mã, nét đứt là phần dự kiến hoặc chưa nghiệm thu. Không có đường ghi trực tiếp từ agent vào OpenCTI.*
 
 Trợ lý phải kiểm danh tính và vai trò qua cơ chế tin cậy của hệ thống; chat ID chỉ là một phần ràng buộc kênh, không thay thế xác thực và kiểm quyền. Token cần có phạm vi hẹp; dữ liệu trả về từ công cụ phải được kiểm soát theo TLP và mục đích. Yêu cầu nhạy cảm cần được duyệt qua giao diện hoặc cơ chế xác nhận đáng tin cậy, gắn với đối tượng, nội dung và phiên bản cụ thể.
 

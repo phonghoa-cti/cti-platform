@@ -1,0 +1,29 @@
+flowchart TB
+  subgraph NG["Ngoài ranh giới tin cậy: dữ liệu chưa tin"]
+    F["Nguồn có cấu trúc:<br/>feed IOC, ATT&CK, KEV, NVD"]:::ngoai
+    B["Báo cáo và bản tin<br/>tiếng Việt, tiếng Anh"]:::ngoai
+  end
+  subgraph PH["Phong Hỏa"]
+    C["Connector<br/>chuẩn hóa, gộp nguồn"]:::nhom
+    X["AI extractor<br/>IOC, TTP kèm bằng chứng"]:::nhom
+    K{{"Kiểm tra tự động<br/>và người duyệt"}}:::nguoi
+    O[("OpenCTI<br/>kho tri thức STIX 2.1")]:::loi
+    P["Portal SME (web + API)<br/>quyền, TLP, allowlist, nhật ký"]:::nhom
+    M["Trợ lý: MCP + Telegram"]:::nhom
+    T["Cổng xuất của portal:<br/>TAXII, TXT/CSV, Suricata, Sigma"]:::nhom
+  end
+  F --> C --> O
+  B --> X --> K
+  B -. "tin tiếng Việt" .-> C
+  K -. "nhập bản đã duyệt" .-> O
+  O -- "ảnh chụp IOC" --> P
+  P -.-> M
+  P --> T
+  P --> U["Lãnh đạo, IT, analyst"]:::nguoi
+  M -.-> U
+  T --> D["Firewall, IDS, SIEM"]:::ngoai
+  U -. "phản hồi, đề xuất" .-> K
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000

@@ -1,0 +1,40 @@
+flowchart LR
+  L["Lãnh đạo"]:::nguoi
+  I["Nhân viên IT"]:::nguoi
+  A["Analyst"]:::nguoi
+  D["Admin"]:::nguoi
+  subgraph PH["Phong Hỏa"]
+    U1(["Xem tổng quan"]):::nhom
+    U4(["Xem, theo dõi CVE"]):::nhom
+    U3(["Quản lý tài sản"]):::nhom
+    U2(["Tra cứu, làm giàu IOC"]):::nhom
+    U6(["Đề xuất hành động<br/>(phải qua duyệt)"]):::nhom
+    U5(["Nạp báo cáo, tạo nháp<br/>(phải qua duyệt)"]):::nhom
+    U7(["Duyệt hoặc từ chối"]):::loi
+    U9(["Rà nhật ký, chính sách"]):::nhom
+    U8(["Xuất dữ liệu CTI"]):::nhom
+    U10(["Thu nhận, chuẩn hóa"]):::nhom
+  end
+  B["Trợ lý<br/>(bot, MCP)"]:::ngoai
+  K["Thiết bị<br/>phòng thủ"]:::ngoai
+  N["Nguồn tin"]:::ngoai
+  L --- U1
+  L --- U4
+  I --- U4
+  I --- U3
+  I --- U2
+  I --- U6
+  A --- U2
+  A --- U6
+  A --- U5
+  A --- U7
+  D --- U7
+  D --- U9
+  U2 --- B
+  U6 --- B
+  U8 --- K
+  U10 --- N
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000

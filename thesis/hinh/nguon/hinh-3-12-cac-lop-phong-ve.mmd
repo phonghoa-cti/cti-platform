@@ -1,0 +1,18 @@
+flowchart TB
+  U["Dữ liệu không tin cậy"]:::ngoai --> G["Lớp 1: quyền nguồn, TLP, parser"]:::nhom
+  G --> L["Lớp 2: model không có công cụ"]:::nhom
+  L --> V["Lớp 3: schema, bằng chứng, catalog"]:::nhom
+  V --> Q["Lớp 4: hàng chờ + người duyệt<br/>không tự duyệt bài của mình"]:::nguoi
+  Q --> P["Lớp 5: backend kiểm lại<br/>danh tính, phiên bản, chính sách"]:::nhom
+  P --> E["Tệp xuất, tích hợp được phép"]:::loi
+  G -- "từ chối" --> Z[("Nhật ký<br/>không chứa bí mật")]:::ngoai
+  L -- "lỗi, quá hạn" --> Z
+  V -- "loại" --> Z
+  Q -- "bác" --> Z
+  P -- "từ chối" --> Z
+  P -- "ghi audit" --> Z
+  L -. "KHÔNG có đường tắt" .-x E
+  classDef ngoai fill:#e9e9e9,stroke:#555,color:#000
+  classDef loi fill:#cfcfcf,stroke:#000,stroke-width:3px,color:#000
+  classDef nhom fill:#fff,stroke:#000,stroke-width:1.5px,color:#000
+  classDef nguoi fill:#dbe7f5,stroke:#000,stroke-width:1.5px,color:#000

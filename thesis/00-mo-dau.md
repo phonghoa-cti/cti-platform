@@ -24,7 +24,9 @@ Quá trình chuyển đổi từ dữ liệu thô thành CTI hữu dụng cần 
 
 Một vấn đề khác là tính thời điểm. Địa chỉ IP từng liên quan đến hoạt động độc hại có thể được cấp phát lại hoặc dùng chung với dịch vụ hợp pháp. Một chỉ báo đã cũ không nhất thiết còn hữu ích. Vì vậy, hệ thống hỗ trợ CTI phải biểu diễn được thời gian, nguồn và trạng thái đánh giá, thay vì biến mọi IOC thu thập được thành danh sách chặn vô thời hạn.
 
-[HÌNH: Hình 0.1 — Từ dữ liệu mối đe dọa rời rạc đến CTI có ngữ cảnh và quyết định có người kiểm soát; sơ đồ do nhóm tự xây dựng gồm nguồn tin, xử lý, phân tích, đối chiếu tài sản và phản hồi.]
+![Hình 0.1 — Từ dữ liệu mối đe dọa rời rạc đến CTI có ngữ cảnh và quyết định do người có thẩm quyền đưa ra](hinh/hinh-0-1-du-lieu-den-quyet-dinh.png)
+
+*Hình 0.1 — Từ dữ liệu mối đe dọa rời rạc đến CTI có ngữ cảnh và quyết định do người có thẩm quyền đưa ra; nét đứt là đường phản hồi. Sơ đồ do nhóm tự vẽ.*
 
 ### Vai trò của TIP và khả năng hỗ trợ bằng trí tuệ nhân tạo
 
@@ -178,7 +180,9 @@ Nhóm đã lựa chọn phương án sử dụng OpenCTI làm lõi thay vì ch�
 3. Trợ lý Hermes: dùng MCP để tra cứu dữ liệu được phép và tạo đề xuất hoặc bản tin qua Telegram; không ghi trực tiếp vào kho tri thức.
 4. Portal SME: cung cấp giao diện tiếng Việt phục vụ tra cứu IOC, tài sản, CVE, dashboard và duyệt bản nháp; backend áp dụng quyền và ghi audit.
 
-[HÌNH: Hình 0.2 — Kiến trúc logic đề xuất của Phong Hỏa; nguồn cấu trúc và báo cáo Việt/Anh → connector/extractor → kiểm tra và duyệt → OpenCTI → portal, MCP/Hermes và TAXII → người dùng/công cụ phòng thủ. Vẽ ranh giới tin cậy và luồng phản hồi; ghi chú đây là thiết kế dự kiến.]
+![Hình 0.2 — Kiến trúc logic của Phong Hỏa](hinh/hinh-0-2-kien-truc-logic.png)
+
+*Hình 0.2 — Kiến trúc logic của Phong Hỏa. Nét liền là phần đã có trong mã, nét đứt là phần dự kiến hoặc chưa nghiệm thu. Khung trên là vùng dữ liệu chưa tin cậy; khung dưới là vùng nhóm kiểm soát.*
 
 Portal dùng Next.js và FastAPI, tái sử dụng thư viện Python lõi. SQLite được dùng cho dữ liệu nghiệp vụ cục bộ như hàng đợi duyệt, lịch sử trạng thái; không được xem là kho thay thế OpenCTI. Lựa chọn này giúp giới hạn trách nhiệm của từng thành phần và cho phép kiểm chứng các giao diện một cách độc lập.
 
@@ -192,7 +196,9 @@ Phần an toàn dự kiến kiểm tra báo cáo có nội dung không tin cậy
 
 Phần đánh giá hệ thống dự kiến đo thông lượng thu nhận, độ trễ tra cứu, tài nguyên và độ ổn định với dữ liệu tổng hợp đến 100.000 IOC. Phần đánh giá khả dụng dự kiến mời 3–5 người có kiến thức ATTT thực hiện các tác vụ tra cứu, duyệt và ưu tiên CVE. Đây là thăm dò khả dụng, không đại diện thống kê cho toàn bộ SME Việt Nam.
 
-[HÌNH: Hình 0.3 — Thiết kế thực nghiệm dự kiến: corpus và gold label → bốn cấu hình trích xuất → đối chiếu kết quả; nhánh kiểm thử an toàn, hiệu năng và tác vụ người dùng.]
+![Hình 0.3 — Thiết kế thực nghiệm](hinh/hinh-0-3-thiet-ke-thuc-nghiem.png)
+
+*Hình 0.3 — Thiết kế thực nghiệm. Nét liền là phần đã chạy, nét đứt là phần còn chờ (nhãn gold, LLM, khảo sát người dùng). AnnoCTR có nhãn sẵn và chỉ dùng chấm TTP.*
 
 ## 6. Đóng góp dự kiến và hiện trạng nghiên cứu
 
